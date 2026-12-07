@@ -17,6 +17,12 @@ Démo en ligne (données fictives) : https://hoyezkillian.github.io/Dash-safety/
 
 > 🚧 Pour l'instant, le CPU, la RAM, les disques et l'uptime sont réels. Services, événements de sécurité et sauvegardes sont encore fictifs (marqués « démo »).
 
+## Sur un serveur Linux
+
+Pour faire tourner l'agent en continu sur un serveur (service systemd, accès par tunnel SSH) :
+[docs/serveur-linux-mint.md](docs/serveur-linux-mint.md), du vieux portable jusqu'au dashboard,
+et le script [scripts/install-linux.sh](scripts/install-linux.sh).
+
 ## Développer
 
 | Dossier | Contenu |
