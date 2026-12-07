@@ -117,6 +117,12 @@ function Report({ r, machines, filter, setFilter }: {
               {r.protection.antivirus.length > 0 && (
                 <li><div className="item-top"><b>Antivirus</b><span className="muted small">{r.protection.antivirus.join(', ')}</span></div></li>
               )}
+              {r.protection.antivirusLeftovers?.length > 0 && (
+                <li>
+                  <div className="item-top"><span>Restes de désinstallation</span><span className="muted small">{r.protection.antivirusLeftovers.join(', ')}</span></div>
+                  <div className="muted small">Encore inscrit auprès de Windows, mais le programme n’existe plus : rien ne tourne.</div>
+                </li>
+              )}
               {r.protection.antivirus.some((a) => /defender/i.test(a)) && (
                 <>
                   <li><div className="item-top">{yesNo(r.protection.defenderEnabled, 'Microsoft Defender actif', 'Microsoft Defender inactif')}</div></li>

@@ -159,6 +159,8 @@ export interface Connection {
 export interface Protection {
   available: boolean
   antivirus: string[]
+  /** inscriptions d'antivirus dont le programme n'existe plus (restes de désinstallation) */
+  antivirusLeftovers: string[]
   defenderEnabled: boolean
   realTime: boolean
   signatureVersion: string

@@ -8,7 +8,7 @@ import "context"
 func isElevated() bool { return false }
 
 func readProtection(context.Context) Protection {
-	return Protection{Antivirus: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1}
+	return Protection{Antivirus: []string{}, AntivirusLeftovers: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1}
 }
 
 func readServices(context.Context) ServiceList { return ServiceList{Items: []Service{}} }

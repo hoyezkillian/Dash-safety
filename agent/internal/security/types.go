@@ -40,16 +40,18 @@ type Conn struct {
 type Protection struct {
 	Available bool `json:"available"` // false = non mesurable sur ce système
 	// Antivirus déclarés à Windows (Defender ou autre)
-	Antivirus         []string   `json:"antivirus"`
-	DefenderEnabled   bool       `json:"defenderEnabled"`
-	RealTime          bool       `json:"realTime"`
-	SignatureVersion  string     `json:"signatureVersion"`
-	SignatureUpdated  *time.Time `json:"signatureUpdated"`
-	QuickScanAgeDays  int        `json:"quickScanAgeDays"` // -1 = inconnu
-	ThreatsDetected   int        `json:"threatsDetected"`  // détections dans l'historique, -1 = inconnu
-	ThreatsActive     int        `json:"threatsActive"`    // menaces encore actives (non traitées), -1 = inconnu
-	Firewall          []Firewall `json:"firewall"`
-	FirewallAvailable bool       `json:"firewallAvailable"`
+	Antivirus []string `json:"antivirus"`
+	// Inscriptions d'antivirus dont le programme n'existe plus (restes de désinstallation)
+	AntivirusLeftovers []string   `json:"antivirusLeftovers"`
+	DefenderEnabled    bool       `json:"defenderEnabled"`
+	RealTime           bool       `json:"realTime"`
+	SignatureVersion   string     `json:"signatureVersion"`
+	SignatureUpdated   *time.Time `json:"signatureUpdated"`
+	QuickScanAgeDays   int        `json:"quickScanAgeDays"` // -1 = inconnu
+	ThreatsDetected    int        `json:"threatsDetected"`  // détections dans l'historique, -1 = inconnu
+	ThreatsActive      int        `json:"threatsActive"`    // menaces encore actives (non traitées), -1 = inconnu
+	Firewall           []Firewall `json:"firewall"`
+	FirewallAvailable  bool       `json:"firewallAvailable"`
 }
 
 type Firewall struct {

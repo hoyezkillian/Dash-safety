@@ -37,6 +37,14 @@ describe('findIssues : antivirus', () => {
   })
 })
 
+describe('findIssues : restes d’antivirus', () => {
+  it('ne compte pas un antivirus désinstallé comme un 2e antivirus', () => {
+    const r = pc()
+    r.protection.antivirusLeftovers = ['360 Total Security']
+    expect(findIssues(r)).toEqual([])
+  })
+})
+
 describe('groupConnections', () => {
   it('regroupe par programme et compte les connexions Internet', () => {
     const groups = groupConnections(pc())

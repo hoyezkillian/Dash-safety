@@ -21,7 +21,7 @@ func run(ctx context.Context, name string, args ...string) ([]byte, error) {
 }
 
 func readProtection(ctx context.Context) Protection {
-	p := Protection{Available: true, Antivirus: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1}
+	p := Protection{Available: true, Antivirus: []string{}, AntivirusLeftovers: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1}
 	for _, fw := range []string{"ufw", "firewalld", "nftables", "fail2ban"} {
 		out, err := run(ctx, "systemctl", "is-active", fw)
 		state := strings.TrimSpace(string(out))

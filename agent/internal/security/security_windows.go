@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"time"
 
@@ -56,19 +58,40 @@ type mpThreat struct {
 	IsActive bool
 }
 type mpThreatDetection struct{ ThreatID int64 }
-type antiVirusProduct struct{ DisplayName string }
+type antiVirusProduct struct {
+	DisplayName              string
+	PathToSignedReportingExe string
+}
+
+var envVar = regexp.MustCompile(`%([^%]+)%`)
+
+// installed dit si le programme d'un antivirus existe encore sur le disque. Une désinstallation
+// ratée laisse parfois l'inscription dans le Centre de sécurité alors que le logiciel a disparu.
+func installed(path string) bool {
+	if path == "" || strings.Contains(path, "://") { // Defender déclare "windowsdefender://"
+		return true
+	}
+	path = envVar.ReplaceAllStringFunc(path, func(m string) string { return os.Getenv(strings.Trim(m, "%")) })
+	_, err := os.Stat(path)
+	return err == nil
+}
+
 type netFirewallProfile struct {
 	Name    string
 	Enabled uint16 // 1 = activé, 0 = désactivé
 }
 
 func readProtection(_ context.Context) Protection {
-	p := Protection{Available: true, Antivirus: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1}
+	p := Protection{Available: true, Antivirus: []string{}, AntivirusLeftovers: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1}
 
 	// Antivirus déclarés au Centre de sécurité Windows (Defender ou un autre produit)
 	if avs, err := wmiQuery[antiVirusProduct]("AntiVirusProduct", `root\SecurityCenter2`); err == nil {
 		for _, a := range avs {
-			p.Antivirus = append(p.Antivirus, a.DisplayName)
+			if installed(a.PathToSignedReportingExe) {
+				p.Antivirus = append(p.Antivirus, a.DisplayName)
+			} else {
+				p.AntivirusLeftovers = append(p.AntivirusLeftovers, a.DisplayName)
+			}
 		}
 	}
 

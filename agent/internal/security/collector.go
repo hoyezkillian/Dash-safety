@@ -24,7 +24,7 @@ func NewCollector(fast, slow time.Duration) *Collector {
 		MachineID:   host,
 		Listening:   []Listener{},
 		Connections: []Conn{},
-		Protection:  Protection{Antivirus: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1},
+		Protection:  Protection{Antivirus: []string{}, AntivirusLeftovers: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1},
 		Services:    ServiceList{Items: []Service{}},
 		Events:      EventLog{Items: []Event{}, Reason: "lecture en cours…", Hours: eventHours},
 	}}

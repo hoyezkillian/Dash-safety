@@ -188,7 +188,7 @@ export const securityReports: Record<string, SecurityReport> = {
       conn('apt', '151.101.2.132', 443, 'internet'),
     ],
     protection: {
-      available: true, antivirus: [], defenderEnabled: false, realTime: false, signatureVersion: '', signatureUpdated: null,
+      available: true, antivirus: [], antivirusLeftovers: [], defenderEnabled: false, realTime: false, signatureVersion: '', signatureUpdated: null,
       quickScanAgeDays: -1, threatsDetected: -1, threatsActive: -1, firewallAvailable: true,
       firewall: [{ profile: 'ufw', enabled: true }, { profile: 'fail2ban', enabled: true }],
     },
@@ -219,7 +219,7 @@ export const securityReports: Record<string, SecurityReport> = {
       conn('msedge.exe', '142.250.201.174', 443, 'internet'),
     ],
     protection: {
-      available: true, antivirus: ['Windows Defender'], defenderEnabled: true, realTime: true, signatureVersion: '1.463.648.0',
+      available: true, antivirus: ['Windows Defender'], antivirusLeftovers: [], defenderEnabled: true, realTime: true, signatureVersion: '1.463.648.0',
       signatureUpdated: minutesAgo(60 * 11), quickScanAgeDays: 1, threatsDetected: 0, threatsActive: 0, firewallAvailable: true,
       firewall: [{ profile: 'Domain', enabled: true }, { profile: 'Private', enabled: true }, { profile: 'Public', enabled: true }],
     },
