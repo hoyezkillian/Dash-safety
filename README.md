@@ -19,9 +19,8 @@ Démo en ligne (données fictives) : https://hoyezkillian.github.io/Dash-safety/
 
 ## Sur un serveur Linux
 
-Pour faire tourner l'agent en continu sur un serveur (service systemd, accès par tunnel SSH) :
-[docs/serveur-linux-mint.md](docs/serveur-linux-mint.md), du vieux portable jusqu'au dashboard,
-et le script [scripts/install-linux.sh](scripts/install-linux.sh).
+Pour surveiller un serveur ou un homelab en continu (service systemd, accès par tunnel SSH) :
+[docs/relier-un-serveur.md](docs/relier-un-serveur.md), avec le script [scripts/install-linux.sh](scripts/install-linux.sh).
 
 ## Développer
 

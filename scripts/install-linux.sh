@@ -14,7 +14,7 @@
 #   3. installe le service /etc/systemd/system/dash-safety.service et le démarre
 #
 # L'agent écoute sur 127.0.0.1:8484 uniquement : on y accède depuis un autre PC par un tunnel SSH
-# (voir docs/serveur-linux-mint.md). Le jeton est rangé dans /var/lib/dash-safety/token.
+# (voir docs/relier-un-serveur.md). Le jeton est rangé dans /var/lib/dash-safety/token.
 set -euo pipefail
 
 REPO="hoyezkillian/dash-safety"
