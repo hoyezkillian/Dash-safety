@@ -22,7 +22,7 @@ type win32VideoController struct {
 	AdapterRAM          uint32 // plafonné à 4 Go par WMI : on préfère le registre (voir gpuMemory)
 }
 type win32PhysicalMemory struct {
-	DeviceLocator, BankLocator, Manufacturer, PartNumber string
+	DeviceLocator, BankLabel, Manufacturer, PartNumber string
 	Capacity                                             uint64
 	Speed, ConfiguredClockSpeed                          uint32
 	SMBIOSMemoryType                                     uint32
@@ -105,9 +105,9 @@ func readPlatformHardware(_ context.Context, hw *Hardware) {
 }
 
 // slotLabel nomme l'emplacement d'une barrette. Certains BIOS (ASRock…) donnent le même
-// DeviceLocator ("DIMM 0") à chaque canal : on ajoute alors le BankLocator ("P0 CHANNEL A").
+// DeviceLocator ("DIMM 0") à chaque canal : on ajoute alors le BankLabel ("P0 CHANNEL A").
 func slotLabel(m win32PhysicalMemory, all []win32PhysicalMemory) string {
-	slot, bank := clean(m.DeviceLocator), clean(m.BankLocator)
+	slot, bank := clean(m.DeviceLocator), clean(m.BankLabel)
 	same := 0
 	for _, o := range all {
 		if clean(o.DeviceLocator) == slot {
