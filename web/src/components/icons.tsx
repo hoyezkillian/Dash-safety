@@ -1,0 +1,13 @@
+// Petites icônes au trait (style Hermes / Lucide), dessinées en SVG pour n'ajouter aucune dépendance.
+const base = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
+
+export const IconGrid = () => <svg {...base}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+export const IconShield = () => <svg {...base}><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+export const IconServer = () => <svg {...base}><rect x="3" y="4" width="18" height="7" rx="1.5" /><rect x="3" y="13" width="18" height="7" rx="1.5" /><path d="M7 7.5h.01M7 16.5h.01" /></svg>
+export const IconTwitch = () => <svg {...base}><path d="M5 3h15v11l-4 4h-4l-3 3v-3H5V3Z" /><path d="M11 8v4M15 8v4" /></svg>
+export const IconGamepad = () => <svg {...base}><path d="M7 9v4M5 11h4M15 10h.01M18 12h.01" /><path d="M17.3 6H6.7A4 4 0 0 0 3 9.6l-.7 6A2.5 2.5 0 0 0 6.8 17l2-2h6.4l2 2a2.5 2.5 0 0 0 4.5-1.4l-.7-6A4 4 0 0 0 17.3 6Z" /></svg>
+export const IconSun = () => <svg {...base}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+export const IconMoon = () => <svg {...base}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
+export const IconHome = () => <svg {...base}><path d="m3 11 9-7 9 7" /><path d="M5 10v10h14V10" /></svg>
+export const IconDownload = () => <svg {...base}><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>
+export const IconGithub = () => <svg {...base}><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" /></svg>

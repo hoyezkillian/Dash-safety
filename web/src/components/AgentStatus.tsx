@@ -3,7 +3,7 @@ import { isLive } from '../core/api'
 /** Bandeau d'erreur quand l'agent ne répond pas */
 export function AgentError({ error }: { error: string | null }) {
   if (!error) return null
-  return <p className="notice notice-critical" role="alert">{error}</p>
+  return <p className="notice" role="alert">{error}</p>
 }
 
 /** Signale qu'une carte affiche encore des données fictives en mode agent */

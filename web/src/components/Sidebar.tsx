@@ -1,0 +1,56 @@
+// Barre latérale de l'outil (inspirée d'Hermes), aux couleurs du portfolio.
+import type { ReactNode } from 'react'
+import type { Route } from '../App'
+import { isLive } from '../core/api'
+import { IconGamepad, IconGrid, IconHome, IconMoon, IconServer, IconShield, IconSun, IconTwitch } from './icons'
+import { useTheme } from './theme'
+
+const items: { route: Route; label: string; icon: ReactNode; soon?: boolean }[] = [
+  { route: 'overview', label: 'Vue d’ensemble', icon: <IconGrid /> },
+  { route: 'security', label: 'Sécurité', icon: <IconShield /> },
+  { route: 'home', label: 'Home Manager', icon: <IconServer /> },
+  { route: 'stream', label: 'Stream', icon: <IconTwitch />, soon: true },
+  { route: 'gaming', label: 'Gaming', icon: <IconGamepad />, soon: true },
+]
+
+export function Sidebar({ current }: { current: Route }) {
+  const [theme, toggle] = useTheme()
+  return (
+    <aside className="sidebar">
+      <a className="side-brand" href={isLive ? '#/overview' : '#/'}>
+        <span className="brand-mark" aria-hidden>DS</span>
+        <span>Dash-safety</span>
+      </a>
+      <nav aria-label="Modules">
+        <ul>
+          {items.map((it) => (
+            <li key={it.route}>
+              <a href={`#/${it.route}`} aria-current={current === it.route ? 'page' : undefined}>
+                {it.icon}
+                <span>{it.label}</span>
+                {it.soon && <span className="kbd">bientôt</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="side-bottom">
+        {!isLive && (
+          <a className="side-link" href="#/">
+            <IconHome />
+            <span>Accueil du site</span>
+          </a>
+        )}
+        <button className="side-link" type="button" onClick={toggle}>
+          {theme === 'dark' ? <IconSun /> : <IconMoon />}
+          <span>{theme === 'dark' ? 'Thème clair' : 'Thème sombre'}</span>
+        </button>
+        <p className="side-mode">
+          <span className={`status-dot ${isLive ? '' : 'is-demo'}`} aria-hidden />
+          {isLive ? 'Connecté à l’agent' : 'Démo · données fictives'}
+        </p>
+      </div>
+    </aside>
+  )
+}

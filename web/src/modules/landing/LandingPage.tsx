@@ -1,0 +1,115 @@
+// Page d'accueil publique (khoyez.me/Dash-safety) : présente l'outil et propose
+// de tester la démo dans le navigateur ou de télécharger l'application.
+import { AsciiHorizon } from './AsciiHorizon'
+
+const RELEASES = 'https://github.com/hoyezkillian/Dash-safety/releases/latest'
+const REPO = 'https://github.com/hoyezkillian/Dash-safety'
+
+const features = [
+  { title: 'Sécurité', text: 'Connexions SSH, échecs de connexion, scans de ports, IP suspectes : l’historique des événements de tes machines.', tags: ['ssh', 'fail2ban', 'alertes'] },
+  { title: 'Home Manager', text: 'CPU, RAM, disques, services et sauvegardes de ton serveur Debian, en direct.', tags: ['cpu', 'ram', 'disques', 'services'] },
+  { title: 'Stream Manager', text: 'Statistiques Twitch, planning des lives, idées de streams et découpe des VOD.', tags: ['twitch', 'vod'], soon: true },
+  { title: 'Gaming Tracker', text: 'Temps de jeu, bibliothèque, objectifs et intégration Steam.', tags: ['steam'], soon: true },
+]
+
+const roadmap = [
+  { when: 'v0.1', title: 'Interface et agent Go', text: 'Dashboard, mesures réelles du PC, API protégée par jeton.', done: true },
+  { when: 'v0.2', title: 'Application de bureau', text: 'Un seul .exe : fenêtre d’application ou navigateur, au choix.', done: true },
+  { when: 'v0.3', title: 'Nouveau design', text: 'Page d’accueil, barre latérale, cartes arrondies, date et heure.', done: true },
+  { when: 'v0.4', title: 'Serveur Debian', text: 'Docker, HTTPS sur un sous-domaine, connexion par mot de passe.' },
+  { when: 'v0.5', title: 'Alertes et historique', text: 'Événements stockés, notifications Discord ou e-mail.' },
+  { when: 'ensuite', title: 'Twitch et gaming', text: 'Stream Manager, découpe de VOD, Gaming Tracker.' },
+]
+
+export function LandingPage() {
+  return (
+    <>
+      <section className="landing-hero">
+        <AsciiHorizon />
+        <div className="wrap landing-copy">
+          <p className="eyebrow">Open source · auto-hébergé · v0.3</p>
+          <h1>
+            Ta machine,
+            <span>sous ton contrôle.</span>
+          </h1>
+          <p className="lede">
+            Un dashboard de cybersécurité et de gestion de serveur, dans un seul fichier, hébergé chez toi.
+            Tes données ne quittent jamais ta machine.
+          </p>
+          <div className="hero-actions">
+            <a className="button button-lg button-primary" href="#/overview">Ouvrir la démo →</a>
+            <a className="button button-lg" href={RELEASES} target="_blank" rel="noopener noreferrer">Télécharger l’app</a>
+            <a className="button button-lg" href={REPO} target="_blank" rel="noopener noreferrer">Voir le code sur GitHub</a>
+          </div>
+          <p className="hint"><span className="status-dot" aria-hidden />La démo tourne dans ton navigateur avec des données fictives. Rien à installer.</p>
+        </div>
+      </section>
+
+      <div className="wrap">
+        <section className="block" id="fonctionnalites">
+          <div className="block-top"><p className="label">Fonctionnalités</p></div>
+          <div className="boxes boxes-2">
+            {features.map((f) => (
+              <article key={f.title} className={`box feature ${f.soon ? 'is-soon' : ''}`}>
+                <h3>{f.title}{f.soon && <span className="tag">bientôt</span>}</h3>
+                <p>{f.text}</p>
+                <p className="tag-list">{f.tags.map((t) => <span key={t}>{t}</span>)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="block" id="installer">
+          <div className="block-top"><p className="label">Installer</p></div>
+          <ol className="steps">
+            <li>
+              <b>Télécharge</b> le fichier de ton système sur la <a href={RELEASES} target="_blank" rel="noopener noreferrer">page Releases</a>.
+              <span className="mono">Windows : dash-safety-windows-amd64.exe</span>
+            </li>
+            <li>
+              <b>Double-clique</b> dessus. Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » : <em>Informations complémentaires</em> puis <em>Exécuter quand même</em>.
+            </li>
+            <li>
+              <b>Choisis</b> comment l’ouvrir : en <em>application</em>, dans sa propre fenêtre, ou dans ton <em>navigateur</em>.
+            </li>
+          </ol>
+          <p className="muted small-note">Disponible aussi pour Linux, Raspberry Pi et Mac. Aucune dépendance, aucun compte.</p>
+        </section>
+
+        <section className="block" id="securite">
+          <div className="block-top"><p className="label">Sécurité</p></div>
+          <ul className="rows">
+            <li><span className="row-title">Local uniquement</span><span className="row-meta">127.0.0.1</span><p className="row-desc">L’agent n’écoute que ta propre machine : personne sur le réseau ne peut l’interroger.</p></li>
+            <li><span className="row-title">Jeton secret</span><span className="row-meta">bearer</span><p className="row-desc">Chaque requête de données exige un jeton aléatoire, généré au premier lancement.</p></li>
+            <li><span className="row-title">Anti DNS rebinding</span><span className="row-meta">host check</span><p className="row-desc">Un site piégé ne peut pas se faire passer pour l’agent pour lire tes données.</p></li>
+          </ul>
+        </section>
+
+        <section className="block" id="feuille-de-route">
+          <div className="block-top"><p className="label">Feuille de route</p></div>
+          <ol className="timeline">
+            {roadmap.map((r) => (
+              <li key={r.when} className={r.done ? 'is-done' : ''}>
+                <span className="when">{r.when}</span>
+                <div>
+                  <b>{r.title}</b>
+                  <p>{r.text}</p>
+                </div>
+                <span className="state">{r.done ? 'fait' : 'à venir'}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="block cta">
+          <div className="block-top"><p className="label">Essayer</p></div>
+          <h2>Envie de voir à quoi ça ressemble ?</h2>
+          <div className="hero-actions">
+            <a className="button button-lg button-primary" href="#/overview">Ouvrir la démo →</a>
+            <a className="button button-lg" href={RELEASES} target="_blank" rel="noopener noreferrer">Télécharger l’app</a>
+          </div>
+        </section>
+      </div>
+    </>
+  )
+}

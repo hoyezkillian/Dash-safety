@@ -1,4 +1,3 @@
-import { StatusDot } from '../../components/ui'
 import { timeAgo } from '../../core/format'
 import type { SecurityEvent, SecurityEventKind } from '../../core/types'
 
@@ -10,24 +9,22 @@ const kindLabel: Record<SecurityEventKind, string> = {
   service_down: 'Service en panne',
 }
 
-/** Liste « en lignes » comme les projets du portfolio */
+/** Liste avec une barre de couleur à gauche selon la gravité (comme les cours sur Hermes) */
 export function EventList({ events }: { events: SecurityEvent[] }) {
-  if (events.length === 0) return <p className="muted">Aucun événement.</p>
+  if (events.length === 0) return <p className="empty">Aucun événement.</p>
   return (
-    <ul className="rows">
+    <ul className="items">
       {events.map((e) => (
-        <li key={e.id}>
-          <span className="row-title">
-            <StatusDot status={e.severity} label={kindLabel[e.kind]} />
-          </span>
-          <time className="row-meta" dateTime={e.time}>{e.machineId} · {timeAgo(e.time)}</time>
-          <p className="row-desc">{e.message}</p>
-          {(e.user || e.sourceIp) && (
-            <p className="tag-list">
-              {e.user && <span>utilisateur {e.user}</span>}
-              {e.sourceIp && <span>depuis {e.sourceIp}</span>}
-            </p>
-          )}
+        <li key={e.id} className={`accent-${e.severity}`}>
+          <div className="item-top">
+            <span><b>{kindLabel[e.kind]}</b> <span className="muted small">{e.machineId}</span></span>
+            <time className="muted small" dateTime={e.time}>{timeAgo(e.time)}</time>
+          </div>
+          <div className="muted small">
+            {e.message}
+            {e.user && <> · <span className="mono">{e.user}</span></>}
+            {e.sourceIp && <> · <span className="mono">{e.sourceIp}</span></>}
+          </div>
         </li>
       ))}
     </ul>
