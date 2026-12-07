@@ -18,6 +18,7 @@ import (
 type Source interface {
 	Machine() system.Machine
 	Metrics() system.Metrics
+	Hardware() system.Hardware
 }
 
 type Config struct {
@@ -46,6 +47,11 @@ func NewHandler(src Source, cfg Config) http.Handler {
 	mux.Handle("GET /api/metrics", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
 		m := src.Metrics()
 		writeJSON(w, map[string]system.Metrics{m.MachineID: m})
+	}))
+
+	mux.Handle("GET /api/hardware", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+		hw := src.Hardware()
+		writeJSON(w, map[string]system.Hardware{hw.MachineID: hw})
 	}))
 
 	if cfg.UI != nil {

@@ -9,8 +9,8 @@
 // Services, événements de sécurité et sauvegardes restent fictifs pour l'instant.
 
 import { useEffect, useState } from 'react'
-import { backups, machines as mockMachines, securityEvents, services, tickMetrics } from './mock'
-import type { Machine, Metrics } from './types'
+import { backups, hardware as mockHardware, machines as mockMachines, securityEvents, services, tickMetrics } from './mock'
+import type { Hardware, Machine, Metrics } from './types'
 
 declare global {
   interface Window {
@@ -84,4 +84,36 @@ export function useSystem(intervalMs = 2000): SystemState {
   }, [intervalMs])
 
   return state
+}
+
+/**
+ * Hook React : fiche des composants de chaque machine.
+ * Elle ne change pas : on la redemande seulement tant qu'elle est vide
+ * (l'agent la lit en tâche de fond au démarrage, ça peut prendre quelques secondes).
+ */
+export function useHardware(): Record<string, Hardware> {
+  const [hw, setHw] = useState<Record<string, Hardware>>(() => (isLive ? {} : mockHardware))
+
+  useEffect(() => {
+    if (!isLive) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout>
+    async function load() {
+      try {
+        const data = await fetchJSON<Record<string, Hardware>>('/api/hardware')
+        const ready = Object.values(data).some((h) => h.cpu.model !== '')
+        if (!cancelled) setHw(data)
+        if (!ready && !cancelled) timer = setTimeout(load, 2000)
+      } catch {
+        if (!cancelled) timer = setTimeout(load, 5000)
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [])
+
+  return hw
 }

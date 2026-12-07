@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { AgentError, DemoBadge } from '../../components/AgentStatus'
+import { AsciiBackdrop } from '../../components/AsciiBackdrop'
 import { Boxes, Card, PageHero, Stat, StatusDot } from '../../components/ui'
 import { getSecurityEvents, getServices, useSystem } from '../../core/api'
 import { formatUptime } from '../../core/format'
 import type { Status } from '../../core/types'
 import { EventList } from './EventList'
+import { lockArt } from './lockArt'
 
 const filters: { value: Status | 'all'; label: string }[] = [
   { value: 'all', label: 'Tous' },
@@ -26,6 +28,7 @@ export function SecurityPage() {
 
   return (
     <>
+      <AsciiBackdrop art={lockArt} />
       <PageHero path="securite" title="Sécurité" />
       <AgentError error={error} />
 

@@ -21,12 +21,73 @@ export interface Metrics {
   /** Historique récent du CPU (%), du plus ancien au plus récent */
   cpuHistory: number[]
   ramHistory: number[]
+  /** % par cœur logique */
+  cpuPerCore: number[]
+  swapUsedGb: number
+  swapTotalGb: number
+  processes: number
+  /** Débits en octets par seconde */
+  netRxBps: number
+  netTxBps: number
+  diskReadBps: number
+  diskWriteBps: number
+  netRxHistory: number[]
+  netTxHistory: number[]
+  diskReadHistory: number[]
+  diskWriteHistory: number[]
+  /** Secondes entre deux points d'historique */
+  intervalSeconds: number
 }
 
 export interface Disk {
   mount: string
+  /** Système de fichiers (NTFS, ext4…) */
+  fs: string
   usedGb: number
   totalGb: number
+}
+
+/** Fiche des composants, lue une fois au démarrage de l'agent. Chaîne vide = inconnu. */
+export interface Hardware {
+  machineId: string
+  system: Board
+  board: Board
+  bios: string
+  cpu: { model: string; vendor: string; cores: number; threads: number; baseMhz: number }
+  gpus: Gpu[]
+  memory: { totalGb: number; slotsTotal: number; modules: MemoryModule[] }
+  storage: Drive[]
+  os: { name: string; kernel: string; arch: string }
+}
+
+export interface Board {
+  manufacturer: string
+  product: string
+}
+
+export interface Gpu {
+  name: string
+  vramGb: number
+  driverVersion: string
+}
+
+export interface MemoryModule {
+  slot: string
+  manufacturer: string
+  partNumber: string
+  capacityGb: number
+  speedMhz: number
+  /** DDR4, DDR5… */
+  type: string
+}
+
+export interface Drive {
+  model: string
+  sizeGb: number
+  /** SSD, HDD ou vide */
+  media: string
+  /** NVMe, SATA, USB… */
+  bus: string
 }
 
 export interface Service {

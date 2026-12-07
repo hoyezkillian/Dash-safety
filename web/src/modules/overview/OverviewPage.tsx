@@ -1,8 +1,10 @@
 import { AgentError, DemoBadge } from '../../components/AgentStatus'
+import { AsciiBackdrop } from '../../components/AsciiBackdrop'
 import { Card, Meter, PageHero, Sparkline, StatusDot } from '../../components/ui'
 import { getSecurityEvents, getServices, useSystem } from '../../core/api'
 import { formatUptime, pct } from '../../core/format'
 import { EventList } from '../security/EventList'
+import { networkArt } from './networkArt'
 
 export function OverviewPage() {
   const { machines, metrics, error } = useSystem()
@@ -12,6 +14,7 @@ export function OverviewPage() {
 
   return (
     <>
+      <AsciiBackdrop art={networkArt} />
       <PageHero
         path="overview"
         title="Vue d’ensemble"

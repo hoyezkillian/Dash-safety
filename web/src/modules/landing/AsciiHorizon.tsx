@@ -1,6 +1,6 @@
 // Horizon de planète dessiné en caractères ASCII, clin d'œil à l'ISS du portfolio.
 // Tout est calculé (pas d'image) : un arc de cercle rempli de caractères plus ou moins denses,
-// avec une ligne de "scan" qui balaie lentement la surface.
+// avec une ligne de "scan" qui balaie lentement la surface (seule touche de vert).
 import { useEffect, useRef } from 'react'
 
 const RAMP = ' .·:-=+*#%@'
@@ -30,6 +30,7 @@ export function AsciiHorizon() {
 
       const styles = getComputedStyle(document.documentElement)
       const fg = styles.getPropertyValue('--fg').trim()
+      const dim = styles.getPropertyValue('--dim').trim()
       const green = styles.getPropertyValue('--green').trim()
       const cell = w < 700 ? 7 : 8
       ctx.font = `${cell + 2}px ui-monospace, Consolas, monospace`
@@ -57,8 +58,9 @@ export function AsciiHorizon() {
           if (v <= 0.05) continue
           const near = Math.abs(x - scan) < 40 && edge > -10
           const ch = RAMP[Math.min(RAMP.length - 1, Math.floor(v * (RAMP.length - 1)))]
-          ctx.globalAlpha = Math.min(1, v * (near ? 1.4 : 0.55))
-          ctx.fillStyle = near || edge < 14 ? green : fg
+          // gris partout, seule la ligne de balayage garde une pointe de vert
+          ctx.globalAlpha = Math.min(1, v * (near ? 0.9 : 0.5))
+          ctx.fillStyle = near ? green : edge < 14 ? fg : dim
           ctx.fillText(ch, x, y)
         }
       }

@@ -22,5 +22,5 @@ for target in "${TARGETS[@]}"; do
   out="dist/dash-safety-${os}-${arch}"
   [[ "$os" == windows ]] && out="${out}.exe"
   echo "> $out"
-  (cd agent && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "-s -w" -o "../$out" ./cmd/dash-agent)
+  (cd agent && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o "../$out" ./cmd/dash-agent)
 done

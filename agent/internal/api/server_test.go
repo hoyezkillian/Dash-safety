@@ -19,6 +19,10 @@ func (fakeSource) Metrics() system.Metrics {
 	return system.Metrics{MachineID: "test-pc", CPUPercent: 42}
 }
 
+func (fakeSource) Hardware() system.Hardware {
+	return system.Hardware{MachineID: "test-pc", CPU: system.CPUInfo{Model: "Test CPU", Threads: 8}}
+}
+
 func newTestHandler() http.Handler {
 	return NewHandler(fakeSource{}, Config{Token: "secret", AllowedOrigins: []string{"http://localhost:5173"}})
 }
@@ -62,6 +66,21 @@ func TestMetricsWithToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	if body["test-pc"].CPUPercent != 42 {
+		t.Fatalf("body = %+v", body)
+	}
+}
+
+func TestHardwareWithToken(t *testing.T) {
+	h := newTestHandler()
+	if rec := do(h, "GET", "/api/hardware", nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("sans jeton : status = %d, want 401", rec.Code)
+	}
+	rec := do(h, "GET", "/api/hardware", map[string]string{"Authorization": "Bearer secret"})
+	var body map[string]system.Hardware
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if body["test-pc"].CPU.Model != "Test CPU" {
 		t.Fatalf("body = %+v", body)
 	}
 }

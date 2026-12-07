@@ -2,7 +2,7 @@
 // À l'étape 2, on remplacera ce fichier par des appels à l'API de l'agent Go,
 // sans toucher aux pages : elles ne connaissent que les fonctions de api.ts.
 
-import type { Backup, Machine, Metrics, SecurityEvent, Service } from './types'
+import type { Backup, Hardware, Machine, Metrics, SecurityEvent, Service } from './types'
 
 export const machines: Machine[] = [
   { id: 'srv-home', name: 'srv-home', os: 'Debian 13', ip: '192.168.1.10', online: true, uptimeSeconds: 1_296_000 },
@@ -10,12 +10,16 @@ export const machines: Machine[] = [
   { id: 'rpi-dns', name: 'rpi-dns', os: 'Raspberry Pi OS', ip: '192.168.1.5', online: false, uptimeSeconds: 0 },
 ]
 
+/** 150 points × 2 s = 5 minutes d'historique, comme l'agent */
+const HISTORY = 150
+const MB = 1024 * 1024
+
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 /** Petite marche aléatoire pour que les courbes aient l'air vivantes */
 const walk = (prev: number, step: number, min: number, max: number) =>
   clamp(prev + (Math.random() - 0.5) * step, min, max)
 
-function seedHistory(start: number, step: number, min: number, max: number, n = 30) {
+function seedHistory(start: number, step: number, min: number, max: number, n = HISTORY) {
   const out = [start]
   for (let i = 1; i < n; i++) out.push(walk(out[i - 1], step, min, max))
   return out
@@ -28,11 +32,21 @@ const metricsState: Record<string, Metrics> = {
     ramUsedGb: 5.4,
     ramTotalGb: 16,
     disks: [
-      { mount: '/', usedGb: 41, totalGb: 120 },
-      { mount: '/srv/backup', usedGb: 812, totalGb: 1000 },
+      { mount: '/', fs: 'ext4', usedGb: 41, totalGb: 120 },
+      { mount: '/srv/backup', fs: 'ext4', usedGb: 812, totalGb: 1000 },
     ],
     cpuHistory: seedHistory(23, 12, 3, 95),
     ramHistory: seedHistory(34, 4, 20, 90),
+    cpuPerCore: [21, 34, 12, 25],
+    swapUsedGb: 0.2,
+    swapTotalGb: 2,
+    processes: 214,
+    netRxBps: 0, netTxBps: 0, diskReadBps: 0, diskWriteBps: 0,
+    netRxHistory: seedHistory(2 * MB, MB, 0, 12 * MB),
+    netTxHistory: seedHistory(0.6 * MB, 0.5 * MB, 0, 6 * MB),
+    diskReadHistory: seedHistory(4 * MB, 3 * MB, 0, 40 * MB),
+    diskWriteHistory: seedHistory(1.5 * MB, 2 * MB, 0, 30 * MB),
+    intervalSeconds: 2,
   },
   'pc-gaming': {
     machineId: 'pc-gaming',
@@ -40,25 +54,86 @@ const metricsState: Record<string, Metrics> = {
     ramUsedGb: 19.2,
     ramTotalGb: 32,
     disks: [
-      { mount: 'C:', usedGb: 402, totalGb: 1000 },
-      { mount: 'D:', usedGb: 1710, totalGb: 2000 },
+      { mount: 'C:', fs: 'NTFS', usedGb: 402, totalGb: 1000 },
+      { mount: 'D:', fs: 'NTFS', usedGb: 1710, totalGb: 2000 },
     ],
     cpuHistory: seedHistory(61, 15, 10, 99),
     ramHistory: seedHistory(60, 4, 30, 95),
+    cpuPerCore: Array.from({ length: 16 }, (_, i) => 30 + ((i * 37) % 60)),
+    swapUsedGb: 1.1,
+    swapTotalGb: 4.8,
+    processes: 312,
+    netRxBps: 0, netTxBps: 0, diskReadBps: 0, diskWriteBps: 0,
+    netRxHistory: seedHistory(8 * MB, 4 * MB, 0, 60 * MB),
+    netTxHistory: seedHistory(1 * MB, 1 * MB, 0, 10 * MB),
+    diskReadHistory: seedHistory(20 * MB, 15 * MB, 0, 300 * MB),
+    diskWriteHistory: seedHistory(8 * MB, 8 * MB, 0, 200 * MB),
+    intervalSeconds: 2,
   },
+}
+
+const next = (hist: number[], step: number, min: number, max: number): [number[], number] => {
+  const v = walk(hist.at(-1) ?? min, step, min, max)
+  return [[...hist.slice(1), v], v]
 }
 
 /** Fait avancer les métriques d'un "tick", comme si l'agent envoyait une nouvelle mesure */
 export function tickMetrics(): Record<string, Metrics> {
   for (const m of Object.values(metricsState)) {
+    const big = m.machineId === 'pc-gaming' ? 5 : 1
     const cpu = walk(m.cpuHistory.at(-1) ?? m.cpuPercent, 14, 2, 99)
     const ramPct = walk(m.ramHistory.at(-1) ?? 50, 3, 15, 95)
     m.cpuPercent = Math.round(cpu)
     m.ramUsedGb = +((ramPct / 100) * m.ramTotalGb).toFixed(1)
     m.cpuHistory = [...m.cpuHistory.slice(1), cpu]
     m.ramHistory = [...m.ramHistory.slice(1), ramPct]
+    m.cpuPerCore = m.cpuPerCore.map((c) => Math.round(walk((c + cpu) / 2, 30, 0, 100)))
+    ;[m.netRxHistory, m.netRxBps] = next(m.netRxHistory, 3 * MB * big, 0, 12 * MB * big)
+    ;[m.netTxHistory, m.netTxBps] = next(m.netTxHistory, MB * big, 0, 4 * MB * big)
+    ;[m.diskReadHistory, m.diskReadBps] = next(m.diskReadHistory, 6 * MB * big, 0, 40 * MB * big)
+    ;[m.diskWriteHistory, m.diskWriteBps] = next(m.diskWriteHistory, 4 * MB * big, 0, 30 * MB * big)
+    m.processes += Math.round((Math.random() - 0.5) * 4)
   }
   return structuredClone(metricsState)
+}
+
+/** Fiches matérielles fictives (les composants d'un PC gamer et d'un petit serveur) */
+export const hardware: Record<string, Hardware> = {
+  'pc-gaming': {
+    machineId: 'pc-gaming',
+    system: { manufacturer: 'Assemblé', product: 'PC fixe' },
+    board: { manufacturer: 'ASUSTeK COMPUTER INC.', product: 'ROG STRIX B650-A GAMING WIFI' },
+    bios: 'American Megatrends 3024',
+    cpu: { model: 'AMD Ryzen 7 7800X3D 8-Core Processor', vendor: 'AMD', cores: 8, threads: 16, baseMhz: 4200 },
+    gpus: [{ name: 'NVIDIA GeForce RTX 4070 SUPER', vramGb: 12, driverVersion: '32.0.15.6614' }],
+    memory: {
+      totalGb: 32,
+      slotsTotal: 4,
+      modules: [
+        { slot: 'DIMM_A2', manufacturer: 'Corsair', partNumber: 'CMK32GX5M2B6000C30', capacityGb: 16, speedMhz: 6000, type: 'DDR5' },
+        { slot: 'DIMM_B2', manufacturer: 'Corsair', partNumber: 'CMK32GX5M2B6000C30', capacityGb: 16, speedMhz: 6000, type: 'DDR5' },
+      ],
+    },
+    storage: [
+      { model: 'Samsung SSD 990 PRO 1TB', sizeGb: 932, media: 'SSD', bus: 'NVMe' },
+      { model: 'ST2000DM008-2UB102', sizeGb: 1863, media: 'HDD', bus: 'SATA' },
+    ],
+    os: { name: 'Microsoft Windows 11 Famille', kernel: '10.0.26100', arch: 'x86_64' },
+  },
+  'srv-home': {
+    machineId: 'srv-home',
+    system: { manufacturer: 'Lenovo', product: 'ThinkCentre M720q' },
+    board: { manufacturer: 'LENOVO', product: '3136' },
+    bios: 'LENOVO M1UKT4BA',
+    cpu: { model: 'Intel(R) Core(TM) i5-8500T CPU @ 2.10GHz', vendor: 'Intel', cores: 6, threads: 6, baseMhz: 2100 },
+    gpus: [{ name: 'Intel Corporation CoffeeLake-S GT2 [UHD Graphics 630]', vramGb: 0, driverVersion: '' }],
+    memory: { totalGb: 16, slotsTotal: 0, modules: [] },
+    storage: [
+      { model: 'WDC WDS120G2G0B', sizeGb: 112, media: 'SSD', bus: 'SATA/SCSI' },
+      { model: 'WD10EZEX-08WN4A0', sizeGb: 932, media: 'HDD', bus: 'USB' },
+    ],
+    os: { name: 'debian 13', kernel: '6.12.48-amd64', arch: 'x86_64' },
+  },
 }
 
 export const services: Service[] = [

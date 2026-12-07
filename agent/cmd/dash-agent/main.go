@@ -33,6 +33,9 @@ import (
 	"github.com/hoyezkillian/dash-safety/agent/internal/webui"
 )
 
+// version est remplie à la compilation par scripts/build.sh (-ldflags "-X main.version=v0.4.0").
+var version = "dev"
+
 func main() {
 	addr := envOr("DASH_ADDR", "127.0.0.1:8484")
 	origins := strings.Split(envOr("DASH_ALLOWED_ORIGINS", "http://localhost:5173"), ",")
@@ -61,8 +64,8 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
-	// Une mesure toutes les 2 s, 30 points gardés = les 60 dernières secondes.
-	collector := system.NewCollector(2*time.Second, 30)
+	// Une mesure toutes les 2 s, 150 points gardés = les 5 dernières minutes.
+	collector := system.NewCollector(2*time.Second, 150)
 	go collector.Run(ctx) // "go" lance la boucle en parallèle (une goroutine)
 
 	srv := &http.Server{
@@ -71,7 +74,7 @@ func main() {
 			AllowedOrigins: origins,
 			AllowedHosts:   allowedHosts(addr),
 			UI:             webui.Handler(token),
-			Launcher:       launcher.Handler(token),
+			Launcher:       launcher.Handler(token, version),
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},
@@ -171,7 +174,7 @@ func startUI(url string) {
 	case mode == "app" || mode == "web":
 		err = launcher.Open(launcher.Mode(mode), url)
 	case launcher.CanOpenApp():
-		err = launcher.OpenAppWindow(url+"/launcher", 460, 420)
+		err = launcher.OpenAppWindow(url+"/launcher", 980, 640)
 	default:
 		err = launcher.OpenBrowser(url)
 	}

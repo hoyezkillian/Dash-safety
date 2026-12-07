@@ -56,7 +56,7 @@ Chaque module (securite, home, stream, gaming) doit rester isolé dans son dossi
 Interface (`web/`) :
 
 - `npm install` puis `npm run dev` : serveur de dev sur http://localhost:5173
-- `npm run lint` et `npm run build` : à faire passer avant chaque push (la CI les lance aussi)
+- `npm run lint`, `npm test` (Vitest) et `npm run build` : à faire passer avant chaque push (la CI lance lint et build)
 
 Déploiement : chaque push sur `main` qui touche `web/` publie le site sur GitHub Pages (`.github/workflows/deploy-web.yml`).
 
@@ -69,8 +69,8 @@ Distribution : `scripts/build.sh` copie `web/dist` dans `agent/internal/webui/di
 
 Synchronisation : le propriétaire veut que son PC (dossier `C:\Users\ghost\OneDrive\Documents\GitHub\Dash-safety`, via Remote Control) et GitHub restent alignés à chaque avancée : pousser sur `main`, puis faire `git pull` sur son PC et remplacer le .exe de son Bureau après chaque release.
 
-DA : mélange du portfolio khoyez.me (dépôt hoyezkillian.github.io, `assets/site.css` : couleurs, variante claire crème, accent vert `--green`, mono pour les repères, sections « [01] Titre ── ») et d'Hermes (dashu.dev : barre latérale à icônes, en-tête daté avec horloge, cartes arrondies avec titre + lien à droite, listes à barre de couleur, boutons blancs pleins, gros titre d'accueil). Réutiliser les variables de `web/src/index.css`.
+DA : le vert (`--green`) est réservé aux indicateurs « en direct » ; le reste est en gris (`--ok`, `--accent`). Chaque page de l'outil a un décor ASCII (`components/AsciiBackdrop.tsx`, dessins dans le dossier du module). Mélange du portfolio khoyez.me (dépôt hoyezkillian.github.io, `assets/site.css` : couleurs, variante claire crème, accent vert `--green`, mono pour les repères, sections « [01] Titre ── ») et d'Hermes (dashu.dev : barre latérale à icônes, en-tête daté avec horloge, cartes arrondies avec titre + lien à droite, listes à barre de couleur, boutons blancs pleins, gros titre d'accueil). Réutiliser les variables de `web/src/index.css`.
 
 Pages : sans hash, le site public affiche la page d'accueil (`modules/landing`) ; `#/overview`, `#/security`… affichent l'outil. Dans le .exe (mode agent), la racine ouvre directement l'outil.
 
-Les pages ne lisent les données que via `web/src/core/api.ts`. Sans `VITE_API_URL` (dans `web/.env.local`), l'interface reste en mode démo (`mock.ts`), ce qui est le cas sur GitHub Pages. Avec, elle interroge l'agent. Les types JSON de `agent/internal/system/types.go` doivent rester identiques à `web/src/core/types.ts`.
+Les pages ne lisent les données que via `web/src/core/api.ts` (`useSystem` pour les mesures, `useHardware` pour la fiche des composants servie par `GET /api/hardware`, lue via WMI sous Windows dans `agent/internal/system/hardware_windows.go`). Sans `VITE_API_URL` (dans `web/.env.local`), l'interface reste en mode démo (`mock.ts`), ce qui est le cas sur GitHub Pages. Avec, elle interroge l'agent. Les types JSON de `agent/internal/system/types.go` doivent rester identiques à `web/src/core/types.ts`.
