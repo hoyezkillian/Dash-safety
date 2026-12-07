@@ -90,3 +90,27 @@ func TestParseJournal(t *testing.T) {
 		t.Errorf("sudo : %+v", evs[2])
 	}
 }
+
+func TestFirewallsFromUnits(t *testing.T) {
+	// Cas réel : Linux Mint avec ufw actif, nftables installé mais arrêté, firewalld absent.
+	out := "Id=ufw.service\nLoadState=loaded\nActiveState=active\n\n" +
+		"Id=firewalld.service\nLoadState=not-found\nActiveState=inactive\n\n" +
+		"Id=nftables.service\nLoadState=loaded\nActiveState=inactive\n"
+	got := firewallsFromUnits(parseSystemctlShow(out))
+	if len(got) != 1 || got[0].Profile != "ufw" || !got[0].Enabled {
+		t.Fatalf("ufw actif seul attendu, obtenu %+v", got)
+	}
+
+	// Aucun pare-feu actif : on montre les installés, désactivés.
+	out = "Id=ufw.service\nLoadState=loaded\nActiveState=inactive\n\n" +
+		"Id=firewalld.service\nLoadState=not-found\nActiveState=inactive\n"
+	got = firewallsFromUnits(parseSystemctlShow(out))
+	if len(got) != 1 || got[0].Profile != "ufw" || got[0].Enabled {
+		t.Fatalf("ufw désactivé attendu, obtenu %+v", got)
+	}
+
+	// Rien d'installé : liste vide (et non nil, pour le JSON).
+	if got = firewallsFromUnits(parseSystemctlShow("Id=ufw.service\nLoadState=not-found\n")); got == nil || len(got) != 0 {
+		t.Fatalf("liste vide attendue, obtenu %#v", got)
+	}
+}

@@ -22,16 +22,10 @@ func run(ctx context.Context, name string, args ...string) ([]byte, error) {
 
 func readProtection(ctx context.Context) Protection {
 	p := Protection{Available: true, Antivirus: []string{}, AntivirusLeftovers: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1}
-	for _, fw := range []string{"ufw", "firewalld", "nftables", "fail2ban"} {
-		out, err := run(ctx, "systemctl", "is-active", fw)
-		state := strings.TrimSpace(string(out))
-		if state == "" && err != nil {
-			continue
-		}
-		if state == "inactive" || state == "active" || state == "failed" {
-			p.FirewallAvailable = true
-			p.Firewall = append(p.Firewall, Firewall{Profile: fw, Enabled: state == "active"})
-		}
+	args := append([]string{"show", "-p", "Id,LoadState,ActiveState"}, linuxFirewalls...)
+	if out, err := run(ctx, "systemctl", args...); err == nil {
+		p.Firewall = firewallsFromUnits(parseSystemctlShow(string(out)))
+		p.FirewallAvailable = len(p.Firewall) > 0
 	}
 	if out, err := run(ctx, "systemctl", "is-active", "clamav-daemon"); err == nil && strings.TrimSpace(string(out)) == "active" {
 		p.Antivirus = append(p.Antivirus, "ClamAV")
@@ -39,7 +33,9 @@ func readProtection(ctx context.Context) Protection {
 	return p
 }
 
-var importantLinux = map[string]bool{"ssh": true, "sshd": true, "fail2ban": true, "ufw": true, "nftables": true, "firewalld": true, "docker": true, "nginx": true, "cron": true, "unattended-upgrades": true}
+// Services à surveiller s'ils sont installés. Les pare-feu (ufw, firewalld, nftables) sont suivis
+// par la carte Pare-feu : ce sont des alternatives, on n'exige pas qu'ils tournent tous.
+var importantLinux = map[string]bool{"ssh": true, "sshd": true, "fail2ban": true, "docker": true, "nginx": true, "cron": true, "unattended-upgrades": true}
 
 func readServices(ctx context.Context) ServiceList {
 	list := ServiceList{Items: []Service{}}
@@ -53,6 +49,10 @@ func readServices(ctx context.Context) ServiceList {
 		// colonnes : unité, chargement, état actif, sous-état, description
 		f := strings.Fields(sc.Text())
 		if len(f) < 4 {
+			continue
+		}
+		// unité citée par une autre (ex. docker « After=firewalld ») mais pas installée : on l'ignore
+		if f[1] != "loaded" {
 			continue
 		}
 		name := strings.TrimSuffix(f[0], ".service")
