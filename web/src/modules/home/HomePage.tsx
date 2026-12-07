@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Card, Meter, Sparkline, Stat, StatusDot } from '../../components/ui'
-import { formatGb, formatUptime, levelFor, pct, timeAgo } from '../../core/format'
-import { getBackups, getServices, isLive, useSystem } from '../../core/api'
 import { AgentError, DemoBadge } from '../../components/AgentStatus'
+import { Block, Boxes, Card, Meter, PageHero, Sparkline, Stat, StatusDot } from '../../components/ui'
+import { getBackups, getServices, isLive, useSystem } from '../../core/api'
+import { formatGb, formatUptime, levelFor, pct, timeAgo } from '../../core/format'
 
 const serviceStatus = { running: 'ok', stopped: 'warning', failed: 'critical' } as const
 const serviceLabel = { running: 'actif', stopped: 'arrêté', failed: 'en échec' } as const
@@ -13,13 +13,14 @@ export function HomePage() {
   const [selected, setSelected] = useState<string | null>(null)
   const machine = machines.find((mc) => mc.id === selected) ?? machines[0]
   const backups = getBackups()
+  const lede = 'Ressources, stockage, services et sauvegardes de ton serveur, en direct.'
 
   if (!machine) {
     return (
       <>
-        <h1>Home Manager</h1>
+        <PageHero path="home" title="Home Manager" lede={lede} />
         <AgentError error={error} />
-        {loading && <p className="muted">Connexion à l'agent…</p>}
+        {loading && <p className="muted">Connexion à l’agent…</p>}
       </>
     )
   }
@@ -31,62 +32,75 @@ export function HomePage() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>Home Manager</h1>
-        <label className="select">
-          Machine
-          <select value={machine.id} onChange={(e) => setSelected(e.target.value)}>
-            {machines.map((mc) => <option key={mc.id} value={mc.id}>{mc.name}</option>)}
-          </select>
-        </label>
-      </div>
+      <PageHero
+        path={`home/${machine.name}`}
+        title="Home Manager"
+        lede={lede}
+        aside={
+          <label className="select">
+            machine
+            <select value={machine.id} onChange={(e) => setSelected(e.target.value)}>
+              {machines.map((mc) => <option key={mc.id} value={mc.id}>{mc.name}</option>)}
+            </select>
+          </label>
+        }
+      />
       <AgentError error={error} />
 
-      <div className="stats">
-        <Stat label="CPU" value={`${m.cpuPercent} %`} status={levelFor(m.cpuPercent)} />
-        <Stat label="RAM" value={`${m.ramUsedGb} / ${m.ramTotalGb} Go`} status={levelFor(ramPct)} />
-        <Stat label="Uptime" value={formatUptime(machine.uptimeSeconds)} sub={machine.os} />
-        <Stat label="Services en échec" value={services.filter((s) => s.status === 'failed').length} status={services.some((s) => s.status === 'failed') ? 'critical' : 'ok'} sub={isLive ? 'démo' : undefined} />
-      </div>
+      <Block label="En bref">
+        <Boxes>
+          <Stat label="cpu" value={`${m.cpuPercent} %`} status={levelFor(m.cpuPercent)} />
+          <Stat label="ram" value={`${m.ramUsedGb} / ${m.ramTotalGb} Go`} status={levelFor(ramPct)} />
+          <Stat label="uptime" value={formatUptime(machine.uptimeSeconds)} sub={machine.os} />
+          <Stat label="services en échec" value={services.filter((s) => s.status === 'failed').length} status={services.some((s) => s.status === 'failed') ? 'critical' : 'ok'} sub={isLive ? 'démo' : undefined} />
+        </Boxes>
+      </Block>
 
-      <div className="grid-2">
-        <Card title="CPU (60 dernières secondes)">
-          <Sparkline values={m.cpuHistory} height={90} />
-        </Card>
-        <Card title="RAM (60 dernières secondes)">
-          <Sparkline values={m.ramHistory} height={90} />
-        </Card>
+      <Block label="Activité · 60 dernières secondes">
+        <div className="grid-2">
+          <Card title="cpu">
+            <Sparkline values={m.cpuHistory} height={90} />
+          </Card>
+          <Card title="ram">
+            <Sparkline values={m.ramHistory} height={90} />
+          </Card>
+        </div>
+      </Block>
 
-        <Card title="Espace disque">
-          <ul className="disks">
-            {m.disks.map((d) => {
-              const p = pct(d.usedGb, d.totalGb)
-              return (
-                <li key={d.mount}>
-                  <div className="disk-row"><code>{d.mount}</code><span>{formatGb(d.usedGb)} / {formatGb(d.totalGb)} · {Math.round(p)} %</span></div>
-                  <Meter percent={p} label={`Disque ${d.mount}`} />
-                </li>
-              )
-            })}
-          </ul>
-        </Card>
-
-        <Card title="Services" action={<DemoBadge />}>
-          {services.length === 0 ? <p className="muted">Aucun service suivi sur cette machine.</p> : (
-            <ul className="list">
-              {services.map((s) => (
-                <li key={s.name}>
-                  <StatusDot status={serviceStatus[s.status]} label={s.name} />
-                  <span className="muted">{serviceLabel[s.status]}</span>
-                </li>
-              ))}
+      <Block label="Stockage et services">
+        <div className="grid-2">
+          <Card title="espace disque">
+            <ul className="disks">
+              {m.disks.map((d) => {
+                const p = pct(d.usedGb, d.totalGb)
+                return (
+                  <li key={d.mount}>
+                    <div className="disk-row"><span className="mono">{d.mount}</span><span>{formatGb(d.usedGb)} / {formatGb(d.totalGb)} · {Math.round(p)} %</span></div>
+                    <Meter percent={p} label={`Disque ${d.mount}`} />
+                  </li>
+                )
+              })}
             </ul>
-          )}
-        </Card>
+          </Card>
+          <Card title="services" action={<DemoBadge />}>
+            {services.length === 0 ? <p className="muted">Aucun service suivi sur cette machine.</p> : (
+              <ul className="list">
+                {services.map((s) => (
+                  <li key={s.name}>
+                    <StatusDot status={serviceStatus[s.status]} label={s.name} />
+                    <span className="muted mono">{serviceLabel[s.status]}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      </Block>
 
-        <Card title="Sauvegardes" className="span-2" action={<DemoBadge />}>
+      <Block label="Sauvegardes" action={<DemoBadge />}>
+        <div className="table-wrap">
           <table>
-            <thead><tr><th>Sauvegarde</th><th>Dernière exécution</th><th>Taille</th><th>État</th></tr></thead>
+            <thead><tr><th>sauvegarde</th><th>dernière exécution</th><th>taille</th><th>état</th></tr></thead>
             <tbody>
               {backups.map((b) => (
                 <tr key={b.name}>
@@ -98,8 +112,8 @@ export function HomePage() {
               ))}
             </tbody>
           </table>
-        </Card>
-      </div>
+        </div>
+      </Block>
     </>
   )
 }

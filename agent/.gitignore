@@ -1,3 +1,5 @@
 /dash-agent
 *.exe
 .dash-token
+/internal/webui/dist/*
+!/internal/webui/dist/.gitkeep

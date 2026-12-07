@@ -5,6 +5,7 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"log"
+	"net"
 	"net/http"
 	"slices"
 	"strings"
@@ -20,8 +21,10 @@ type Source interface {
 }
 
 type Config struct {
-	Token          string   // jeton secret attendu dans l'en-tête Authorization
-	AllowedOrigins []string // sites web autorisés à appeler l'API depuis un navigateur (CORS)
+	Token          string       // jeton secret attendu dans l'en-tête Authorization
+	AllowedOrigins []string     // sites web autorisés à appeler l'API depuis un navigateur (CORS)
+	AllowedHosts   []string     // noms d'hôte acceptés (protection DNS rebinding) ; vide = tous
+	UI             http.Handler // interface embarquée, servie sur "/" (optionnel)
 }
 
 // NewHandler construit le routeur HTTP de l'agent.
@@ -42,7 +45,31 @@ func NewHandler(src Source, cfg Config) http.Handler {
 		writeJSON(w, map[string]system.Metrics{m.MachineID: m})
 	}))
 
-	return cors(cfg.AllowedOrigins, mux)
+	if cfg.UI != nil {
+		mux.Handle("GET /", cfg.UI)
+	}
+
+	return checkHost(cfg.AllowedHosts, cors(cfg.AllowedOrigins, mux))
+}
+
+// checkHost refuse les requêtes dont l'en-tête Host n'est pas attendu.
+// Ça bloque l'attaque "DNS rebinding" : un site piégé dont le nom pointe soudain vers
+// 127.0.0.1 pourrait sinon lire la page (et donc le jeton) comme s'il était l'agent.
+func checkHost(allowed []string, next http.Handler) http.Handler {
+	if len(allowed) == 0 {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host := r.Host
+		if h, _, err := net.SplitHostPort(host); err == nil {
+			host = h
+		}
+		if !slices.Contains(allowed, strings.ToLower(host)) {
+			http.Error(w, "host not allowed", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // requireToken refuse la requête (401) si l'en-tête "Authorization: Bearer <jeton>" est absent ou faux.

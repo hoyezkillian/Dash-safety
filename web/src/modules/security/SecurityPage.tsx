@@ -1,16 +1,16 @@
 import { useState } from 'react'
-import { Card, Stat, StatusDot } from '../../components/ui'
-import { formatUptime } from '../../core/format'
-import { getSecurityEvents, getServices, useSystem } from '../../core/api'
 import { AgentError, DemoBadge } from '../../components/AgentStatus'
+import { Block, Boxes, PageHero, Stat, StatusDot } from '../../components/ui'
+import { getSecurityEvents, getServices, useSystem } from '../../core/api'
+import { formatUptime } from '../../core/format'
 import type { Status } from '../../core/types'
 import { EventList } from './EventList'
 
 const filters: { value: Status | 'all'; label: string }[] = [
-  { value: 'all', label: 'Tous' },
-  { value: 'critical', label: 'Critiques' },
-  { value: 'warning', label: 'Avertissements' },
-  { value: 'ok', label: 'Info' },
+  { value: 'all', label: 'tous' },
+  { value: 'critical', label: 'critiques' },
+  { value: 'warning', label: 'avertissements' },
+  { value: 'ok', label: 'info' },
 ]
 
 export function SecurityPage() {
@@ -26,59 +26,63 @@ export function SecurityPage() {
 
   return (
     <>
-      <h1>Sécurité</h1>
+      <PageHero
+        path="securite"
+        title="Sécurité"
+        lede="Connexions, tentatives d’intrusion et services de protection de tes machines."
+      />
       <AgentError error={error} />
-      <div className="stats">
-        <Stat label="Alertes critiques" value={critical} status={critical ? 'critical' : 'ok'} sub="dernières 24 h" />
-        <Stat label="Échecs de connexion" value={failed} status={failed ? 'warning' : 'ok'} sub="tentatives groupées" />
-        <Stat label="IP suspectes" value={suspectIps} sub="à bloquer ?" />
-        <Stat label="Machines en ligne" value={`${machines.filter((m) => m.online).length}/${machines.length}`} />
-      </div>
 
-      <div className="grid-2">
-        <Card
-          title="Historique des événements"
-          className="span-2"
-          action={
-            <div className="chips" role="group" aria-label="Filtrer par gravité">
-              <DemoBadge />
-              {filters.map((f) => (
-                <button key={f.value} className={filter === f.value ? 'chip on' : 'chip'} onClick={() => setFilter(f.value)}>
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          }
-        >
-          <EventList events={shown} />
-        </Card>
+      <Block label="En bref">
+        <Boxes>
+          <Stat label="alertes critiques" value={critical} status={critical ? 'critical' : 'ok'} sub="dernières 24 h" />
+          <Stat label="échecs de connexion" value={failed} status={failed ? 'warning' : 'ok'} sub="tentatives groupées" />
+          <Stat label="ip suspectes" value={suspectIps} sub="à bloquer ?" />
+          <Stat label="machines en ligne" value={`${machines.filter((m) => m.online).length}/${machines.length}`} />
+        </Boxes>
+      </Block>
 
-        <Card title="Machines surveillées">
+      <Block label="Historique des événements" action={<DemoBadge />}>
+        <div className="filters" role="group" aria-label="Filtrer par gravité">
+          <span>filtrer :</span>
+          {filters.map((f) => (
+            <button key={f.value} type="button" className={`filter-button ${filter === f.value ? 'is-active' : ''}`} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <EventList events={shown} />
+      </Block>
+
+      <Block label="Machines surveillées">
+        <div className="table-wrap">
           <table>
-            <thead><tr><th>Machine</th><th>IP</th><th>Uptime</th></tr></thead>
+            <thead><tr><th>machine</th><th>système</th><th>ip</th><th>uptime</th></tr></thead>
             <tbody>
               {machines.map((m) => (
                 <tr key={m.id}>
-                  <td><StatusDot status={m.online ? 'ok' : 'critical'} label={m.name} /><div className="muted small">{m.os}</div></td>
-                  <td><code>{m.ip}</code></td>
+                  <td><StatusDot status={m.online ? 'ok' : 'critical'} label={m.name} /></td>
+                  <td>{m.os}</td>
+                  <td className="mono">{m.ip}</td>
                   <td>{formatUptime(m.uptimeSeconds)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </Card>
+        </div>
+      </Block>
 
-        <Card title="Services de sécurité" action={<DemoBadge />}>
-          <ul className="list">
-            {services.filter((s) => ['sshd', 'fail2ban', 'nginx', 'pihole-FTL'].includes(s.name)).map((s) => (
-              <li key={s.name}>
-                <StatusDot status={s.status === 'running' ? 'ok' : 'critical'} label={s.name} />
-                <span className="muted">{s.description}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
+      <Block label="Services de protection" action={<DemoBadge />}>
+        <ul className="rows">
+          {services.filter((s) => ['sshd', 'fail2ban', 'nginx', 'pihole-FTL'].includes(s.name)).map((s) => (
+            <li key={s.name}>
+              <span className="row-title"><StatusDot status={s.status === 'running' ? 'ok' : 'critical'} label={s.name} /></span>
+              <span className="row-meta">{s.status === 'running' ? 'actif' : 'en échec'}</span>
+              <p className="row-desc">{s.description}</p>
+            </li>
+          ))}
+        </ul>
+      </Block>
     </>
   )
 }

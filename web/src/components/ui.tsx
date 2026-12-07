@@ -1,8 +1,40 @@
-// Petits composants d'interface réutilisés par tous les modules.
+// Petits composants d'interface réutilisés par tous les modules (DA du portfolio).
 import type { ReactNode } from 'react'
 import { levelFor } from '../core/format'
 import type { Status } from '../core/types'
 
+/** Haut de page : chemin façon terminal (~ / securite), grand titre, phrase d'intro */
+export function PageHero({ path, title, lede, aside }: { path: string; title: string; lede?: string; aside?: ReactNode }) {
+  return (
+    <header className="page-hero">
+      <p className="crumbs">
+        <a href="#/overview">~</a>
+        <span aria-hidden>/</span>
+        <span aria-current="page">{path}</span>
+      </p>
+      <div className="hero-row">
+        <h1>{title}</h1>
+        {aside}
+      </div>
+      {lede && <p className="lede">{lede}</p>}
+    </header>
+  )
+}
+
+/** Section numérotée automatiquement : « [01] Titre ───────── » */
+export function Block({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="block">
+      <div className="block-top">
+        <p className="label">{label}</p>
+        {action && <div className="block-action">{action}</div>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** Case encadrée ; le titre s'affiche comme « > titre » */
 export function Card({ title, action, children, className = '' }: {
   title?: string
   action?: ReactNode
@@ -10,7 +42,7 @@ export function Card({ title, action, children, className = '' }: {
   className?: string
 }) {
   return (
-    <section className={`card ${className}`}>
+    <article className={`card ${className}`}>
       {title && (
         <header className="card-head">
           <h2>{title}</h2>
@@ -18,11 +50,11 @@ export function Card({ title, action, children, className = '' }: {
         </header>
       )}
       {children}
-    </section>
+    </article>
   )
 }
 
-export function StatusDot({ status, label }: { status: Status; label?: string }) {
+export function StatusDot({ status, label }: { status: Status; label?: ReactNode }) {
   return (
     <span className={`status status-${status}`}>
       <span className="dot" aria-hidden />
@@ -31,7 +63,7 @@ export function StatusDot({ status, label }: { status: Status; label?: string })
   )
 }
 
-/** Barre de progression colorée selon le seuil (vert / orange / rouge) */
+/** Barre de progression colorée selon le seuil */
 export function Meter({ percent, label }: { percent: number; label?: string }) {
   const level = levelFor(percent)
   return (
@@ -41,7 +73,7 @@ export function Meter({ percent, label }: { percent: number; label?: string }) {
   )
 }
 
-/** Mini graphique en ligne, dessiné en SVG pur (pas besoin de librairie) */
+/** Mini graphique en ligne, dessiné en SVG pur */
 export function Sparkline({ values, max = 100, height = 48 }: { values: number[]; max?: number; height?: number }) {
   const w = 200
   const step = w / Math.max(1, values.length - 1)
@@ -56,10 +88,15 @@ export function Sparkline({ values, max = 100, height = 48 }: { values: number[]
   )
 }
 
+/** Grille de cases numérotées (01, 02…) comme sur le portfolio */
+export function Boxes({ children, cols = 4 }: { children: ReactNode; cols?: 2 | 3 | 4 }) {
+  return <div className={`boxes boxes-${cols}`}>{children}</div>
+}
+
 export function Stat({ label, value, sub, status }: { label: string; value: ReactNode; sub?: ReactNode; status?: Status }) {
   return (
     <div className={`stat ${status ? `stat-${status}` : ''}`}>
-      <span className="stat-label">{label}</span>
+      <span className="stat-label">{status && <span className="dot" aria-hidden />}{label}</span>
       <span className="stat-value">{value}</span>
       {sub && <span className="stat-sub">{sub}</span>}
     </div>

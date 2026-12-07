@@ -1,13 +1,12 @@
-import { Card } from '../../components/ui'
+import { Block, PageHero } from '../../components/ui'
 
-export function SoonPage({ title, text }: { title: string; text: string }) {
+export function SoonPage({ path, title, text }: { path: string; title: string; text: string }) {
   return (
     <>
-      <h1>{title}</h1>
-      <Card>
+      <PageHero path={path} title={title} lede={text} />
+      <Block label="Statut">
         <p className="muted">Ce module arrive après la base Sécurité + Home Manager.</p>
-        <p>{text}</p>
-      </Card>
+      </Block>
     </>
   )
 }

@@ -1,21 +1,29 @@
 // Point d'entrée unique des données pour toutes les pages.
 //
-// Deux modes :
-//  - "démo"  : pas de VITE_API_URL → données fictives de mock.ts (c'est le cas sur GitHub Pages)
-//  - "agent" : VITE_API_URL défini dans .env.local → vraies données lues sur l'agent Go
+// Trois modes :
+//  - "intégré" : la page est servie par l'agent lui-même (le .exe). L'agent injecte
+//                window.__DASH__ avec le jeton : rien à configurer.
+//  - "dev"     : VITE_API_URL + VITE_API_TOKEN dans web/.env.local (pour développer l'interface).
+//  - "démo"    : ni l'un ni l'autre → données fictives (c'est le cas sur GitHub Pages).
 //
-// Pour l'instant l'agent fournit machines + métriques. Services, événements de sécurité
-// et sauvegardes restent fictifs jusqu'aux prochaines étapes.
+// Services, événements de sécurité et sauvegardes restent fictifs pour l'instant.
 
 import { useEffect, useState } from 'react'
 import { backups, machines as mockMachines, securityEvents, services, tickMetrics } from './mock'
 import type { Machine, Metrics } from './types'
 
-const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
-const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
+declare global {
+  interface Window {
+    __DASH__?: { token: string }
+  }
+}
+
+const embedded = window.__DASH__
+const API_URL = embedded ? '' : import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+const API_TOKEN = embedded?.token ?? import.meta.env.VITE_API_TOKEN ?? ''
 
 /** true quand l'interface est branchée sur un vrai agent */
-export const isLive = Boolean(API_URL)
+export const isLive = API_URL !== undefined
 
 export const getServices = () => services
 export const getSecurityEvents = () => securityEvents
@@ -25,8 +33,8 @@ async function fetchJSON<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     headers: { Authorization: `Bearer ${API_TOKEN}` },
   })
-  if (res.status === 401) throw new Error('Jeton refusé : vérifie VITE_API_TOKEN dans web/.env.local')
-  if (!res.ok) throw new Error(`L'agent a répondu ${res.status}`)
+  if (res.status === 401) throw new Error('Jeton refusé par l’agent : relance-le, puis recharge la page.')
+  if (!res.ok) throw new Error(`L’agent a répondu ${res.status}`)
   return res.json() as Promise<T>
 }
 
@@ -62,7 +70,7 @@ export function useSystem(intervalMs = 2000): SystemState {
         if (!cancelled) setState({ machines, metrics, error: null, loading: false })
       } catch (e) {
         const message =
-          e instanceof TypeError ? `Agent injoignable sur ${API_URL} : est-il lancé ?` : (e as Error).message
+          e instanceof TypeError ? 'Agent injoignable : est-il toujours lancé ?' : (e as Error).message
         if (!cancelled) setState((s) => ({ ...s, error: message, loading: false }))
       }
     }

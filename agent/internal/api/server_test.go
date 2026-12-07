@@ -84,3 +84,32 @@ func TestCORSOnlyForAllowedOrigin(t *testing.T) {
 		t.Error("une origine inconnue ne doit pas recevoir l'en-tête CORS")
 	}
 }
+
+func TestHostCheckBlocksRebinding(t *testing.T) {
+	h := NewHandler(fakeSource{}, Config{Token: "secret", AllowedHosts: []string{"localhost", "127.0.0.1"}})
+	ok := httptest.NewRequest("GET", "/api/health", nil)
+	ok.Host = "127.0.0.1:8484"
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, ok)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("127.0.0.1 doit être accepté, status = %d", rec.Code)
+	}
+	evil := httptest.NewRequest("GET", "/api/health", nil)
+	evil.Host = "evil.example:8484"
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, evil)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("un Host inconnu doit être refusé, status = %d", rec.Code)
+	}
+}
+
+func TestUIServedOnRoot(t *testing.T) {
+	ui := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("ui")) })
+	h := NewHandler(fakeSource{}, Config{Token: "secret", UI: ui})
+	if rec := do(h, "GET", "/", nil); rec.Body.String() != "ui" {
+		t.Fatalf("la racine doit servir l'interface, body = %q", rec.Body.String())
+	}
+	if rec := do(h, "GET", "/api/metrics", nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("l'API reste protégée, status = %d", rec.Code)
+	}
+}

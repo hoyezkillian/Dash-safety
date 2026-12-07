@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0b0a" />
+    <meta name="description" content="Dash-safety : dashboard de cybersécurité et de gestion de serveur, auto-hébergé." />
+    <!-- même logique que le portfolio : thème mémorisé, sinon celui du système -->
+    <script>document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem('theme')}catch{}})()||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')</script>
     <title>Dash-safety</title>
   </head>
   <body>

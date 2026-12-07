@@ -3,6 +3,9 @@
 L'agent mesure la machine où il tourne (CPU, RAM, disques, uptime) toutes les 2 secondes
 et expose ces mesures en JSON. L'interface (`web/`) les affiche.
 
+> Pour **utiliser** Dash-safety, pas besoin de tout ça : télécharge le binaire sur la page Releases (voir le README principal).
+> Cette page sert à **développer** l'agent.
+
 ## Installer Go (une seule fois)
 
 Windows : `winget install GoLang.Go`, puis **ferme et rouvre PowerShell**. Vérifie avec `go version`.
@@ -14,13 +17,16 @@ cd agent
 go run ./cmd/dash-agent
 ```
 
-Au premier lancement, l'agent crée un **jeton secret** dans `agent/.dash-token` et l'affiche.
-Ce fichier n'est jamais envoyé sur GitHub (il est dans `.gitignore`).
+L'agent ouvre le navigateur sur http://127.0.0.1:8484. Si l'interface n'a pas été embarquée
+(cas de `go run` sans `scripts/build.sh`), cette adresse affiche un message ; utilise alors `npm run dev` dans `web/` (voir ci-dessous).
+
+Au premier lancement, l'agent crée un **jeton secret** dans ton dossier de configuration
+(Windows : `%AppData%\dash-safety\token`). Il n'est jamais dans le dépôt.
 
 ## Brancher l'interface dessus
 
 1. Copie `web/.env.example` en `web/.env.local`.
-2. Colle le jeton après `VITE_API_TOKEN=`.
+2. Colle le jeton (contenu du fichier `%AppData%\dash-safety\token`) après `VITE_API_TOKEN=`.
 3. Relance `npm run dev` dans `web/` (Vite ne relit `.env.local` qu'au démarrage).
 
 En bas à gauche du dashboard, « Connecté à l'agent » remplace « Mode démo ».
@@ -40,7 +46,8 @@ Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 
 - Par défaut l'agent n'écoute que sur `127.0.0.1` : **seul ton PC** peut le joindre.
 - Toutes les routes de données exigent le jeton ; sans lui, réponse `401`.
-- Seul `http://localhost:5173` (l'interface en dev) a le droit de l'appeler depuis un navigateur (CORS).
+- Seul `http://localhost:5173` (l'interface en dev) a le droit de l'appeler depuis un autre site (CORS).
+- L'en-tête `Host` doit être `localhost` ou `127.0.0.1` : ça bloque l'attaque « DNS rebinding », où un site piégé ferait pointer son nom vers ton PC pour lire la page.
 
 ## Réglages (variables d'environnement, toutes optionnelles)
 
@@ -48,8 +55,9 @@ Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 |---|---|---|
 | `DASH_ADDR` | `127.0.0.1:8484` | adresse d'écoute |
 | `DASH_TOKEN` | *(fichier)* | impose un jeton au lieu du fichier |
-| `DASH_TOKEN_FILE` | `.dash-token` | où lire / créer le jeton |
+| `DASH_TOKEN_FILE` | `<config utilisateur>/dash-safety/token` | où lire / créer le jeton |
 | `DASH_ALLOWED_ORIGINS` | `http://localhost:5173` | sites autorisés, séparés par des virgules |
+| `DASH_NO_BROWSER` | *(vide)* | `1` pour ne pas ouvrir le navigateur |
 
 ## Organisation du code
 
@@ -61,7 +69,8 @@ agent/
     │   ├── collector.go       # mesure en boucle et garde la dernière mesure
     │   ├── history.go         # garde les N dernières valeurs pour les graphiques
     │   └── types.go           # forme des données (= web/src/core/types.ts)
-    └── api/server.go          # routes HTTP, vérification du jeton, CORS
+    ├── api/server.go          # routes HTTP, vérification du jeton, CORS, contrôle du Host
+    └── webui/webui.go         # interface embarquée dans le binaire (go:embed)
 ```
 
 `internal/` veut dire que ces paquets ne peuvent être importés que par ce module : c'est une règle de Go.
