@@ -1,0 +1,56 @@
+# CLAUDE.md
+
+Ce fichier guide Claude (et tout contributeur) qui travaille dans ce dépôt.
+
+## Le projet
+
+**Dash-safety** est un dashboard tout-en-un, auto-hébergé. Le nom est provisoire.
+Objectif : un usage personnel, une vitrine pour le portfolio, puis plus tard un outil partageable ou vendable.
+
+Modules prévus, dans cet ordre :
+
+1. **Sécurité** : surveillance des machines, alertes de connexion (SSH…), historique des événements, statut des services.
+2. **Home Manager** : administration d'un serveur Debian (CPU, RAM, disque, services, sauvegardes, alertes).
+3. Plus tard : **Stream Manager** (Twitch), **Gaming Tracker** (Steam), puis un outil de découpe de VOD.
+
+Sécurité et Home Manager partagent la même source de données (l'agent installé sur le serveur), c'est pour ça qu'on les construit en premier.
+
+## Stack
+
+| Partie | Techno | Pourquoi |
+|---|---|---|
+| Agent + API | **Go** | Un seul binaire sans dépendances, léger, standard du monitoring (Docker, Prometheus) |
+| Interface | **React + TypeScript** (Vite) | Écosystème riche, typage qui évite les erreurs |
+| Base de données | SQLite au début | Rien à installer ; on passera à PostgreSQL si besoin |
+| Déploiement | GitHub Pages (interface de démo), puis Docker sur un serveur Debian | |
+
+## Structure visée
+
+```
+dash-safety/
+├── agent/        # Go : collecte CPU/RAM/disque/services/connexions + API HTTP
+├── web/          # React + TypeScript : le dashboard
+├── docs/         # notes, schémas, décisions
+└── CLAUDE.md
+```
+
+Chaque module (securite, home, stream, gaming) doit rester isolé dans son dossier, côté agent comme côté web, pour pouvoir en ajouter sans toucher aux autres.
+
+## Feuille de route
+
+1. **Fondations et interface** : structure du dépôt, dashboard avec données fictives, mise en ligne sur GitHub Pages (domaine .me).
+2. **Agent Go en local** : lecture des métriques et des connexions, API JSON, branchement de l'interface sur les vraies données.
+3. **Mise en ligne sur un serveur Debian** : Docker, HTTPS sur un sous-domaine, authentification.
+4. **Alertes et historique** : événements stockés en base, notifications Discord ou e-mail.
+
+## Comment travailler ici
+
+- **Langue** : code, noms de variables et commits en anglais ; commentaires, docs et explications en français.
+- **Pédagogie** : le propriétaire du projet apprend vite mais découvre Go et une partie de la stack. Explique chaque nouvelle notion brièvement, montre les commandes à lancer et pourquoi, et garde une structure claire.
+- **Petits pas** : une fonctionnalité à la fois, qui marche et qui est testée, plutôt qu'un gros bloc d'un coup.
+- **Sécurité d'abord** : c'est un outil de cybersécurité. Aucun secret (token, mot de passe, clé) dans le code ou les commits : utiliser des variables d'environnement et un `.env` ignoré par git. L'API ne doit jamais être exposée sans authentification.
+- **Tests** : `go test ./...` côté agent, tests unitaires (Vitest) côté web pour la logique non triviale.
+
+## Commandes
+
+À compléter au fur et à mesure (lancer l'agent, l'interface, les tests).
