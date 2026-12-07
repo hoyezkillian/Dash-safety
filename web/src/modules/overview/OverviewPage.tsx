@@ -1,16 +1,24 @@
-import { AgentError, DemoBadge } from '../../components/AgentStatus'
+import { AgentError } from '../../components/AgentStatus'
 import { AsciiBackdrop } from '../../components/AsciiBackdrop'
 import { Card, Meter, PageHero, Sparkline, StatusDot } from '../../components/ui'
-import { getSecurityEvents, getServices, useSystem } from '../../core/api'
+import { useSecurity, useSystem } from '../../core/api'
 import { formatUptime, pct } from '../../core/format'
 import { EventList } from '../security/EventList'
+import { findIssues } from '../security/issues'
 import { networkArt } from './networkArt'
 
 export function OverviewPage() {
   const { machines, metrics, error } = useSystem()
-  const alerts = getSecurityEvents().filter((e) => e.severity !== 'ok')
-  const failing = getServices().filter((s) => s.status === 'failed')
-  const problems = alerts.filter((a) => a.severity === 'critical').length + failing.length
+  const { reports } = useSecurity()
+  const reportList = Object.values(reports)
+  const alerts = reportList
+    .flatMap((r) => r.events.items)
+    .filter((e) => e.severity !== 'ok')
+    .sort((a, b) => b.time.localeCompare(a.time))
+  const issues = reportList.flatMap((r) => findIssues(r).map((i) => ({ ...i, machine: r.machineId })))
+  const offline = machines.filter((m) => !m.online)
+  const problems = issues.length + offline.length
+  const logClosed = reportList.find((r) => !r.events.available)
 
   return (
     <>
@@ -36,7 +44,7 @@ export function OverviewPage() {
               {m ? (
                 <>
                   <div className="kv"><span>cpu</span><span>{m.cpuPercent} %</span></div>
-                  <Sparkline values={m.cpuHistory} height={36} />
+                  <Sparkline values={m.cpuHistory.slice(-40)} height={36} />
                   <div className="kv"><span>ram</span><span>{Math.round(pct(m.ramUsedGb, m.ramTotalGb))} %</span></div>
                   <Meter percent={pct(m.ramUsedGb, m.ramTotalGb)} label="RAM" />
                 </>
@@ -49,18 +57,24 @@ export function OverviewPage() {
       </div>
 
       <div className="grid-main">
-        <Card title="Alertes récentes" action={<><DemoBadge /><a href="#/security">Sécurité</a></>} flush>
-          <EventList events={alerts.slice(0, 4)} />
+        <Card title="Alertes récentes" action={<a href="#/security">Sécurité</a>} flush>
+          {alerts.length === 0 && logClosed
+            ? <p className="empty muted">{logClosed.events.reason}</p>
+            : <EventList events={alerts.slice(0, 5)} empty="Aucune alerte ces dernières 24 h." />}
         </Card>
-        <Card title="Services en échec" action={<><DemoBadge /><a href="#/home">Home Manager</a></>} flush>
-          <ul className="items">
-            {failing.map((s) => (
-              <li key={s.name} className="accent-critical">
-                <div><b>{s.name}</b> <span className="muted small">{s.machineId}</span></div>
-                <div className="muted small">{s.description}</div>
-              </li>
-            ))}
-          </ul>
+        <Card title="Points à vérifier" action={<a href="#/security">Détails</a>} flush>
+          {issues.length + offline.length === 0 ? <p className="empty muted">Antivirus, pare-feu et services de sécurité sont en place.</p> : (
+            <ul className="items">
+              {offline.map((m) => (
+                <li key={m.id} className="accent-critical"><div><b>{m.name}</b> <span className="muted small">hors ligne</span></div></li>
+              ))}
+              {issues.map((i) => (
+                <li key={i.machine + i.text} className={`accent-${i.level}`}>
+                  <div><b>{i.text}</b> <span className="muted small">{i.machine}</span></div>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
       </div>
     </>

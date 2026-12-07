@@ -6,11 +6,11 @@
 //  - "dev"     : VITE_API_URL + VITE_API_TOKEN dans web/.env.local (pour développer l'interface).
 //  - "démo"    : ni l'un ni l'autre → données fictives (c'est le cas sur GitHub Pages).
 //
-// Services, événements de sécurité et sauvegardes restent fictifs pour l'instant.
+// Seules les sauvegardes restent fictives pour l'instant.
 
 import { useEffect, useState } from 'react'
-import { backups, hardware as mockHardware, machines as mockMachines, securityEvents, services, tickMetrics } from './mock'
-import type { Hardware, Machine, Metrics } from './types'
+import { backups, hardware as mockHardware, machines as mockMachines, securityReports, tickMetrics } from './mock'
+import type { Hardware, Machine, Metrics, SecurityReport } from './types'
 
 declare global {
   interface Window {
@@ -25,8 +25,6 @@ const API_TOKEN = embedded?.token ?? import.meta.env.VITE_API_TOKEN ?? ''
 /** true quand l'interface est branchée sur un vrai agent */
 export const isLive = API_URL !== undefined
 
-export const getServices = () => services
-export const getSecurityEvents = () => securityEvents
 export const getBackups = () => backups
 
 async function fetchJSON<T>(path: string): Promise<T> {
@@ -116,4 +114,36 @@ export function useHardware(): Record<string, Hardware> {
   }, [])
 
   return hw
+}
+
+/**
+ * Hook React : rapport de sécurité de chaque machine (connexions, ports, antivirus,
+ * pare-feu, services, journal des sessions), rafraîchi toutes les `intervalMs`.
+ */
+export function useSecurity(intervalMs = 5000): { reports: Record<string, SecurityReport>; error: string | null } {
+  const [state, setState] = useState<{ reports: Record<string, SecurityReport>; error: string | null }>(() => ({
+    reports: isLive ? {} : securityReports,
+    error: null,
+  }))
+
+  useEffect(() => {
+    if (!isLive) return
+    let cancelled = false
+    async function refresh() {
+      try {
+        const reports = await fetchJSON<Record<string, SecurityReport>>('/api/security')
+        if (!cancelled) setState({ reports, error: null })
+      } catch (e) {
+        if (!cancelled) setState((s) => ({ ...s, error: (e as Error).message }))
+      }
+    }
+    refresh()
+    const id = setInterval(refresh, intervalMs)
+    return () => {
+      cancelled = true
+      clearInterval(id)
+    }
+  }, [intervalMs])
+
+  return state
 }

@@ -17,8 +17,9 @@ const roadmap = [
   { when: 'v0.2', title: 'Application de bureau', text: 'Un seul .exe : fenêtre d’application ou navigateur, au choix.', done: true },
   { when: 'v0.3', title: 'Nouveau design', text: 'Page d’accueil, barre latérale, cartes arrondies, date et heure.', done: true },
   { when: 'v0.4', title: 'Fiche matérielle et graphes', text: 'Composants exacts du PC, graphes détaillés sur 5 min, décors ASCII, nouvel écran de lancement.', done: true },
-  { when: 'v0.5', title: 'Serveur Debian', text: 'Docker, HTTPS sur un sous-domaine, connexion par mot de passe.' },
-  { when: 'v0.6', title: 'Alertes et historique', text: 'Événements stockés, notifications Discord ou e-mail.' },
+  { when: 'v0.5', title: 'Sécurité réelle', text: 'Connexions et ports ouverts, Defender, pare-feu, services et journal des sessions Windows.', done: true },
+  { when: 'v0.6', title: 'Serveur Debian', text: 'Docker, HTTPS sur un sous-domaine, connexion par mot de passe.' },
+  { when: 'v0.7', title: 'Alertes et historique', text: 'Événements stockés, notifications Discord ou e-mail.' },
   { when: 'ensuite', title: 'Twitch et gaming', text: 'Stream Manager, découpe de VOD, Gaming Tracker.' },
 ]
 
@@ -28,7 +29,7 @@ export function LandingPage() {
       <section className="landing-hero">
         <AsciiHorizon />
         <div className="wrap landing-copy">
-          <p className="eyebrow">Open source · auto-hébergé · v0.4</p>
+          <p className="eyebrow">Open source · auto-hébergé · v0.5</p>
           <h1>
             Ta machine,
             <span>sous ton contrôle.</span>

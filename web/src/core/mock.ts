@@ -2,7 +2,7 @@
 // À l'étape 2, on remplacera ce fichier par des appels à l'API de l'agent Go,
 // sans toucher aux pages : elles ne connaissent que les fonctions de api.ts.
 
-import type { Backup, Hardware, Machine, Metrics, SecurityEvent, Service } from './types'
+import type { Backup, Hardware, Machine, Metrics, SecurityEvent, SecurityReport, Service } from './types'
 
 export const machines: Machine[] = [
   { id: 'srv-home', name: 'srv-home', os: 'Debian 13', ip: '192.168.1.10', online: true, uptimeSeconds: 1_296_000 },
@@ -164,3 +164,75 @@ export const backups: Backup[] = [
   { name: 'Configs Docker', lastRun: minutesAgo(60 * 22), sizeGb: 0.4, status: 'success' },
   { name: 'Photos', lastRun: minutesAgo(60 * 46), sizeGb: 212, status: 'success' },
 ]
+
+/** Rapports de sécurité fictifs, construits à partir des données ci-dessus */
+const conn = (process: string, remoteIp: string, remotePort: number, scope: 'lan' | 'internet', localPort = 50000) =>
+  ({ process, pid: 1000 + process.length, localPort, remoteIp, remotePort, scope })
+
+export const securityReports: Record<string, SecurityReport> = {
+  'srv-home': {
+    machineId: 'srv-home',
+    updatedAt: new Date().toISOString(),
+    elevated: true,
+    listening: [
+      { port: 22, address: '0.0.0.0', process: 'sshd', pid: 812, exposed: true },
+      { port: 80, address: '0.0.0.0', process: 'nginx', pid: 990, exposed: true },
+      { port: 443, address: '0.0.0.0', process: 'nginx', pid: 990, exposed: true },
+      { port: 8096, address: '127.0.0.1', process: 'jellyfin', pid: 1402, exposed: false },
+      { port: 8484, address: '127.0.0.1', process: 'dash-safety', pid: 1500, exposed: false },
+    ],
+    connections: [
+      conn('sshd', '192.168.1.20', 50022, 'lan', 22),
+      conn('nginx', '86.247.12.9', 61544, 'internet', 443),
+      conn('restic', '51.159.62.10', 443, 'internet'),
+      conn('apt', '151.101.2.132', 443, 'internet'),
+    ],
+    protection: {
+      available: true, antivirus: [], defenderEnabled: false, realTime: false, signatureVersion: '', signatureUpdated: null,
+      quickScanAgeDays: -1, threatsDetected: -1, firewallAvailable: true,
+      firewall: [{ profile: 'ufw', enabled: true }, { profile: 'fail2ban', enabled: true }],
+    },
+    services: {
+      available: true, running: 31, stopped: 12, total: 43,
+      items: services.filter((s) => s.machineId === 'srv-home').map((s) => ({
+        name: s.name, displayName: s.description, state: s.status === 'running' ? 'running' : s.status === 'failed' ? 'failed' : 'stopped',
+        startMode: 'auto', important: true, expected: 'running',
+      })),
+    },
+    events: { available: true, reason: '', hours: 24, items: securityEvents.filter((e) => e.machineId !== 'pc-gaming') },
+  },
+  'pc-gaming': {
+    machineId: 'pc-gaming',
+    updatedAt: new Date().toISOString(),
+    elevated: false,
+    listening: [
+      { port: 135, address: '0.0.0.0', process: 'svchost.exe', pid: 1188, exposed: true },
+      { port: 445, address: '0.0.0.0', process: 'System', pid: 4, exposed: true },
+      { port: 27036, address: '0.0.0.0', process: 'steam.exe', pid: 7420, exposed: true },
+      { port: 6463, address: '127.0.0.1', process: 'Discord.exe', pid: 9012, exposed: false },
+    ],
+    connections: [
+      conn('Discord.exe', '162.159.135.234', 443, 'internet'),
+      conn('Discord.exe', '35.186.224.39', 443, 'internet'),
+      conn('steam.exe', '23.47.204.36', 443, 'internet'),
+      conn('Spotify.exe', '192.168.1.93', 8009, 'lan'),
+      conn('msedge.exe', '142.250.201.174', 443, 'internet'),
+    ],
+    protection: {
+      available: true, antivirus: ['Windows Defender'], defenderEnabled: true, realTime: true, signatureVersion: '1.463.648.0',
+      signatureUpdated: minutesAgo(60 * 11), quickScanAgeDays: 1, threatsDetected: 0, firewallAvailable: true,
+      firewall: [{ profile: 'Domain', enabled: true }, { profile: 'Private', enabled: true }, { profile: 'Public', enabled: true }],
+    },
+    services: {
+      available: true, running: 123, stopped: 181, total: 304,
+      items: [
+        { name: 'WinDefend', displayName: 'Service Antivirus Microsoft Defender', state: 'running', startMode: 'auto', important: true, expected: 'running' },
+        { name: 'mpssvc', displayName: 'Pare-feu Windows Defender', state: 'running', startMode: 'auto', important: true, expected: 'running' },
+        { name: 'wuauserv', displayName: 'Windows Update', state: 'running', startMode: 'manual', important: true, expected: 'running' },
+        { name: 'TermService', displayName: 'Services Bureau à distance', state: 'stopped', startMode: 'manual', important: true, expected: 'stopped' },
+        { name: 'RemoteRegistry', displayName: 'Registre à distance', state: 'stopped', startMode: 'disabled', important: true, expected: 'stopped' },
+      ],
+    },
+    events: { available: false, reason: 'Le journal de sécurité de Windows n’est lisible qu’en administrateur : clic droit sur le .exe › Exécuter en tant qu’administrateur.', hours: 24, items: [] },
+  },
+}

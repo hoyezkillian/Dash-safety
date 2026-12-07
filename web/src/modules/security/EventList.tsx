@@ -7,11 +7,14 @@ const kindLabel: Record<SecurityEventKind, string> = {
   sudo: 'Commande sudo',
   port_scan: 'Scan de ports',
   service_down: 'Service en panne',
+  lockout: 'Compte verrouillé',
+  account_change: 'Changement de compte',
+  log_cleared: 'Journal effacé',
 }
 
 /** Liste avec une barre de couleur à gauche selon la gravité (comme les cours sur Hermes) */
-export function EventList({ events }: { events: SecurityEvent[] }) {
-  if (events.length === 0) return <p className="empty">Aucun événement.</p>
+export function EventList({ events, empty = 'Aucun événement.' }: { events: SecurityEvent[]; empty?: string }) {
+  if (events.length === 0) return <p className="empty">{empty}</p>
   return (
     <ul className="items">
       {events.map((e) => (

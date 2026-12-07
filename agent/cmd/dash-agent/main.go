@@ -29,6 +29,7 @@ import (
 
 	"github.com/hoyezkillian/dash-safety/agent/internal/api"
 	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
+	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
 	"github.com/hoyezkillian/dash-safety/agent/internal/webui"
 )
@@ -68,6 +69,10 @@ func main() {
 	collector := system.NewCollector(2*time.Second, 150)
 	go collector.Run(ctx) // "go" lance la boucle en parallèle (une goroutine)
 
+	// Sécurité : connexions toutes les 5 s, antivirus / services / journal toutes les 30 s.
+	sec := security.NewCollector(5*time.Second, 30*time.Second)
+	go sec.Run(ctx)
+
 	srv := &http.Server{
 		Handler: api.NewHandler(collector, api.Config{
 			Token:          token,
@@ -75,6 +80,7 @@ func main() {
 			AllowedHosts:   allowedHosts(addr),
 			UI:             webui.Handler(token),
 			Launcher:       launcher.Handler(token, version),
+			Security:       sec,
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},

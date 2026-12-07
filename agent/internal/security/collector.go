@@ -1,0 +1,88 @@
+package security
+
+import (
+	"context"
+	"log"
+	"os"
+	"sync"
+	"time"
+)
+
+// Collector met à jour le rapport en tâche de fond :
+// les connexions toutes les `fast` (elles bougent vite), le reste toutes les `slow`
+// (antivirus, services et journal sont plus lents à lire).
+type Collector struct {
+	fast, slow time.Duration
+
+	mu     sync.RWMutex
+	report Report
+}
+
+func NewCollector(fast, slow time.Duration) *Collector {
+	host, _ := os.Hostname()
+	return &Collector{fast: fast, slow: slow, report: Report{
+		MachineID:   host,
+		Listening:   []Listener{},
+		Connections: []Conn{},
+		Protection:  Protection{Antivirus: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1},
+		Services:    ServiceList{Items: []Service{}},
+		Events:      EventLog{Items: []Event{}, Reason: "lecture en cours…", Hours: eventHours},
+	}}
+}
+
+// Report renvoie une copie du dernier rapport.
+func (c *Collector) Report() Report {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.report
+}
+
+func (c *Collector) Run(ctx context.Context) {
+	c.update(ctx, true)
+	fast := time.NewTicker(c.fast)
+	slow := time.NewTicker(c.slow)
+	defer fast.Stop()
+	defer slow.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-fast.C:
+			c.update(ctx, false)
+		case <-slow.C:
+			c.update(ctx, true)
+		}
+	}
+}
+
+func (c *Collector) update(ctx context.Context, full bool) {
+	listening, conns, err := readConnections(ctx)
+	if err != nil {
+		log.Printf("connexions : %v", err)
+	}
+	var (
+		prot   Protection
+		svc    ServiceList
+		events EventLog
+	)
+	elevated := isElevated()
+	if full {
+		prot = readProtection(ctx)
+		svc = readServices(ctx)
+		events = readEvents(ctx, elevated)
+		for i := range events.Items {
+			events.Items[i].MachineID = c.report.MachineID
+		}
+	}
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.report.UpdatedAt = time.Now().UTC()
+	c.report.Elevated = elevated
+	if err == nil {
+		c.report.Listening, c.report.Connections = listening, conns
+	}
+	if full {
+		c.report.Protection, c.report.Services, c.report.Events = prot, svc, events
+	}
+}

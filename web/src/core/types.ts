@@ -103,6 +103,9 @@ export type SecurityEventKind =
   | 'sudo'
   | 'port_scan'
   | 'service_down'
+  | 'lockout'
+  | 'account_change'
+  | 'log_cleared'
 
 export interface SecurityEvent {
   id: string
@@ -120,4 +123,76 @@ export interface Backup {
   lastRun: string // ISO 8601
   sizeGb: number
   status: 'success' | 'failed' | 'running'
+}
+
+/** Rapport du module Sécurité (GET /api/security), miroir de agent/internal/security/types.go */
+export interface SecurityReport {
+  machineId: string
+  updatedAt: string // ISO 8601
+  /** l'agent tourne-t-il en administrateur / root ? */
+  elevated: boolean
+  listening: Listener[]
+  connections: Connection[]
+  protection: Protection
+  services: ServiceList
+  events: EventLog
+}
+
+export interface Listener {
+  port: number
+  address: string
+  process: string
+  pid: number
+  /** true = joignable depuis le réseau, false = local uniquement */
+  exposed: boolean
+}
+
+export interface Connection {
+  process: string
+  pid: number
+  localPort: number
+  remoteIp: string
+  remotePort: number
+  scope: 'lan' | 'internet'
+}
+
+export interface Protection {
+  available: boolean
+  antivirus: string[]
+  defenderEnabled: boolean
+  realTime: boolean
+  signatureVersion: string
+  signatureUpdated: string | null
+  /** -1 = inconnu */
+  quickScanAgeDays: number
+  /** -1 = inconnu */
+  threatsDetected: number
+  firewall: { profile: string; enabled: boolean }[]
+  firewallAvailable: boolean
+}
+
+export interface ServiceList {
+  available: boolean
+  running: number
+  stopped: number
+  total: number
+  items: SystemService[]
+}
+
+export interface SystemService {
+  name: string
+  displayName: string
+  state: string
+  startMode: string
+  important: boolean
+  /** état souhaité : 'running', 'stopped' ou '' */
+  expected: string
+}
+
+export interface EventLog {
+  available: boolean
+  /** pourquoi le journal n'est pas lisible */
+  reason: string
+  hours: number
+  items: SecurityEvent[]
 }

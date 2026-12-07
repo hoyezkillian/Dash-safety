@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { AgentError, DemoBadge } from '../../components/AgentStatus'
+import { AgentError } from '../../components/AgentStatus'
 import { AsciiBackdrop } from '../../components/AsciiBackdrop'
 import { Boxes, Card, PageHero, Stat, StatusDot } from '../../components/ui'
-import { getSecurityEvents, getServices, useSystem } from '../../core/api'
-import { formatUptime } from '../../core/format'
-import type { Status } from '../../core/types'
+import { useSecurity, useSystem } from '../../core/api'
+import { formatUptime, timeAgo } from '../../core/format'
+import type { SecurityReport, Status } from '../../core/types'
 import { EventList } from './EventList'
+import { findIssues, groupConnections } from './issues'
 import { lockArt } from './lockArt'
 
 const filters: { value: Status | 'all'; label: string }[] = [
@@ -15,49 +16,149 @@ const filters: { value: Status | 'all'; label: string }[] = [
   { value: 'ok', label: 'Info' },
 ]
 
+const yesNo = (ok: boolean, yes: string, no: string) => <StatusDot status={ok ? 'ok' : 'critical'} label={ok ? yes : no} />
+
 export function SecurityPage() {
   const [filter, setFilter] = useState<Status | 'all'>('all')
+  const [selected, setSelected] = useState<string | null>(null)
   const { machines, error } = useSystem(5000)
-  const events = getSecurityEvents()
-  const services = getServices()
-
-  const failed = events.filter((e) => e.kind === 'login_failed').length
-  const critical = events.filter((e) => e.severity === 'critical').length
-  const suspectIps = new Set(events.filter((e) => e.severity !== 'ok' && e.sourceIp).map((e) => e.sourceIp)).size
-  const shown = filter === 'all' ? events : events.filter((e) => e.severity === filter)
+  const { reports, error: secError } = useSecurity()
+  const ids = Object.keys(reports)
+  const id = selected && reports[selected] ? selected : ids.find((i) => machines.some((m) => m.id === i)) ?? ids[0]
+  const r: SecurityReport | undefined = id ? reports[id] : undefined
 
   return (
     <>
       <AsciiBackdrop art={lockArt} />
-      <PageHero path="securite" title="Sécurité" />
-      <AgentError error={error} />
+      <PageHero
+        path={`securite${r ? `/${r.machineId}` : ''}`}
+        title="Sécurité"
+        aside={
+          ids.length > 1 ? (
+            <div className="segmented" role="group" aria-label="Machine">
+              {ids.map((i) => (
+                <button key={i} type="button" className={i === id ? 'is-active' : ''} aria-pressed={i === id} onClick={() => setSelected(i)}>{i}</button>
+              ))}
+            </div>
+          ) : r ? <IssuesPill r={r} /> : undefined
+        }
+      />
+      <AgentError error={error ?? secError} />
+      {!r ? <p className="empty">Lecture des données de sécurité…</p> : <Report r={r} machines={machines} filter={filter} setFilter={setFilter} />}
+    </>
+  )
+}
 
+function IssuesPill({ r }: { r: SecurityReport }) {
+  const issues = findIssues(r)
+  const worst = issues.some((i) => i.level === 'critical') ? 'critical' : issues.length ? 'warning' : 'ok'
+  return (
+    <span className={`pill ${worst === 'critical' ? 'is-critical' : ''}`}>
+      <StatusDot status={worst} />
+      {issues.length ? `${issues.length} point${issues.length > 1 ? 's' : ''} à vérifier` : 'Protection en place'}
+    </span>
+  )
+}
+
+function Report({ r, machines, filter, setFilter }: {
+  r: SecurityReport
+  machines: ReturnType<typeof useSystem>['machines']
+  filter: Status | 'all'
+  setFilter: (f: Status | 'all') => void
+}) {
+  const ev = r.events
+  const failed = ev.items.filter((e) => e.kind === 'login_failed').length
+  const exposed = r.listening.filter((l) => l.exposed)
+  const internet = r.connections.filter((c) => c.scope === 'internet').length
+  const fwOn = r.protection.firewall.filter((f) => f.enabled).length
+  const issues = findIssues(r)
+  const shown = filter === 'all' ? ev.items : ev.items.filter((e) => e.severity === filter)
+  const groups = groupConnections(r)
+
+  return (
+    <>
       <Boxes>
-        <Stat label="Alertes critiques" value={critical} status={critical ? 'critical' : 'ok'} sub="dernières 24 h" />
-        <Stat label="Échecs de connexion" value={failed} status={failed ? 'warning' : 'ok'} sub="tentatives groupées" />
-        <Stat label="IP suspectes" value={suspectIps} sub="à bloquer ?" />
-        <Stat label="Machines en ligne" value={`${machines.filter((m) => m.online).length}/${machines.length}`} />
+        <Stat label="Échecs de connexion" value={ev.available ? failed : '—'} status={!ev.available ? undefined : failed ? 'warning' : 'ok'} sub={ev.available ? `dernières ${ev.hours} h` : 'nécessite le mode admin'} />
+        <Stat label="Connexions actives" value={r.connections.length} sub={`${internet} vers Internet`} />
+        <Stat label="Ports exposés au réseau" value={exposed.length} status={exposed.length > 12 ? 'warning' : undefined} sub={`${r.listening.length} ports en écoute au total`} />
+        <Stat label="Points à vérifier" value={issues.length} status={issues.some((i) => i.level === 'critical') ? 'critical' : issues.length ? 'warning' : 'ok'} sub={`mis à jour ${timeAgo(r.updatedAt)}`} />
       </Boxes>
+
+      {issues.length > 0 && (
+        <Card title="À vérifier" flush className="mb">
+          <ul className="items">
+            {issues.map((i) => <li key={i.text} className={`accent-${i.level}`}><b>{i.text}</b></li>)}
+          </ul>
+        </Card>
+      )}
 
       <div className="grid-main">
         <Card
-          title="Historique des événements"
+          title={`Journal de sécurité${ev.available ? ` · ${ev.hours} h` : ''}`}
           flush
-          action={
+          action={ev.available && (
             <div className="segmented" role="group" aria-label="Filtrer par gravité">
-              <DemoBadge />
               {filters.map((f) => (
-                <button key={f.value} type="button" className={filter === f.value ? 'is-active' : ''} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
-                  {f.label}
-                </button>
+                <button key={f.value} type="button" className={filter === f.value ? 'is-active' : ''} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>{f.label}</button>
               ))}
             </div>
-          }
+          )}
         >
-          <EventList events={shown} />
+          {ev.available
+            ? <EventList events={shown.slice(0, 60)} empty={`Aucun événement de ce type ces dernières ${ev.hours} h.`} />
+            : <p className="empty muted">{ev.reason}</p>}
         </Card>
 
         <div className="stack">
+          <Card title="Protection" flush>
+            <ul className="items">
+              {r.protection.antivirus.length > 0 && (
+                <li><div className="item-top"><b>Antivirus</b><span className="muted small">{r.protection.antivirus.join(', ')}</span></div></li>
+              )}
+              {r.protection.antivirus.some((a) => /defender/i.test(a)) && (
+                <>
+                  <li><div className="item-top">{yesNo(r.protection.defenderEnabled, 'Microsoft Defender actif', 'Microsoft Defender inactif')}</div></li>
+                  <li><div className="item-top">{yesNo(r.protection.realTime, 'Protection en temps réel', 'Temps réel désactivé')}</div></li>
+                  <li>
+                    <div className="item-top"><span>Définitions</span><span className="mono muted small">{r.protection.signatureVersion || '—'}</span></div>
+                    <div className="muted small">
+                      {r.protection.signatureUpdated ? `mises à jour ${timeAgo(r.protection.signatureUpdated)}` : 'date inconnue'}
+                      {r.protection.quickScanAgeDays >= 0 && ` · analyse rapide il y a ${r.protection.quickScanAgeDays} j`}
+                      {r.protection.threatsDetected >= 0 && ` · ${r.protection.threatsDetected} menace(s) détectée(s)`}
+                    </div>
+                  </li>
+                </>
+              )}
+              {r.protection.firewallAvailable ? (
+                <li>
+                  <div className="item-top"><span>Pare-feu</span><span className="muted small">{fwOn}/{r.protection.firewall.length} actifs</span></div>
+                  <div className="fw-list">
+                    {r.protection.firewall.map((f) => <StatusDot key={f.profile} status={f.enabled ? 'ok' : 'critical'} label={<span className="small">{f.profile}</span>} />)}
+                  </div>
+                </li>
+              ) : <li className="muted small">État du pare-feu indisponible.</li>}
+            </ul>
+          </Card>
+
+          <Card title="Services de sécurité" action={r.services.available && <span className="mono muted">{r.services.running} actifs / {r.services.total}</span>} flush>
+            {r.services.items.length === 0 ? <p className="empty muted">Aucun service suivi.</p> : (
+              <ul className="items">
+                {r.services.items.map((s) => {
+                  const okState = s.expected === '' || (s.expected === 'running' ? s.state === 'running' : s.state !== 'running')
+                  return (
+                    <li key={s.name}>
+                      <div className="item-top">
+                        <StatusDot status={s.state === 'failed' ? 'critical' : okState ? 'ok' : 'warning'} label={<b>{s.displayName || s.name}</b>} />
+                        <span className="muted small">{s.state === 'running' ? 'actif' : s.state === 'failed' ? 'en échec' : 'arrêté'}</span>
+                      </div>
+                      <div className="muted small mono">{s.name}{s.startMode && ` · ${s.startMode}`}</div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </Card>
+
           <Card title="Machines surveillées" flush>
             <ul className="items">
               {machines.map((m) => (
@@ -71,20 +172,44 @@ export function SecurityPage() {
               ))}
             </ul>
           </Card>
-          <Card title="Services de protection" action={<DemoBadge />} flush>
-            <ul className="items">
-              {services.filter((s) => ['sshd', 'fail2ban', 'nginx', 'pihole-FTL'].includes(s.name)).map((s) => (
-                <li key={s.name}>
-                  <div className="item-top">
-                    <StatusDot status={s.status === 'running' ? 'ok' : 'critical'} label={<b>{s.name}</b>} />
-                    <span className="muted small">{s.status === 'running' ? 'actif' : 'en échec'}</span>
-                  </div>
-                  <div className="muted small">{s.description}</div>
-                </li>
-              ))}
-            </ul>
-          </Card>
         </div>
+      </div>
+
+      <div className="grid-2 mt">
+        <Card title="Connexions actives" action={<span className="mono muted">{r.connections.length} · {internet} Internet</span>} flush>
+          {groups.length === 0 ? <p className="empty muted">Aucune connexion vers une autre machine.</p> : (
+            <div className="table-wrap">
+              <table className="compact pad">
+                <thead><tr><th>Programme</th><th>Conn.</th><th>Destinations</th></tr></thead>
+                <tbody>
+                  {groups.slice(0, 25).map((g) => (
+                    <tr key={g.process}>
+                      <td><b>{g.process}</b></td>
+                      <td className="mono">{g.total}{g.internet < g.total && <span className="muted"> ({g.total - g.internet} local)</span>}</td>
+                      <td className="mono muted small">{g.remotes.slice(0, 2).join(', ')}{g.remotes.length > 2 && ` +${g.remotes.length - 2}`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+        <Card title="Ports en écoute" action={<span className="mono muted">{exposed.length} exposés</span>} flush>
+          <div className="table-wrap">
+            <table className="compact pad">
+              <thead><tr><th>Port</th><th>Programme</th><th>Accès</th></tr></thead>
+              <tbody>
+                {r.listening.map((l) => (
+                  <tr key={`${l.port}-${l.pid}`}>
+                    <td className="mono">{l.port}</td>
+                    <td>{l.process}</td>
+                    <td>{l.exposed ? <span className="tag tag-warn">réseau</span> : <span className="tag">local</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </div>
     </>
   )

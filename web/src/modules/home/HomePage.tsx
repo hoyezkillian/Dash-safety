@@ -3,18 +3,17 @@ import { AgentError, DemoBadge } from '../../components/AgentStatus'
 import { AsciiBackdrop } from '../../components/AsciiBackdrop'
 import { Chart, CoreGrid } from '../../components/Chart'
 import { Boxes, Card, Meter, PageHero, Stat, StatusDot } from '../../components/ui'
-import { getBackups, getServices, isLive, useHardware, useSystem } from '../../core/api'
+import { getBackups, useHardware, useSecurity, useSystem } from '../../core/api'
 import { formatGb, formatRate, formatUptime, levelFor, niceCeilBytes, pct, timeAgo } from '../../core/format'
 import { HardwareCard } from './HardwareCard'
 import { rackArt } from './rackArt'
 
-const serviceStatus = { running: 'ok', stopped: 'warning', failed: 'critical' } as const
-const serviceLabel = { running: 'actif', stopped: 'arrêté', failed: 'en échec' } as const
 const percent = (v: number) => `${Math.round(v)} %`
 
 export function HomePage() {
   const { machines: allMachines, metrics, error, loading } = useSystem()
   const hardware = useHardware()
+  const { reports } = useSecurity(15_000)
   const machines = allMachines.filter((mc) => metrics[mc.id])
   const [selected, setSelected] = useState<string | null>(null)
   const machine = machines.find((mc) => mc.id === selected) ?? machines[0]
@@ -35,8 +34,7 @@ export function HomePage() {
   const hw = hardware[machine.id]
   const ramPct = pct(m.ramUsedGb, m.ramTotalGb)
   const step = m.intervalSeconds || 2
-  // En mode agent, les services ne sont pas encore lus : on montre ceux de la démo
-  const services = getServices().filter((s) => s.machineId === (isLive ? 'srv-home' : machine.id))
+  const services = reports[machine.id]?.services
   const ramModule = hw?.memory.modules[0]
   const netMax = niceCeilBytes(Math.max(1024, ...m.netRxHistory, ...m.netTxHistory))
   const ioMax = niceCeilBytes(Math.max(1024, ...m.diskReadHistory, ...m.diskWriteHistory))
@@ -122,17 +120,20 @@ export function HomePage() {
       <HardwareCard hw={hw} />
 
       <div className="grid-2 mt">
-        <Card title="Services" action={<DemoBadge />} flush>
-          {services.length === 0 ? <p className="empty">Aucun service suivi sur cette machine.</p> : (
+        <Card title="Services" action={services?.available && <a href="#/security">{services.running} actifs / {services.total}</a>} flush>
+          {!services || services.items.length === 0 ? <p className="empty muted">Aucun service suivi sur cette machine.</p> : (
             <ul className="items">
-              {services.map((s) => (
-                <li key={s.name}>
-                  <div className="item-top">
-                    <StatusDot status={serviceStatus[s.status]} label={<b>{s.name}</b>} />
-                    <span className="muted small">{serviceLabel[s.status]}</span>
-                  </div>
-                </li>
-              ))}
+              {services.items.map((s) => {
+                const okState = s.expected === '' || (s.expected === 'running' ? s.state === 'running' : s.state !== 'running')
+                return (
+                  <li key={s.name}>
+                    <div className="item-top">
+                      <StatusDot status={s.state === 'failed' ? 'critical' : okState ? 'ok' : 'warning'} label={<b>{s.displayName || s.name}</b>} />
+                      <span className="muted small">{s.state === 'running' ? 'actif' : s.state === 'failed' ? 'en échec' : 'arrêté'}</span>
+                    </div>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </Card>

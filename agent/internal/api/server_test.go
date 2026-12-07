@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
 )
 
@@ -81,6 +82,27 @@ func TestHardwareWithToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	if body["test-pc"].CPU.Model != "Test CPU" {
+		t.Fatalf("body = %+v", body)
+	}
+}
+
+type fakeSecurity struct{}
+
+func (fakeSecurity) Report() security.Report {
+	return security.Report{MachineID: "test-pc", Listening: []security.Listener{{Port: 445, Exposed: true}}}
+}
+
+func TestSecurityWithToken(t *testing.T) {
+	h := NewHandler(fakeSource{}, Config{Token: "secret", Security: fakeSecurity{}})
+	if rec := do(h, "GET", "/api/security", nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("sans jeton : status = %d, want 401", rec.Code)
+	}
+	rec := do(h, "GET", "/api/security", map[string]string{"Authorization": "Bearer secret"})
+	var body map[string]security.Report
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if len(body["test-pc"].Listening) != 1 || body["test-pc"].Listening[0].Port != 445 {
 		t.Fatalf("body = %+v", body)
 	}
 }

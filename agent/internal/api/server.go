@@ -10,8 +10,14 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
 )
+
+// SecuritySource fournit le rapport de sécurité (connexions, antivirus, journal…).
+type SecuritySource interface {
+	Report() security.Report
+}
 
 // Source est ce dont l'API a besoin pour répondre. Le Collector la satisfait,
 // et les tests peuvent fournir une fausse source sans toucher au vrai système.
@@ -22,11 +28,12 @@ type Source interface {
 }
 
 type Config struct {
-	Token          string       // jeton secret attendu dans l'en-tête Authorization
-	AllowedOrigins []string     // sites web autorisés à appeler l'API depuis un navigateur (CORS)
-	AllowedHosts   []string     // noms d'hôte acceptés (protection DNS rebinding) ; vide = tous
-	UI             http.Handler // interface embarquée, servie sur "/" (optionnel)
-	Launcher       http.Handler // fenêtre de choix, servie sur "/launcher" (optionnel)
+	Token          string         // jeton secret attendu dans l'en-tête Authorization
+	AllowedOrigins []string       // sites web autorisés à appeler l'API depuis un navigateur (CORS)
+	AllowedHosts   []string       // noms d'hôte acceptés (protection DNS rebinding) ; vide = tous
+	UI             http.Handler   // interface embarquée, servie sur "/" (optionnel)
+	Launcher       http.Handler   // fenêtre de choix, servie sur "/launcher" (optionnel)
+	Security       SecuritySource // module Sécurité (optionnel)
 	// Launch ouvre le dashboard en mode "app" ou "web" (optionnel, appelé par la fenêtre de choix)
 	Launch func(mode string) error
 }
@@ -53,6 +60,13 @@ func NewHandler(src Source, cfg Config) http.Handler {
 		hw := src.Hardware()
 		writeJSON(w, map[string]system.Hardware{hw.MachineID: hw})
 	}))
+
+	if cfg.Security != nil {
+		mux.Handle("GET /api/security", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+			rep := cfg.Security.Report()
+			writeJSON(w, map[string]security.Report{rep.MachineID: rep})
+		}))
+	}
 
 	if cfg.UI != nil {
 		mux.Handle("GET /", cfg.UI)

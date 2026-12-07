@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+import { securityReports } from '../../core/mock'
+import type { SecurityReport } from '../../core/types'
+import { findIssues, groupConnections } from './issues'
+
+const pc = (): SecurityReport => structuredClone(securityReports['pc-gaming'])
+
+describe('findIssues', () => {
+  it('ne signale rien sur un PC bien protégé', () => {
+    expect(findIssues(pc())).toEqual([])
+  })
+  it('signale un pare-feu coupé et le temps réel désactivé', () => {
+    const r = pc()
+    r.protection.firewall[2].enabled = false
+    r.protection.realTime = false
+    const texts = findIssues(r).map((i) => i.text)
+    expect(texts).toContain('Pare-feu désactivé (Public)')
+    expect(texts).toContain('Protection en temps réel désactivée')
+  })
+  it('signale le bureau à distance actif', () => {
+    const r = pc()
+    r.services.items.find((s) => s.name === 'TermService')!.state = 'running'
+    expect(findIssues(r)).toEqual([{ level: 'warning', text: 'Services Bureau à distance est actif' }])
+  })
+})
+
+describe('groupConnections', () => {
+  it('regroupe par programme et compte les connexions Internet', () => {
+    const groups = groupConnections(pc())
+    expect(groups[0]).toMatchObject({ process: 'Discord.exe', total: 2, internet: 2 })
+    expect(groups.find((g) => g.process === 'Spotify.exe')).toMatchObject({ total: 1, internet: 0 })
+  })
+})
