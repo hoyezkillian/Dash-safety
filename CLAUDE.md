@@ -53,4 +53,11 @@ Chaque module (securite, home, stream, gaming) doit rester isolé dans son dossi
 
 ## Commandes
 
-À compléter au fur et à mesure (lancer l'agent, l'interface, les tests).
+Interface (`web/`) :
+
+- `npm install` puis `npm run dev` : serveur de dev sur http://localhost:5173
+- `npm run lint` et `npm run build` : à faire passer avant chaque push (la CI les lance aussi)
+
+Déploiement : chaque push sur `main` qui touche `web/` publie le site sur GitHub Pages (`.github/workflows/deploy-web.yml`).
+
+Les pages ne lisent les données que via `web/src/core/api.ts` ; `mock.ts` sera remplacé par l'API de l'agent à l'étape 2.
