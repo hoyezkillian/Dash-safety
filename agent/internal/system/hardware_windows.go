@@ -3,11 +3,10 @@ package system
 import (
 	"context"
 	"encoding/binary"
-	"errors"
 	"log"
 	"strings"
 
-	"github.com/yusufpapurcu/wmi"
+	"github.com/hoyezkillian/dash-safety/agent/internal/winwmi"
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -39,18 +38,10 @@ type win32DiskDrive struct {
 	Size                 uint64
 }
 
-// query lance une requête WMI. Une propriété absente sur ce PC n'est pas une erreur grave.
+// query lance une requête WMI (voir le package winwmi) et journalise l'erreur éventuelle.
 func query[T any](class string, namespace string) []T {
-	var dst []T
-	q := wmi.CreateQuery(&dst, "", class)
-	var err error
-	if namespace == "" {
-		err = wmi.Query(q, &dst)
-	} else {
-		err = wmi.QueryNamespace(q, &dst, namespace)
-	}
-	var mismatch *wmi.ErrFieldMismatch
-	if err != nil && !errors.As(err, &mismatch) {
+	dst, err := winwmi.Query[T](class, namespace)
+	if err != nil {
 		log.Printf("wmi %s: %v", class, err)
 	}
 	return dst

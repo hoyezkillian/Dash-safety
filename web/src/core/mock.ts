@@ -189,7 +189,7 @@ export const securityReports: Record<string, SecurityReport> = {
     ],
     protection: {
       available: true, antivirus: [], defenderEnabled: false, realTime: false, signatureVersion: '', signatureUpdated: null,
-      quickScanAgeDays: -1, threatsDetected: -1, firewallAvailable: true,
+      quickScanAgeDays: -1, threatsDetected: -1, threatsActive: -1, firewallAvailable: true,
       firewall: [{ profile: 'ufw', enabled: true }, { profile: 'fail2ban', enabled: true }],
     },
     services: {
@@ -220,7 +220,7 @@ export const securityReports: Record<string, SecurityReport> = {
     ],
     protection: {
       available: true, antivirus: ['Windows Defender'], defenderEnabled: true, realTime: true, signatureVersion: '1.463.648.0',
-      signatureUpdated: minutesAgo(60 * 11), quickScanAgeDays: 1, threatsDetected: 0, firewallAvailable: true,
+      signatureUpdated: minutesAgo(60 * 11), quickScanAgeDays: 1, threatsDetected: 0, threatsActive: 0, firewallAvailable: true,
       firewall: [{ profile: 'Domain', enabled: true }, { profile: 'Private', enabled: true }, { profile: 'Public', enabled: true }],
     },
     services: {

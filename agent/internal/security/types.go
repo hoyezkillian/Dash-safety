@@ -46,7 +46,8 @@ type Protection struct {
 	SignatureVersion  string     `json:"signatureVersion"`
 	SignatureUpdated  *time.Time `json:"signatureUpdated"`
 	QuickScanAgeDays  int        `json:"quickScanAgeDays"` // -1 = inconnu
-	ThreatsDetected   int        `json:"threatsDetected"`  // -1 = inconnu
+	ThreatsDetected   int        `json:"threatsDetected"`  // détections dans l'historique, -1 = inconnu
+	ThreatsActive     int        `json:"threatsActive"`    // menaces encore actives (non traitées), -1 = inconnu
 	Firewall          []Firewall `json:"firewall"`
 	FirewallAvailable bool       `json:"firewallAvailable"`
 }

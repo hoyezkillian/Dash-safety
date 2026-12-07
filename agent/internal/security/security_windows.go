@@ -2,14 +2,15 @@ package security
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log"
 	"os/exec"
 	"strings"
 	"time"
 
-	"github.com/yusufpapurcu/wmi"
+	"unsafe"
+
+	"github.com/hoyezkillian/dash-safety/agent/internal/winwmi"
 	"golang.org/x/sys/windows"
 )
 
@@ -21,19 +22,25 @@ func isElevated() bool {
 }
 
 func wmiQuery[T any](class, namespace string) ([]T, error) {
-	var dst []T
-	q := wmi.CreateQuery(&dst, "", class)
-	var err error
-	if namespace == "" {
-		err = wmi.Query(q, &dst)
-	} else {
-		err = wmi.QueryNamespace(q, &dst, namespace)
+	return winwmi.Query[T](class, namespace)
+}
+
+// processNames construit la table PID → nom de tous les processus d'un coup, avec un
+// "instantané" Toolhelp de Windows. Contrairement à l'ouverture de chaque processus,
+// ça marche aussi sans droits administrateur pour les services système (svchost, lsass…).
+func processNames() map[int32]string {
+	snap, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return nil
 	}
-	var mismatch *wmi.ErrFieldMismatch
-	if errors.As(err, &mismatch) {
-		err = nil // une propriété absente n'est pas grave
+	defer windows.CloseHandle(snap)
+	names := map[int32]string{}
+	var e windows.ProcessEntry32
+	e.Size = uint32(unsafe.Sizeof(e))
+	for err = windows.Process32First(snap, &e); err == nil; err = windows.Process32Next(snap, &e) {
+		names[int32(e.ProcessID)] = windows.UTF16ToString(e.ExeFile[:])
 	}
-	return dst, err
+	return names
 }
 
 type mpComputerStatus struct {
@@ -44,6 +51,10 @@ type mpComputerStatus struct {
 	AntivirusSignatureLastUpdated time.Time
 	QuickScanAge                  uint32
 }
+type mpThreat struct {
+	ThreatID int64
+	IsActive bool
+}
 type mpThreatDetection struct{ ThreatID int64 }
 type antiVirusProduct struct{ DisplayName string }
 type netFirewallProfile struct {
@@ -52,7 +63,7 @@ type netFirewallProfile struct {
 }
 
 func readProtection(_ context.Context) Protection {
-	p := Protection{Available: true, Antivirus: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1}
+	p := Protection{Available: true, Antivirus: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1}
 
 	// Antivirus déclarés au Centre de sécurité Windows (Defender ou un autre produit)
 	if avs, err := wmiQuery[antiVirusProduct]("AntiVirusProduct", `root\SecurityCenter2`); err == nil {
@@ -76,8 +87,17 @@ func readProtection(_ context.Context) Protection {
 	} else if err != nil {
 		log.Printf("defender: %v", err)
 	}
+	// Historique des détections (souvent déjà traitées) et menaces encore actives
 	if th, err := wmiQuery[mpThreatDetection]("MSFT_MpThreatDetection", `root\Microsoft\Windows\Defender`); err == nil {
 		p.ThreatsDetected = len(th)
+	}
+	if th, err := wmiQuery[mpThreat]("MSFT_MpThreat", `root\Microsoft\Windows\Defender`); err == nil {
+		p.ThreatsActive = 0
+		for _, t := range th {
+			if t.IsActive {
+				p.ThreatsActive++
+			}
+		}
 	}
 
 	if fw, err := wmiQuery[netFirewallProfile]("MSFT_NetFirewallProfile", `root\StandardCimv2`); err == nil && len(fw) > 0 {
@@ -102,7 +122,7 @@ var importantServices = map[string]bool{
 	"SecurityHealthService": true,  // application Sécurité Windows
 	"EventLog":              true,  // journal d'événements
 	"BFE":                   true,  // moteur de filtrage (utilisé par le pare-feu)
-	"wuauserv":              true,  // Windows Update
+	"wuauserv":              true,  // Windows Update (démarre à la demande : seul "désactivé" est un problème)
 	"RemoteRegistry":        false, // registre à distance : mieux vaut arrêté
 	"TermService":           false, // bureau à distance : ouvert = accessible depuis le réseau
 	"sshd":                  false, // serveur SSH (s'il est installé)
@@ -128,6 +148,13 @@ func readServices(_ context.Context) ServiceList {
 			expected := "stopped"
 			if run {
 				expected = "running"
+			}
+			if s.Name == "wuauserv" {
+				// Windows Update ne tourne que quand il en a besoin : arrêté est normal, désactivé ne l'est pas
+				expected = ""
+				if strings.EqualFold(s.StartMode, "Disabled") {
+					state = "disabled"
+				}
 			}
 			list.Items = append(list.Items, Service{Name: s.Name, DisplayName: s.DisplayName, State: state, StartMode: strings.ToLower(s.StartMode), Important: true, Expected: expected})
 		}

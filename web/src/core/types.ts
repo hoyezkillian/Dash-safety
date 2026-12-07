@@ -165,8 +165,10 @@ export interface Protection {
   signatureUpdated: string | null
   /** -1 = inconnu */
   quickScanAgeDays: number
-  /** -1 = inconnu */
+  /** détections dans l'historique de l'antivirus, -1 = inconnu */
   threatsDetected: number
+  /** menaces encore actives (non traitées), -1 = inconnu */
+  threatsActive: number
   firewall: { profile: string; enabled: boolean }[]
   firewallAvailable: boolean
 }

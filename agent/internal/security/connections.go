@@ -20,7 +20,10 @@ func readConnections(ctx context.Context) ([]Listener, []Conn, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	names := map[int32]string{}
+	names := processNames() // table complète si le système sait la fournir (Windows)
+	if names == nil {
+		names = map[int32]string{}
+	}
 	nameOf := func(pid int32) string {
 		if n, ok := names[pid]; ok {
 			return n

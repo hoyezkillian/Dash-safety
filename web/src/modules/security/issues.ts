@@ -14,7 +14,8 @@ export function findIssues(r: SecurityReport): Issue[] {
     out.push({ level: 'critical', text: 'Microsoft Defender est désactivé' })
   }
   if (p.defenderEnabled && !p.realTime) out.push({ level: 'critical', text: 'Protection en temps réel désactivée' })
-  if (p.threatsDetected > 0) out.push({ level: 'critical', text: `${p.threatsDetected} menace(s) détectée(s) par l’antivirus` })
+  if (p.threatsActive > 0) out.push({ level: 'critical', text: `${p.threatsActive} menace(s) active(s) non traitée(s) par l’antivirus` })
+  if (p.antivirus.length > 1) out.push({ level: 'warning', text: `Plusieurs antivirus déclarés (${p.antivirus.join(', ')}) : ils peuvent se gêner` })
   if (p.signatureUpdated) {
     const days = (Date.now() - new Date(p.signatureUpdated).getTime()) / 86_400_000
     if (days > 3) out.push({ level: 'warning', text: `Définitions antivirus vieilles de ${Math.floor(days)} jours` })
@@ -23,6 +24,7 @@ export function findIssues(r: SecurityReport): Issue[] {
 
   for (const s of r.services.items) {
     if (s.expected === 'running' && s.state !== 'running') out.push({ level: 'warning', text: `Service ${s.name} arrêté` })
+    if (s.state === 'disabled') out.push({ level: 'warning', text: `Service ${s.displayName || s.name} désactivé` })
     if (s.expected === 'stopped' && s.state === 'running') out.push({ level: 'warning', text: `${s.displayName || s.name} est actif` })
     if (s.state === 'failed') out.push({ level: 'critical', text: `Service ${s.name} en échec` })
   }

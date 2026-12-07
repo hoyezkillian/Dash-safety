@@ -16,6 +16,8 @@ const filters: { value: Status | 'all'; label: string }[] = [
   { value: 'ok', label: 'Info' },
 ]
 
+const stateLabel = (s: string) => ({ running: 'actif', failed: 'en échec', disabled: 'désactivé' })[s] ?? 'arrêté'
+
 const yesNo = (ok: boolean, yes: string, no: string) => <StatusDot status={ok ? 'ok' : 'critical'} label={ok ? yes : no} />
 
 export function SecurityPage() {
@@ -124,7 +126,8 @@ function Report({ r, machines, filter, setFilter }: {
                     <div className="muted small">
                       {r.protection.signatureUpdated ? `mises à jour ${timeAgo(r.protection.signatureUpdated)}` : 'date inconnue'}
                       {r.protection.quickScanAgeDays >= 0 && ` · analyse rapide il y a ${r.protection.quickScanAgeDays} j`}
-                      {r.protection.threatsDetected >= 0 && ` · ${r.protection.threatsDetected} menace(s) détectée(s)`}
+                      {r.protection.threatsDetected >= 0 && ` · ${r.protection.threatsDetected} détection(s) dans l’historique`}
+                      {r.protection.threatsActive > 0 && `, dont ${r.protection.threatsActive} active(s)`}
                     </div>
                   </li>
                 </>
@@ -149,7 +152,7 @@ function Report({ r, machines, filter, setFilter }: {
                     <li key={s.name}>
                       <div className="item-top">
                         <StatusDot status={s.state === 'failed' ? 'critical' : okState ? 'ok' : 'warning'} label={<b>{s.displayName || s.name}</b>} />
-                        <span className="muted small">{s.state === 'running' ? 'actif' : s.state === 'failed' ? 'en échec' : 'arrêté'}</span>
+                        <span className="muted small">{stateLabel(s.state)}</span>
                       </div>
                       <div className="muted small mono">{s.name}{s.startMode && ` · ${s.startMode}`}</div>
                     </li>

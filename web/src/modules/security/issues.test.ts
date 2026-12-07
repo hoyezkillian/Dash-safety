@@ -24,6 +24,19 @@ describe('findIssues', () => {
   })
 })
 
+describe('findIssues : antivirus', () => {
+  it('ignore l’historique mais signale les menaces actives et un 2e antivirus', () => {
+    const r = pc()
+    r.protection.threatsDetected = 20
+    expect(findIssues(r)).toEqual([])
+    r.protection.threatsActive = 1
+    r.protection.antivirus.push('360 Total Security')
+    const texts = findIssues(r).map((i) => i.text)
+    expect(texts).toContain('1 menace(s) active(s) non traitée(s) par l’antivirus')
+    expect(texts.some((t) => t.startsWith('Plusieurs antivirus'))).toBe(true)
+  })
+})
+
 describe('groupConnections', () => {
   it('regroupe par programme et compte les connexions Internet', () => {
     const groups = groupConnections(pc())
