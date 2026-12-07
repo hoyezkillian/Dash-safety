@@ -273,7 +273,32 @@ de l'Acer. (`8485` et pas `8484`, parce que ton .exe Windows utilise déjà `848
 > Le tunnel réutilise la sécurité de SSH (ta clé) : c'est la règle « jamais d'API sans
 > authentification ». L'accès direct en HTTPS avec un vrai login viendra avec Docker et le sous-domaine.
 
-## [11] Vérifications finales
+## [11] Accès depuis l'extérieur (école, 4G) avec Tailscale
+
+> **Notion : VPN maillé.** Tailscale relie tes appareils (Acer, PC, téléphone) dans un réseau privé
+> chiffré, où qu'ils soient. Rien à ouvrir sur la box, le serveur reste invisible depuis Internet.
+> Gratuit pour un usage perso. On n'ouvre **jamais** le port 22 de la box vers Internet.
+
+Sur l'Acer :
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up            # affiche un lien : ouvre-le et connecte-toi (compte Google, GitHub…)
+sudo ufw allow in on tailscale0
+```
+
+Sur ton PC Windows (et ton téléphone si tu veux) : installe Tailscale depuis https://tailscale.com/download
+et connecte-toi avec **le même compte**. Ensuite, de n'importe où :
+
+```powershell
+ssh killian@acer-serveur
+ssh -N -L 8485:127.0.0.1:8484 killian@acer-serveur     # Dash-safety sur http://127.0.0.1:8485
+```
+
+Cockpit : `https://acer-serveur:9090`. Dans la console Tailscale (https://login.tailscale.com/admin),
+désactive l'expiration de la clé de l'Acer (*Disable key expiry*) pour qu'il ne se déconnecte pas tous les 6 mois.
+
+## [12] Vérifications finales
 
 - [ ] Capot fermé, l'Acer répond toujours à `ssh` 10 minutes plus tard.
 - [ ] Après `sudo reboot`, il revient tout seul : `ssh` marche, Cockpit aussi, `systemctl status dash-safety` est vert.
