@@ -1,4 +1,5 @@
 import type { Route } from '../App'
+import { isLive } from '../core/api'
 
 const items: { route: Route; label: string; icon: string; soon?: boolean }[] = [
   { route: 'overview', label: "Vue d'ensemble", icon: '◎' },
@@ -26,7 +27,7 @@ export function Sidebar({ current }: { current: Route }) {
           </li>
         ))}
       </ul>
-      <p className="demo-note">Mode démo · données fictives</p>
+      <p className="demo-note">{isLive ? 'Connecté à l’agent' : 'Mode démo · données fictives'}</p>
     </nav>
   )
 }

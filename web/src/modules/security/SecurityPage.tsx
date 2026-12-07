@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Card, Stat, StatusDot } from '../../components/ui'
 import { formatUptime } from '../../core/format'
-import { getMachines, getSecurityEvents, getServices } from '../../core/api'
+import { getSecurityEvents, getServices, useSystem } from '../../core/api'
+import { AgentError, DemoBadge } from '../../components/AgentStatus'
 import type { Status } from '../../core/types'
 import { EventList } from './EventList'
 
@@ -14,7 +15,7 @@ const filters: { value: Status | 'all'; label: string }[] = [
 
 export function SecurityPage() {
   const [filter, setFilter] = useState<Status | 'all'>('all')
-  const machines = getMachines()
+  const { machines, error } = useSystem(5000)
   const events = getSecurityEvents()
   const services = getServices()
 
@@ -26,6 +27,7 @@ export function SecurityPage() {
   return (
     <>
       <h1>Sécurité</h1>
+      <AgentError error={error} />
       <div className="stats">
         <Stat label="Alertes critiques" value={critical} status={critical ? 'critical' : 'ok'} sub="dernières 24 h" />
         <Stat label="Échecs de connexion" value={failed} status={failed ? 'warning' : 'ok'} sub="tentatives groupées" />
@@ -39,6 +41,7 @@ export function SecurityPage() {
           className="span-2"
           action={
             <div className="chips" role="group" aria-label="Filtrer par gravité">
+              <DemoBadge />
               {filters.map((f) => (
                 <button key={f.value} className={filter === f.value ? 'chip on' : 'chip'} onClick={() => setFilter(f.value)}>
                   {f.label}
@@ -65,7 +68,7 @@ export function SecurityPage() {
           </table>
         </Card>
 
-        <Card title="Services de sécurité">
+        <Card title="Services de sécurité" action={<DemoBadge />}>
           <ul className="list">
             {services.filter((s) => ['sshd', 'fail2ban', 'nginx', 'pihole-FTL'].includes(s.name)).map((s) => (
               <li key={s.name}>

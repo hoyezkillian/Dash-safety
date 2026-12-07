@@ -25,7 +25,7 @@ src/
 ├── core/          # le "cœur" partagé
 │   ├── types.ts   # forme des données (le contrat avec l'agent Go)
 │   ├── api.ts     # SEUL endroit où les pages récupèrent les données
-│   ├── mock.ts    # données fictives (remplacées à l'étape 2)
+│   ├── mock.ts    # données fictives (mode démo)
 │   └── format.ts  # mise en forme : pourcentages, durées, tailles
 ├── components/    # briques d'interface réutilisables (cartes, jauges, graphiques)
 ├── modules/       # une page par module : overview, security, home, soon
@@ -34,4 +34,8 @@ src/
 ```
 
 **Règle d'or** : une page n'importe jamais `mock.ts` directement, elle passe par `api.ts`.
-Comme ça, à l'étape 2, on ne modifie qu'un fichier pour brancher les vraies données.
+
+## Mode démo ou mode agent
+
+- Sans fichier `.env.local` : **mode démo**, données fictives (c'est ce qui est publié sur GitHub Pages).
+- Avec `.env.local` (copie de `.env.example` + ton jeton) : **mode agent**, vraies données lues sur l'agent Go. Voir [agent/README.md](../agent/README.md).

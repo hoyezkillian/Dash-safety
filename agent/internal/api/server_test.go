@@ -1,0 +1,86 @@
+package api
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/hoyezkillian/dash-safety/agent/internal/system"
+)
+
+// fakeSource renvoie des valeurs fixes : le test ne dépend pas de la machine qui le lance.
+type fakeSource struct{}
+
+func (fakeSource) Machine() system.Machine {
+	return system.Machine{ID: "test-pc", Name: "test-pc", Online: true}
+}
+func (fakeSource) Metrics() system.Metrics {
+	return system.Metrics{MachineID: "test-pc", CPUPercent: 42}
+}
+
+func newTestHandler() http.Handler {
+	return NewHandler(fakeSource{}, Config{Token: "secret", AllowedOrigins: []string{"http://localhost:5173"}})
+}
+
+func do(h http.Handler, method, path string, headers map[string]string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(method, path, nil)
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec
+}
+
+func TestHealthIsPublic(t *testing.T) {
+	if rec := do(newTestHandler(), "GET", "/api/health", nil); rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+}
+
+func TestMetricsRequiresToken(t *testing.T) {
+	h := newTestHandler()
+	for name, headers := range map[string]map[string]string{
+		"sans jeton":     nil,
+		"mauvais jeton":  {"Authorization": "Bearer nope"},
+		"mauvais format": {"Authorization": "secret"},
+	} {
+		if rec := do(h, "GET", "/api/metrics", headers); rec.Code != http.StatusUnauthorized {
+			t.Errorf("%s : status = %d, want 401", name, rec.Code)
+		}
+	}
+}
+
+func TestMetricsWithToken(t *testing.T) {
+	rec := do(newTestHandler(), "GET", "/api/metrics", map[string]string{"Authorization": "Bearer secret"})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	var body map[string]system.Metrics
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if body["test-pc"].CPUPercent != 42 {
+		t.Fatalf("body = %+v", body)
+	}
+}
+
+func TestEmptyServerTokenRejectsEverything(t *testing.T) {
+	h := NewHandler(fakeSource{}, Config{Token: ""})
+	if rec := do(h, "GET", "/api/metrics", map[string]string{"Authorization": "Bearer "}); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("un jeton vide ne doit jamais ouvrir l'accès, status = %d", rec.Code)
+	}
+}
+
+func TestCORSOnlyForAllowedOrigin(t *testing.T) {
+	h := newTestHandler()
+	ok := do(h, "OPTIONS", "/api/metrics", map[string]string{"Origin": "http://localhost:5173"})
+	if ok.Header().Get("Access-Control-Allow-Origin") != "http://localhost:5173" {
+		t.Error("l'origine autorisée doit recevoir l'en-tête CORS")
+	}
+	bad := do(h, "OPTIONS", "/api/metrics", map[string]string{"Origin": "https://evil.example"})
+	if bad.Header().Get("Access-Control-Allow-Origin") != "" {
+		t.Error("une origine inconnue ne doit pas recevoir l'en-tête CORS")
+	}
+}

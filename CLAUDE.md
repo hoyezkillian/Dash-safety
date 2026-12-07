@@ -60,4 +60,9 @@ Interface (`web/`) :
 
 Déploiement : chaque push sur `main` qui touche `web/` publie le site sur GitHub Pages (`.github/workflows/deploy-web.yml`).
 
-Les pages ne lisent les données que via `web/src/core/api.ts` ; `mock.ts` sera remplacé par l'API de l'agent à l'étape 2.
+Agent (`agent/`) :
+
+- `go run ./cmd/dash-agent` : lance l'agent sur 127.0.0.1:8484 (jeton créé dans `agent/.dash-token`)
+- `go vet ./...` et `go test ./...` : à faire passer avant chaque push (CI : `.github/workflows/agent.yml`)
+
+Les pages ne lisent les données que via `web/src/core/api.ts`. Sans `VITE_API_URL` (dans `web/.env.local`), l'interface reste en mode démo (`mock.ts`), ce qui est le cas sur GitHub Pages. Avec, elle interroge l'agent. Les types JSON de `agent/internal/system/types.go` doivent rester identiques à `web/src/core/types.ts`.

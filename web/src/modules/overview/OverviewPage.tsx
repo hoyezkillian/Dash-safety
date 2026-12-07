@@ -1,11 +1,11 @@
 import { Card, Meter, Sparkline, StatusDot } from '../../components/ui'
 import { formatUptime, pct } from '../../core/format'
-import { getMachines, getSecurityEvents, getServices, useLiveMetrics } from '../../core/api'
+import { getSecurityEvents, getServices, useSystem } from '../../core/api'
+import { AgentError, DemoBadge } from '../../components/AgentStatus'
 import { EventList } from '../security/EventList'
 
 export function OverviewPage() {
-  const metrics = useLiveMetrics()
-  const machines = getMachines()
+  const { machines, metrics, error } = useSystem()
   const alerts = getSecurityEvents().filter((e) => e.severity !== 'ok')
   const failing = getServices().filter((s) => s.status === 'failed')
 
@@ -13,6 +13,7 @@ export function OverviewPage() {
   return (
     <>
       <h1>Vue d'ensemble</h1>
+      <AgentError error={error} />
       <div className={`banner banner-${problems ? 'critical' : 'ok'}`}>
         {problems
           ? `${problems} point${problems > 1 ? 's' : ''} demande${problems > 1 ? 'nt' : ''} ton attention`
@@ -36,7 +37,7 @@ export function OverviewPage() {
                   <Meter percent={pct(m.ramUsedGb, m.ramTotalGb)} label="RAM" />
                 </>
               ) : (
-                <p className="muted">Machine injoignable depuis 47 min.</p>
+                <p className="muted">Machine injoignable.</p>
               )}
             </Card>
           )
@@ -44,10 +45,10 @@ export function OverviewPage() {
       </div>
 
       <div className="grid-2">
-        <Card title="Alertes récentes" action={<a href="#/security">Tout voir</a>}>
+        <Card title="Alertes récentes" action={<><DemoBadge /><a href="#/security">Tout voir</a></>}>
           <EventList events={alerts.slice(0, 4)} />
         </Card>
-        <Card title="Services en échec" action={<a href="#/home">Home Manager</a>}>
+        <Card title="Services en échec" action={<><DemoBadge /><a href="#/home">Home Manager</a></>}>
           <ul className="list">
             {failing.map((s) => (
               <li key={s.name}>

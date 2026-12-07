@@ -10,7 +10,9 @@ export function formatUptime(seconds: number) {
   if (seconds <= 0) return 'hors ligne'
   const d = Math.floor(seconds / 86400)
   const h = Math.floor((seconds % 86400) / 3600)
-  return d > 0 ? `${d} j ${h} h` : `${h} h`
+  if (d > 0) return `${d} j ${h} h`
+  if (h > 0) return `${h} h`
+  return `${Math.max(1, Math.floor(seconds / 60))} min`
 }
 
 export function formatGb(gb: number) {
