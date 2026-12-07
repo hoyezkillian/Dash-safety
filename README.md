@@ -23,4 +23,4 @@ Démo en ligne (données fictives) : https://hoyezkillian.github.io/Dash-safety/
 | [`agent/`](agent/) | L'agent Go : mesure la machine, expose l'API et sert l'interface. Voir [agent/README.md](agent/README.md). |
 | `scripts/build.sh` | Construit l'interface, l'embarque dans l'agent et produit les binaires dans `dist/`. |
 
-Publier une nouvelle version : `git tag v0.2.0 && git push origin v0.2.0`. La CI construit et publie les binaires.
+Publier une nouvelle version : sur GitHub, *Actions > Release > Run workflow* avec le numéro (ex. `v0.2.0`), ou `git tag v0.2.0 && git push origin v0.2.0`. La CI construit et publie les binaires.

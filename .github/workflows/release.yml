@@ -1,10 +1,17 @@
-# Publie les binaires (dashboard inclus) sur la page Releases quand on pousse un tag v*.
-# Exemple : git tag v0.1.0 && git push origin v0.1.0
+# Publie les binaires (dashboard inclus) sur la page Releases.
+# Deux façons de lancer une version :
+#  - pousser un tag : git tag v0.1.0 && git push origin v0.1.0
+#  - ou sur GitHub : Actions > Release > Run workflow, en indiquant la version (ex. v0.1.0)
 name: Release
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version à publier (ex. v0.1.0)'
+        required: true
 
 permissions:
   contents: write
@@ -26,13 +33,16 @@ jobs:
       - run: cd agent && go test ./...
       - run: scripts/build.sh
         env:
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ inputs.version || github.ref_name }}
       - name: Publier la release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.version || github.ref_name }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/* \
-            --title "Dash-safety ${GITHUB_REF_NAME}" \
+          # --target crée le tag sur ce commit s'il n'existe pas encore
+          gh release create "$TAG" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "Dash-safety $TAG" \
             --notes "Télécharge le fichier de ton système, puis double-clique dessus : le dashboard s'ouvre dans ton navigateur.
 
           - **Windows** : dash-safety-windows-amd64.exe
