@@ -34,7 +34,7 @@ func readPlatformHardware(ctx context.Context, hw *Hardware) {
 			continue
 		}
 		sectors, _ := strconv.ParseFloat(readFile(b+"/size"), 64) // en secteurs de 512 octets
-		if sectors*512 < gb { // lecteur vide ou minuscule
+		if sectors*512 < gb {                                     // lecteur vide ou minuscule
 			continue
 		}
 		d := DriveInfo{Model: clean(readFile(b + "/device/model")), SizeGB: round(sectors*512/gb, 0)}

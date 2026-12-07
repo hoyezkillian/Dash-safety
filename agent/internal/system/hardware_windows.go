@@ -24,9 +24,9 @@ type win32VideoController struct {
 }
 type win32PhysicalMemory struct {
 	DeviceLocator, BankLocator, Manufacturer, PartNumber string
-	Capacity                                uint64
-	Speed, ConfiguredClockSpeed             uint32
-	SMBIOSMemoryType                        uint32
+	Capacity                                             uint64
+	Speed, ConfiguredClockSpeed                          uint32
+	SMBIOSMemoryType                                     uint32
 }
 type win32PhysicalMemoryArray struct{ MemoryDevices uint32 }
 type msftPhysicalDisk struct {
