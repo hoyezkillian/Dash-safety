@@ -25,6 +25,9 @@ type Config struct {
 	AllowedOrigins []string     // sites web autorisés à appeler l'API depuis un navigateur (CORS)
 	AllowedHosts   []string     // noms d'hôte acceptés (protection DNS rebinding) ; vide = tous
 	UI             http.Handler // interface embarquée, servie sur "/" (optionnel)
+	Launcher       http.Handler // fenêtre de choix, servie sur "/launcher" (optionnel)
+	// Launch ouvre le dashboard en mode "app" ou "web" (optionnel, appelé par la fenêtre de choix)
+	Launch func(mode string) error
 }
 
 // NewHandler construit le routeur HTTP de l'agent.
@@ -47,6 +50,23 @@ func NewHandler(src Source, cfg Config) http.Handler {
 
 	if cfg.UI != nil {
 		mux.Handle("GET /", cfg.UI)
+	}
+	if cfg.Launcher != nil {
+		mux.Handle("GET /launcher", cfg.Launcher)
+	}
+	if cfg.Launch != nil {
+		mux.Handle("POST /api/launch", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+			mode := r.URL.Query().Get("mode")
+			if mode != "app" && mode != "web" {
+				http.Error(w, `{"error":"mode must be app or web"}`, http.StatusBadRequest)
+				return
+			}
+			if err := cfg.Launch(mode); err != nil {
+				http.Error(w, `{"error":"launch failed"}`, http.StatusInternalServerError)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+		}))
 	}
 
 	return checkHost(cfg.AllowedHosts, cors(cfg.AllowedOrigins, mux))

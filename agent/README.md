@@ -39,6 +39,7 @@ Les cartes marquées **démo** (services, événements, sauvegardes) seront bran
 | `GET /api/health` | non | `{"status":"ok"}` si l'agent tourne |
 | `GET /api/machines` | oui | la machine (nom, OS, IP, uptime) |
 | `GET /api/metrics` | oui | CPU, RAM, disques et l'historique des 60 dernières secondes |
+| `POST /api/launch?mode=app\|web` | oui | ouvre le dashboard en fenêtre d'application ou dans le navigateur |
 
 Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 
@@ -57,7 +58,8 @@ Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 | `DASH_TOKEN` | *(fichier)* | impose un jeton au lieu du fichier |
 | `DASH_TOKEN_FILE` | `<config utilisateur>/dash-safety/token` | où lire / créer le jeton |
 | `DASH_ALLOWED_ORIGINS` | `http://localhost:5173` | sites autorisés, séparés par des virgules |
-| `DASH_NO_BROWSER` | *(vide)* | `1` pour ne pas ouvrir le navigateur |
+| `DASH_NO_BROWSER` | *(vide)* | `1` pour ne rien ouvrir au démarrage |
+| `DASH_OPEN` | *(vide)* | `app` ou `web` pour sauter la fenêtre de choix |
 
 ## Organisation du code
 
@@ -70,7 +72,10 @@ agent/
     │   ├── history.go         # garde les N dernières valeurs pour les graphiques
     │   └── types.go           # forme des données (= web/src/core/types.ts)
     ├── api/server.go          # routes HTTP, vérification du jeton, CORS, contrôle du Host
-    └── webui/webui.go         # interface embarquée dans le binaire (go:embed)
+    ├── webui/webui.go         # interface embarquée dans le binaire (go:embed)
+    └── launcher/              # fenêtre de choix « Application / Navigateur » au démarrage
+        ├── browser.go         # trouve Edge/Chrome, ouvre une fenêtre --app ou le navigateur
+        └── page.go            # la page de la fenêtre de choix
 ```
 
 `internal/` veut dire que ces paquets ne peuvent être importés que par ce module : c'est une règle de Go.

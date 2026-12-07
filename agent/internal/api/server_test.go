@@ -113,3 +113,18 @@ func TestUIServedOnRoot(t *testing.T) {
 		t.Fatalf("l'API reste protégée, status = %d", rec.Code)
 	}
 }
+
+func TestLaunchRequiresTokenAndValidMode(t *testing.T) {
+	var got string
+	h := NewHandler(fakeSource{}, Config{Token: "secret", Launch: func(mode string) error { got = mode; return nil }})
+	if rec := do(h, "POST", "/api/launch?mode=app", nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("sans jeton : status = %d, want 401", rec.Code)
+	}
+	auth := map[string]string{"Authorization": "Bearer secret"}
+	if rec := do(h, "POST", "/api/launch?mode=evil", auth); rec.Code != http.StatusBadRequest {
+		t.Fatalf("mode invalide : status = %d, want 400", rec.Code)
+	}
+	if rec := do(h, "POST", "/api/launch?mode=web", auth); rec.Code != http.StatusNoContent || got != "web" {
+		t.Fatalf("mode web : status = %d, mode reçu = %q", rec.Code, got)
+	}
+}

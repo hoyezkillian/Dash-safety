@@ -7,7 +7,8 @@
 //	DASH_TOKEN            jeton secret ; sinon il est lu ou créé dans DASH_TOKEN_FILE
 //	DASH_TOKEN_FILE       défaut : <dossier de config utilisateur>/dash-safety/token
 //	DASH_ALLOWED_ORIGINS  sites autorisés en CORS, séparés par des virgules (défaut http://localhost:5173, pour le dev)
-//	DASH_NO_BROWSER       mettre à 1 pour ne pas ouvrir le navigateur au démarrage
+//	DASH_NO_BROWSER       mettre à 1 pour ne rien ouvrir au démarrage
+//	DASH_OPEN             "app" ou "web" pour sauter la fenêtre de choix
 package main
 
 import (
@@ -20,7 +21,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"runtime"
@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"github.com/hoyezkillian/dash-safety/agent/internal/api"
+	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
 	"github.com/hoyezkillian/dash-safety/agent/internal/webui"
 )
@@ -50,7 +51,7 @@ func main() {
 	if err != nil {
 		if isLoopback(addr) {
 			fmt.Println("Dash-safety semble déjà lancé : ouverture du dashboard.")
-			openBrowser("http://" + addr)
+			_ = launcher.OpenBrowser("http://" + addr)
 			return
 		}
 		fail("impossible d'écouter sur %s : %v", addr, err)
@@ -70,6 +71,10 @@ func main() {
 			AllowedOrigins: origins,
 			AllowedHosts:   allowedHosts(addr),
 			UI:             webui.Handler(token),
+			Launcher:       launcher.Handler(token),
+			Launch: func(mode string) error {
+				return launcher.Open(launcher.Mode(mode), "http://"+addr)
+			},
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
@@ -90,7 +95,7 @@ func main() {
 	if os.Getenv("DASH_NO_BROWSER") != "1" {
 		go func() {
 			time.Sleep(300 * time.Millisecond)
-			openBrowser(url)
+			startUI(url)
 		}()
 	}
 
@@ -158,17 +163,19 @@ func isLoopback(addr string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-func openBrowser(url string) {
-	var cmd *exec.Cmd
-	switch runtime.GOOS {
-	case "windows":
-		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
-	case "darwin":
-		cmd = exec.Command("open", url)
+// startUI ouvre la fenêtre de choix « Application / Navigateur ».
+// Sans Edge ni Chrome, ou avec DASH_OPEN, on ouvre directement le dashboard.
+func startUI(url string) {
+	var err error
+	switch mode := os.Getenv("DASH_OPEN"); {
+	case mode == "app" || mode == "web":
+		err = launcher.Open(launcher.Mode(mode), url)
+	case launcher.CanOpenApp():
+		err = launcher.OpenAppWindow(url+"/launcher", 460, 420)
 	default:
-		cmd = exec.Command("xdg-open", url)
+		err = launcher.OpenBrowser(url)
 	}
-	if err := cmd.Start(); err != nil {
+	if err != nil {
 		fmt.Printf("  Ouvre %s dans ton navigateur.\n", url)
 	}
 }

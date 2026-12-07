@@ -65,7 +65,9 @@ Agent (`agent/`) :
 - `go run ./cmd/dash-agent` : lance l'agent sur 127.0.0.1:8484 et ouvre le dashboard embarqué (jeton dans `%AppData%\dash-safety\token` sous Windows)
 - `go vet ./...` et `go test ./...` : à faire passer avant chaque push (CI : `.github/workflows/agent.yml`)
 
-Distribution : `scripts/build.sh` copie `web/dist` dans `agent/internal/webui/dist` (embarqué via `go:embed`) et produit un binaire unique par plateforme dans `dist/`. Un tag `v*` déclenche `.github/workflows/release.yml`, qui publie les binaires sur la page Releases. Le binaire sert l'interface sur http://127.0.0.1:8484, injecte le jeton dans la page (`window.__DASH__`) et ouvre le navigateur.
+Distribution : `scripts/build.sh` copie `web/dist` dans `agent/internal/webui/dist` (embarqué via `go:embed`) et produit un binaire unique par plateforme dans `dist/`. Un tag `v*` déclenche `.github/workflows/release.yml`, qui publie les binaires sur la page Releases. Le binaire sert l'interface sur http://127.0.0.1:8484, injecte le jeton dans la page (`window.__DASH__`), puis ouvre une fenêtre de choix (`/launcher`, package `internal/launcher`) : « Application » (Edge/Chrome en mode `--app`) ou « Navigateur ».
+
+Synchronisation : le propriétaire veut que son PC (dossier `C:\Users\ghost\OneDrive\Documents\GitHub\Dash-safety`, via Remote Control) et GitHub restent alignés à chaque avancée : pousser sur `main`, puis faire `git pull` sur son PC et remplacer le .exe de son Bureau après chaque release.
 
 DA : reprise du portfolio khoyez.me (dépôt hoyezkillian.github.io, `assets/site.css`) : sombre par défaut + variante claire crème, accent vert `--green`, Inter + mono pour les repères, en-tête façon terminal avec liens entre crochets, sections « [01] Titre ── », cases numérotées. Réutiliser les variables de `web/src/index.css`.
 
