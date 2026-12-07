@@ -23,7 +23,7 @@ type win32VideoController struct {
 	AdapterRAM          uint32 // plafonné à 4 Go par WMI : on préfère le registre (voir gpuMemory)
 }
 type win32PhysicalMemory struct {
-	DeviceLocator, Manufacturer, PartNumber string
+	DeviceLocator, BankLocator, Manufacturer, PartNumber string
 	Capacity                                uint64
 	Speed, ConfiguredClockSpeed             uint32
 	SMBIOSMemoryType                        uint32
@@ -80,13 +80,14 @@ func readPlatformHardware(_ context.Context, hw *Hardware) {
 		hw.GPUs = append(hw.GPUs, GPU{Name: name, VRAMGB: round(float64(bytes)/gb, 1), DriverVersion: v.DriverVersion})
 	}
 
-	for _, m := range query[win32PhysicalMemory]("Win32_PhysicalMemory", "") {
+	mems := query[win32PhysicalMemory]("Win32_PhysicalMemory", "")
+	for _, m := range mems {
 		speed := m.ConfiguredClockSpeed // vitesse réellement utilisée (XMP/EXPO compris)
 		if speed == 0 {
 			speed = m.Speed
 		}
 		hw.Memory.Modules = append(hw.Memory.Modules, MemoryModule{
-			Slot:         clean(m.DeviceLocator),
+			Slot:         slotLabel(m, mems),
 			Manufacturer: clean(m.Manufacturer),
 			PartNumber:   clean(m.PartNumber),
 			CapacityGB:   round(float64(m.Capacity)/gb, 0),
@@ -110,6 +111,22 @@ func readPlatformHardware(_ context.Context, hw *Hardware) {
 			hw.Storage = append(hw.Storage, DriveInfo{Model: clean(d.Model), SizeGB: round(float64(d.Size)/gb, 0), Bus: d.InterfaceType})
 		}
 	}
+}
+
+// slotLabel nomme l'emplacement d'une barrette. Certains BIOS (ASRock…) donnent le même
+// DeviceLocator ("DIMM 0") à chaque canal : on ajoute alors le BankLocator ("P0 CHANNEL A").
+func slotLabel(m win32PhysicalMemory, all []win32PhysicalMemory) string {
+	slot, bank := clean(m.DeviceLocator), clean(m.BankLocator)
+	same := 0
+	for _, o := range all {
+		if clean(o.DeviceLocator) == slot {
+			same++
+		}
+	}
+	if (same > 1 || slot == "") && bank != "" {
+		return strings.TrimSpace(bank + " " + slot)
+	}
+	return slot
 }
 
 func mediaLabel(code uint16) string {
