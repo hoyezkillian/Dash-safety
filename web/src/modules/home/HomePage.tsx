@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { AgentError, DemoBadge } from '../../components/AgentStatus'
+import { AgentError } from '../../components/AgentStatus'
 import { AsciiBackdrop } from '../../components/AsciiBackdrop'
 import { Chart, CoreGrid } from '../../components/Chart'
 import { Boxes, Card, Meter, PageHero, Stat, StatusDot } from '../../components/ui'
-import { getBackups, useHardware, useSecurity, useSystem } from '../../core/api'
-import { formatGb, formatRate, formatUptime, levelFor, niceCeilBytes, pct, timeAgo } from '../../core/format'
+import { useHardware, useHome, useSecurity, useSystem } from '../../core/api'
+import { formatGb, formatRate, formatUptime, levelFor, niceCeilBytes, pct } from '../../core/format'
+import { BackupsCard } from './BackupsCard'
+import { ProcessesCard } from './ProcessesCard'
 import { HardwareCard } from './HardwareCard'
 import { rackArt } from './rackArt'
 
@@ -17,7 +19,7 @@ export function HomePage() {
   const machines = allMachines.filter((mc) => metrics[mc.id])
   const [selected, setSelected] = useState<string | null>(null)
   const machine = machines.find((mc) => mc.id === selected) ?? machines[0]
-  const backups = getBackups()
+  const home = useHome()
 
   if (!machine) {
     return (
@@ -117,6 +119,21 @@ export function HomePage() {
         </Card>
       </div>
 
+      <div className="grid-2 mt">
+        <ProcessesCard byCpu={home.data?.processes.byCpu ?? []} byRam={home.data?.processes.byRam ?? []} />
+        <Card title="Alertes automatiques" flush>
+          {home.data ? (
+            <ul className="items">
+              <li><div className="item-top"><b>Processeur</b><span className="muted small">≥ {home.data.thresholds.cpu} % pendant {home.data.thresholds.sustainedMinutes} min</span></div></li>
+              <li><div className="item-top"><b>Mémoire</b><span className="muted small">≥ {home.data.thresholds.ram} % pendant {home.data.thresholds.sustainedMinutes} min</span></div></li>
+              <li><div className="item-top"><b>Disques</b><span className="muted small">avertissement à {home.data.thresholds.diskWarning} %, critique à {home.data.thresholds.diskCritical} %</span></div></li>
+              <li><div className="item-top"><b>Sauvegardes</b><span className="muted small">critique si une sauvegarde échoue</span></div></li>
+            </ul>
+          ) : <p className="empty muted">Lecture des réglages…</p>}
+          <p className="muted small pad-x">Ces alertes rejoignent l’historique et partent sur Discord avec celles du module <a href="#/security">Sécurité</a>.</p>
+        </Card>
+      </div>
+
       <HardwareCard hw={hw} />
 
       <div className="grid-2 mt">
@@ -137,23 +154,7 @@ export function HomePage() {
             </ul>
           )}
         </Card>
-        <Card title="Sauvegardes" action={<DemoBadge />} flush>
-          <div className="table-wrap">
-            <table>
-              <thead><tr><th>Sauvegarde</th><th>Dernière</th><th>Taille</th><th>État</th></tr></thead>
-              <tbody>
-                {backups.map((b) => (
-                  <tr key={b.name}>
-                    <td>{b.name}</td>
-                    <td className="muted">{timeAgo(b.lastRun)}</td>
-                    <td className="muted">{b.sizeGb ? formatGb(b.sizeGb) : '—'}</td>
-                    <td><StatusDot status={b.status === 'success' ? 'ok' : b.status === 'running' ? 'warning' : 'critical'} label={b.status === 'success' ? 'réussie' : b.status === 'running' ? 'en cours' : 'échouée'} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <BackupsCard jobs={home.data?.backups ?? []} onChange={home.reload} />
       </div>
     </>
   )

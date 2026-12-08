@@ -2,7 +2,7 @@
 // À l'étape 2, on remplacera ce fichier par des appels à l'API de l'agent Go,
 // sans toucher aux pages : elles ne connaissent que les fonctions de api.ts.
 
-import type { Backup, Hardware, Machine, Metrics, SecurityEvent, SecurityReport, Service } from './types'
+import type { HomeOverview, Hardware, Machine, Metrics, SecurityEvent, SecurityReport, Service } from './types'
 
 export const machines: Machine[] = [
   { id: 'srv-home', name: 'srv-home', os: 'Debian 13', ip: '192.168.1.10', online: true, uptimeSeconds: 1_296_000 },
@@ -159,11 +159,41 @@ export const securityEvents: SecurityEvent[] = [
   { id: 'e8', time: minutesAgo(600), kind: 'login_success', severity: 'ok', machineId: 'pc-gaming', user: 'killian', message: 'Ouverture de session Windows' },
 ]
 
-export const backups: Backup[] = [
-  { name: 'Serveur complet (restic)', lastRun: minutesAgo(130), sizeGb: 0, status: 'failed' },
-  { name: 'Configs Docker', lastRun: minutesAgo(60 * 22), sizeGb: 0.4, status: 'success' },
-  { name: 'Photos', lastRun: minutesAgo(60 * 46), sizeGb: 212, status: 'success' },
-]
+const hoursAgo = (h: number) => minutesAgo(h * 60)
+const job = (id: string, name: string, source: string, destination: string, everyHours: number, lastH: number, status: 'success' | 'failed', sizeGb: number, error = '') => ({
+  id, name, source, destination, everyHours, keep: 7,
+  lastRun: hoursAgo(lastH), lastStatus: status, lastError: error, lastSizeBytes: sizeGb * 1024 ** 3,
+  lastFile: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${id}-20261208-030000.zip`, lastSkipped: 0,
+  nextRun: everyHours ? new Date(Date.now() - lastH * 3_600_000 + everyHours * 3_600_000).toISOString() : null,
+})
+
+/** Vue Home Manager fictive (processus, seuils, sauvegardes) */
+export const homeOverview: HomeOverview = {
+  processes: {
+    machineId: 'srv-home',
+    updatedAt: new Date().toISOString(),
+    byCpu: [
+      { name: 'jellyfin', count: 1, cpuPercent: 23.4, ramMb: 812 },
+      { name: 'dockerd', count: 1, cpuPercent: 4.1, ramMb: 96 },
+      { name: 'dash-agent', count: 1, cpuPercent: 0.8, ramMb: 31 },
+      { name: 'sshd', count: 3, cpuPercent: 0.2, ramMb: 14 },
+      { name: 'systemd', count: 4, cpuPercent: 0.1, ramMb: 22 },
+    ],
+    byRam: [
+      { name: 'jellyfin', count: 1, cpuPercent: 23.4, ramMb: 812 },
+      { name: 'postgres', count: 6, cpuPercent: 0.1, ramMb: 402 },
+      { name: 'dockerd', count: 1, cpuPercent: 4.1, ramMb: 96 },
+      { name: 'containerd', count: 1, cpuPercent: 0.1, ramMb: 54 },
+      { name: 'dash-agent', count: 1, cpuPercent: 0.8, ramMb: 31 },
+    ],
+  },
+  thresholds: { cpu: 90, ram: 90, diskWarning: 90, diskCritical: 97, sustainedMinutes: 5 },
+  backups: [
+    job('a1b2c3', 'Configs Docker', '/srv/docker', '/mnt/usb/backups', 24, 5, 'success', 0.4),
+    job('d4e5f6', 'Photos', '/home/killian/Photos', '/mnt/nas/backups', 168, 46, 'success', 21.2),
+    job('0a9b8c', 'Base Nextcloud', '/srv/nextcloud/db', '/mnt/usb/backups', 6, 2, 'failed', 0, 'destination inaccessible : disque USB débranché'),
+  ],
+}
 
 /** Rapports de sécurité fictifs, construits à partir des données ci-dessus */
 const conn = (process: string, remoteIp: string, remotePort: number, scope: 'lan' | 'internet', localPort = 50000) =>

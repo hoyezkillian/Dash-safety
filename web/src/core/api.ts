@@ -6,12 +6,11 @@
 //  - "dev"     : VITE_API_URL + VITE_API_TOKEN dans web/.env.local (pour développer l'interface).
 //  - "démo"    : ni l'un ni l'autre → données fictives (c'est le cas sur GitHub Pages).
 //
-// Seules les sauvegardes restent fictives pour l'instant.
 // Les écritures (relance admin, réglages des alertes) passent aussi par ici.
 
 import { useEffect, useState } from 'react'
-import { backups, hardware as mockHardware, machines as mockMachines, securityEvents, securityReports, tickMetrics } from './mock'
-import type { AlertSettings, Hardware, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
+import { hardware as mockHardware, homeOverview, machines as mockMachines, securityEvents, securityReports, tickMetrics } from './mock'
+import type { AlertSettings, BackupInput, BackupJob, Hardware, HomeOverview, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
 
 declare global {
   interface Window {
@@ -25,8 +24,6 @@ const API_TOKEN = embedded?.token ?? import.meta.env.VITE_API_TOKEN ?? ''
 
 /** true quand l'interface est branchée sur un vrai agent */
 export const isLive = API_URL !== undefined
-
-export const getBackups = () => backups
 
 async function fetchJSON<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
@@ -250,3 +247,65 @@ export async function testAlert(): Promise<string | null> {
   const body = (await res.json().catch(() => ({}))) as { error?: string }
   return body.error ?? `L’agent a répondu ${res.status}`
 }
+
+/**
+ * Envoie une requête d'écriture (POST, PUT, DELETE) à l'agent.
+ * En cas de refus, l'agent répond {"error": "..."} : on renvoie ce message tel quel.
+ */
+export async function send<T = void>(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
+  if (!isLive) throw new Error('Disponible dans l’application (.exe) : ici, ce sont des données de démo.')
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${API_TOKEN}`, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  })
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { error?: string }
+    throw new Error(err.error ?? `L’agent a répondu ${res.status}`)
+  }
+  const text = await res.text()
+  return (text ? JSON.parse(text) : undefined) as T
+}
+
+/**
+ * Hook générique : lit `path` toutes les `intervalMs` (0 = une seule fois).
+ * En démo, renvoie `demo`. reload() relit tout de suite (après une modification).
+ */
+export function usePolled<T>(path: string, demo: T, intervalMs = 0): { data: T | null; error: string | null; reload: () => void } {
+  const [data, setData] = useState<T | null>(isLive ? null : demo)
+  const [error, setError] = useState<string | null>(null)
+  const [tick, setTick] = useState(0)
+
+  useEffect(() => {
+    if (!isLive) return
+    let cancelled = false
+    async function refresh() {
+      try {
+        const d = await fetchJSON<T>(path)
+        if (!cancelled) {
+          setData(d)
+          setError(null)
+        }
+      } catch (e) {
+        if (!cancelled) setError(e instanceof TypeError ? 'Agent injoignable : est-il toujours lancé ?' : (e as Error).message)
+      }
+    }
+    refresh()
+    const id = intervalMs > 0 ? setInterval(refresh, intervalMs) : undefined
+    return () => {
+      cancelled = true
+      clearInterval(id)
+    }
+  }, [path, intervalMs, tick])
+
+  return { data, error, reload: () => setTick((t) => t + 1) }
+}
+
+// ── Home Manager ─────────────────────────────────────────────
+
+/** Processus gourmands, seuils d'alerte et sauvegardes */
+export const useHome = (intervalMs = 5000) => usePolled<HomeOverview>('/api/home', homeOverview, intervalMs)
+
+export const createBackup = (input: BackupInput) => send<BackupJob>('POST', '/api/home/backups', input)
+export const deleteBackup = (id: string) => send('DELETE', `/api/home/backups/${encodeURIComponent(id)}`)
+export const runBackup = (id: string) => send('POST', `/api/home/backups/${encodeURIComponent(id)}/run`)

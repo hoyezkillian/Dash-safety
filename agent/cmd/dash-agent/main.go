@@ -39,6 +39,7 @@ import (
 	"github.com/hoyezkillian/dash-safety/agent/internal/api"
 	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 	"github.com/hoyezkillian/dash-safety/agent/internal/history"
+	"github.com/hoyezkillian/dash-safety/agent/internal/home"
 	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
@@ -98,8 +99,10 @@ func main() {
 		log.Printf("alertes : %v", err)
 	}
 	var hist api.HistorySource
-	if store, err := history.Open(filepath.Join(dataDir, "history.db")); err != nil {
+	var store *history.Store
+	if store, err = history.Open(filepath.Join(dataDir, "history.db")); err != nil {
 		log.Printf("historique désactivé : %v", err)
+		store = nil
 	} else {
 		defer store.Close()
 		hist = store
@@ -111,6 +114,30 @@ func main() {
 		}()
 	}
 
+	// emit range des événements venus d'autres modules (Home Manager…) dans l'historique,
+	// et alerte sur Discord pour ceux qui sont nouveaux. Sans base, pas d'alerte
+	// (on ne saurait pas dire ce qui a déjà été envoyé).
+	emit := func(evs []security.Event) {
+		if store == nil {
+			return
+		}
+		added, err := store.Add(ctx, evs)
+		if err != nil {
+			log.Printf("historique : %v", err)
+			return
+		}
+		if len(added) > 0 {
+			notifier.Notify(ctx, added)
+		}
+	}
+
+	// Home Manager : processus gourmands, alertes de ressources, sauvegardes.
+	homeMod, err := home.New(collector, filepath.Join(dataDir, "backups.json"), emit)
+	if err != nil {
+		log.Printf("sauvegardes : %v", err)
+	}
+	go homeMod.Run(ctx)
+
 	srv := &http.Server{
 		Handler: api.NewHandler(collector, api.Config{
 			Token:          token,
@@ -121,6 +148,7 @@ func main() {
 			Security:       sec,
 			History:        hist,
 			Alerts:         notifier,
+			Modules:        []api.Module{homeMod},
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},

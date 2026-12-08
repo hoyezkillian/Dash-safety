@@ -14,6 +14,8 @@ const kindLabel: Record<SecurityEventKind, string> = {
   breach: 'Intrusion possible',
   suspicious: 'Connexion suspecte',
   new_port: 'Nouveau port',
+  resource: 'Ressources',
+  backup: 'Sauvegarde',
 }
 
 /** Liste avec une barre de couleur à gauche selon la gravité (comme les cours sur Hermes) */

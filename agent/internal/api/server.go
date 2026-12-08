@@ -58,6 +58,15 @@ type Config struct {
 	Alerts  AlertSettings // réglages des alertes Discord (optionnel)
 	// Elevate relance l'agent en administrateur (POST /api/elevate). Optionnel.
 	Elevate func() error
+	// Modules : Home Manager, Twitch, Gaming… Chacun déclare ses routes dans son
+	// propre package ; elles sont toutes protégées par le jeton.
+	Modules []Module
+}
+
+// Module : un module de l'outil qui ajoute ses propres routes à l'API.
+// add enregistre une route (ex. "GET /api/twitch") derrière la vérification du jeton.
+type Module interface {
+	Routes(add func(pattern string, h http.HandlerFunc))
 }
 
 // NewHandler construit le routeur HTTP de l'agent.
@@ -145,6 +154,12 @@ func NewHandler(src Source, cfg Config) http.Handler {
 		}))
 	}
 
+	for _, m := range cfg.Modules {
+		m.Routes(func(pattern string, h http.HandlerFunc) {
+			mux.Handle(pattern, requireToken(cfg.Token, h))
+		})
+	}
+
 	if cfg.UI != nil {
 		mux.Handle("GET /", cfg.UI)
 	}
@@ -228,7 +243,7 @@ func cors(allowed []string, next http.Handler) http.Handler {
 		if origin != "" && slices.Contains(allowed, origin) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 			w.Header().Add("Vary", "Origin")
 		}
 		if r.Method == http.MethodOptions { // requête de vérification envoyée par le navigateur

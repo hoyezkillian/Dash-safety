@@ -110,6 +110,8 @@ export type SecurityEventKind =
   | 'breach'
   | 'suspicious'
   | 'new_port'
+  | 'resource'
+  | 'backup'
 
 export interface SecurityEvent {
   id: string
@@ -170,11 +172,45 @@ export interface Suspicious {
   reason: string
 }
 
-export interface Backup {
+/** Sauvegarde configurée dans l'agent (agent/internal/home/backup.go) */
+export interface BackupJob {
+  id: string
   name: string
-  lastRun: string // ISO 8601
-  sizeGb: number
-  status: 'success' | 'failed' | 'running'
+  source: string
+  destination: string
+  /** 0 = seulement à la main */
+  everyHours: number
+  keep: number
+  lastRun: string | null
+  lastStatus: '' | 'running' | 'success' | 'failed'
+  lastError: string
+  lastSizeBytes: number
+  lastFile: string
+  lastSkipped: number
+  nextRun: string | null
+}
+
+export interface BackupInput {
+  name: string
+  source: string
+  destination: string
+  everyHours: number
+  keep: number
+}
+
+/** Un programme, toutes ses copies regroupées */
+export interface Proc {
+  name: string
+  count: number
+  cpuPercent: number
+  ramMb: number
+}
+
+/** GET /api/home (agent/internal/home/module.go) */
+export interface HomeOverview {
+  processes: { machineId: string; updatedAt: string; byCpu: Proc[]; byRam: Proc[] }
+  thresholds: { cpu: number; ram: number; diskWarning: number; diskCritical: number; sustainedMinutes: number }
+  backups: BackupJob[]
 }
 
 /** Rapport du module Sécurité (GET /api/security), miroir de agent/internal/security/types.go */
