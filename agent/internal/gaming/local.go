@@ -24,6 +24,7 @@ type SteamUser struct {
 	PersonaName string `json:"personaName"`
 	AccountName string `json:"accountName"`
 	MostRecent  bool   `json:"mostRecent"`
+	lastLogin   int64  // champ Timestamp de loginusers.vdf
 }
 
 // Game : un jeu de la bibliothèque, fusion des sources locales et de l'API Steam.
@@ -95,9 +96,17 @@ func ReadLocal(root, steamID string) LocalSteam {
 	if users := readVDF(filepath.Join(root, "config", "loginusers.vdf")).Block("users"); users != nil {
 		for id, v := range users {
 			u, _ := v.(KV)
-			ls.Users = append(ls.Users, SteamUser{SteamID: id, PersonaName: u.Str("PersonaName"), AccountName: u.Str("AccountName"), MostRecent: u.Str("MostRecent") == "1"})
+			ts, _ := strconv.ParseInt(u.Str("Timestamp"), 10, 64)
+			ls.Users = append(ls.Users, SteamUser{SteamID: id, PersonaName: u.Str("PersonaName"), AccountName: u.Str("AccountName"), MostRecent: u.Str("MostRecent") == "1", lastLogin: ts})
 		}
-		sort.Slice(ls.Users, func(i, j int) bool { return ls.Users[i].MostRecent && !ls.Users[j].MostRecent })
+		// le compte « MostRecent » d'abord, sinon la dernière connexion
+		sort.Slice(ls.Users, func(i, j int) bool {
+			a, b := ls.Users[i], ls.Users[j]
+			if a.MostRecent != b.MostRecent {
+				return a.MostRecent
+			}
+			return a.lastLogin > b.lastLogin
+		})
 	}
 
 	// Jeux installés, dans chaque dossier de bibliothèque

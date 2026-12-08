@@ -45,7 +45,7 @@ func fakeSteam(t *testing.T) string {
 		os.MkdirAll(filepath.Dir(p), 0o755)
 		os.WriteFile(p, []byte(s), 0o644)
 	}
-	w(filepath.Join(root, "config", "loginusers.vdf"), `"users" { "76561198000000001" { "AccountName" "keywoz" "PersonaName" "Keywoz" "MostRecent" "1" } }`)
+	w(filepath.Join(root, "config", "loginusers.vdf"), `"users" { "76561198000000009" { "AccountName" "autre" "PersonaName" "Autre" "Timestamp" "100" } "76561198000000001" { "AccountName" "keywoz" "PersonaName" "Keywoz" "Timestamp" "200" } }`)
 	w(filepath.Join(root, "steamapps", "libraryfolders.vdf"), `"libraryfolders" { "0" { "path" "`+strings.ReplaceAll(root, `\`, `\\`)+`" } "1" { "path" "`+strings.ReplaceAll(lib2, `\`, `\\`)+`" } }`)
 	w(filepath.Join(lib2, "steamapps", "appmanifest_1245620.acf"), `"AppState" { "appid" "1245620" "name" "ELDEN RING" "SizeOnDisk" "60000000000" }`)
 	w(filepath.Join(root, "steamapps", "appmanifest_1493710.acf"), `"AppState" { "appid" "1493710" "name" "Proton Experimental" }`)
@@ -59,7 +59,7 @@ func fakeSteam(t *testing.T) string {
 
 func TestReadLocal(t *testing.T) {
 	ls := ReadLocal(fakeSteam(t), "")
-	if !ls.Found || len(ls.Users) != 1 || ls.Users[0].PersonaName != "Keywoz" {
+	if !ls.Found || len(ls.Users) != 2 || ls.Users[0].PersonaName != "Keywoz" { // dernière connexion d'abord
 		t.Fatalf("compte : %+v", ls.Users)
 	}
 	er := ls.games[1245620]

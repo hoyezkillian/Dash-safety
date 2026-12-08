@@ -153,25 +153,38 @@ func (m *Module) refresh(ctx context.Context) {
 	}
 
 	// Noms manquants (jeux joués mais désinstallés, sans clé API) : boutique Steam, gardés en cache.
+	// 6 demandes en parallèle au plus, pour rester poli avec la boutique.
 	if m.store != nil {
 		names := m.store.Names(ctx)
-		asked := 0
+		var missing []*Game
 		for id, g := range games {
 			if g.Name != "" {
 				continue
 			}
 			if n, ok := names[id]; ok {
 				g.Name = n
-				continue
-			}
-			if asked < 25 {
-				asked++
-				if n, err := m.web.AppName(ctx, id); err == nil && n != "" {
-					g.Name = n
-					m.store.SetName(ctx, id, n)
-				}
+			} else {
+				missing = append(missing, g)
 			}
 		}
+		if len(missing) > 200 {
+			missing = missing[:200] // le reste au prochain tour (10 min)
+		}
+		sem := make(chan struct{}, 6)
+		var wg sync.WaitGroup
+		for _, g := range missing {
+			wg.Add(1)
+			sem <- struct{}{}
+			go func(g *Game) {
+				defer wg.Done()
+				defer func() { <-sem }()
+				if n, err := m.web.AppName(ctx, g.AppID); err == nil && n != "" {
+					g.Name = n
+					m.store.SetName(ctx, g.AppID, n)
+				}
+			}(g)
+		}
+		wg.Wait()
 	}
 
 	lib := make([]Game, 0, len(games))
