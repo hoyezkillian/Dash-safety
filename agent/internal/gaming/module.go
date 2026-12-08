@@ -158,7 +158,7 @@ func (m *Module) refresh(ctx context.Context) {
 		names := m.store.Names(ctx)
 		var missing []*Game
 		for id, g := range games {
-			if g.Name != "" {
+			if g.Name != "" || id <= 0 || id == 480 {
 				continue
 			}
 			if n, ok := names[id]; ok {
@@ -189,7 +189,13 @@ func (m *Module) refresh(ctx context.Context) {
 
 	lib := make([]Game, 0, len(games))
 	for _, g := range games {
-		if g.Name == "" {
+		switch {
+		case g.Name != "":
+		case g.AppID < 0: // raccourci vers un jeu ajouté à la main dans Steam
+			g.Name, g.HeaderURL = "Jeu hors Steam", ""
+		case g.AppID == 480: // appli de test de Steam, utilisée par des jeux non officiels
+			g.Name = "Spacewar (jeu non officiel)"
+		default:
 			g.Name = "Jeu " + strconv.Itoa(g.AppID)
 		}
 		lib = append(lib, *g)
