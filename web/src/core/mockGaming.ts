@@ -8,13 +8,24 @@ const game = (appId: number, name: string, hours: number, lastH: number | null, 
   lastPlayed: lastH === null ? null : ago(lastH), headerUrl: header(appId),
 })
 
-export const eldenBuild = `Build saignement (niveau 150)
-Arme : Rivers of Blood +10 (affinité de base), Corpse Piler en secours
-Stats : Vigueur 50, Endurance 25, Dextérité 40, Arcane 60
-Talismans : Lord of Blood's Exultation, Rotten Winged Sword Insignia, Millicent's Prosthesis, Shard of Alexander
-Armure : White Mask (+ attaque quand le saignement se déclenche)
-Consommables : White Mask + Bloodboil Aromatic, graisse de sang
-Esprit : Mimic Tear +10`
+export const eldenBuild = `Build saignement Mid game (+ DLC) et NG+ : le même build, seule l'arme change.
+Source : mon guide Steam « Elden Ring guide débutant + build saignements Mid game / NG + »
+
+Arme
+- Mid game : Épée courbée de bandit
+- NG+ : Écorcheur (Santechair / Eleonora's Poleblade)
+
+Sceau : Sceau de l'ordre d'or (recommandé)
+Incantations : Serment doré, Flamme renforce-moi, Vitalité bestiale
+
+Armure
+- Masque blanc (bonus d'attaque quand le saignement se déclenche)
+- Ramage d'oiseau sépulcral
+- Gantelets de Rakshasa
+- Jambières de Rakshasa
+
+Fiole : Fiole de salut miraculeux
+Avant un boss : Serment doré + Flamme renforce-moi, puis on enchaîne pour déclencher le saignement.`
 
 export const gamingOverview: GamingOverview = {
   steam: {
@@ -39,7 +50,7 @@ export const gamingOverview: GamingOverview = {
     { id: 'g2', appId: 1245620, title: '200 h sur Elden Ring', targetHours: 200, done: false, doneAt: null, createdAt: ago(800) },
     { id: 'g3', appId: 1145350, title: 'Finir une run en Nuit Totale', targetHours: 0, done: true, doneAt: ago(100), createdAt: ago(600) },
   ],
-  notes: [{ id: 'n1', appId: 1245620, kind: 'build', title: 'Build saignement Rivers of Blood', content: eldenBuild, updatedAt: ago(48) }],
+  notes: [{ id: 'n1', appId: 1245620, kind: 'build', title: 'Build saignement Mid game / NG+', content: eldenBuild, updatedAt: ago(48) }],
   tutorials: [],
   error: '',
   updatedAt: ago(0),
@@ -72,11 +83,11 @@ ${question}, avec ton build saignement [1].
 
 ## Prérequis
 - **Niveau** : 150 environ, Vigueur 50 au minimum (Malenia frappe vite et fort).
-- **Arme** : Rivers of Blood +10, l’art de l’arme *Corpse Piler* fait monter le saignement en quelques coups [1].
-- **Avant le combat** : White Mask équipé, Bloodboil Aromatic prêt.
+- **Arme** : Épée courbée de bandit en mid game, Écorcheur en NG+ : deux lames rapides qui font monter le saignement en quelques coups [1].
+- **Avant le combat** : Masque blanc équipé, Serment doré et Flamme renforce-moi lancés juste avant [1].
 
 ## Étapes
-1. **Phase 1** : reste au contact et utilise *Corpse Piler* après chacune de ses combos. Elle se soigne à chaque coup qu’elle te met : ne prends pas de risque.
+1. **Phase 1** : reste au contact et place une ou deux attaques après chacune de ses combos. Elle se soigne à chaque coup qu’elle te met : ne prends pas de risque.
 2. **Waterfowl Dance** : dès qu’elle s’envole, cours loin d’elle, puis roule *vers* elle pendant la troisième vague [2][3].
 3. **Phase 2** : quand elle éclot, recule pendant l’explosion de la fleur, puis reprends la pression à distance moyenne.
 
