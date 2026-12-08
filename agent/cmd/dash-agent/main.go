@@ -9,6 +9,11 @@
 //	DASH_ALLOWED_ORIGINS  sites autorisés en CORS, séparés par des virgules (défaut http://localhost:5173, pour le dev)
 //	DASH_NO_BROWSER       mettre à 1 pour ne rien ouvrir au démarrage
 //	DASH_OPEN             "app" ou "web" pour sauter la fenêtre de choix
+//
+// Options en ligne de commande (utilisées par le bouton « Relancer en admin ») :
+//
+//	-addr, -token-file    remplacent DASH_ADDR et DASH_TOKEN_FILE
+//	-restart              attendre que l'ancienne copie libère le port, sans rouvrir de fenêtre
 package main
 
 import (
@@ -16,6 +21,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"flag"
 	"fmt"
 	"log"
 	"net"
@@ -28,6 +34,7 @@ import (
 	"time"
 
 	"github.com/hoyezkillian/dash-safety/agent/internal/api"
+	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
@@ -38,22 +45,29 @@ import (
 var version = "dev"
 
 func main() {
-	addr := envOr("DASH_ADDR", "127.0.0.1:8484")
+	// flag lit les options passées au programme (ex. dash-agent.exe -restart).
+	// Les variables d'environnement servent de valeurs par défaut.
+	addrFlag := flag.String("addr", envOr("DASH_ADDR", "127.0.0.1:8484"), "adresse d'écoute")
+	tokenFlag := flag.String("token-file", envOr("DASH_TOKEN_FILE", defaultTokenFile()), "fichier du jeton")
+	restart := flag.Bool("restart", false, "relance (en admin) : attendre que le port se libère")
+	flag.Parse()
+	addr, tokenFile := *addrFlag, *tokenFlag
 	origins := strings.Split(envOr("DASH_ALLOWED_ORIGINS", "http://localhost:5173"), ",")
 
-	tokenFile := os.Getenv("DASH_TOKEN_FILE")
-	if tokenFile == "" {
-		tokenFile = defaultTokenFile()
-	}
 	token, err := loadOrCreateToken(tokenFile)
 	if err != nil {
 		fail("jeton : %v", err)
 	}
 
 	// On ouvre le port avant tout : si l'agent tourne déjà, on ouvre juste le navigateur.
-	ln, err := net.Listen("tcp", addr)
+	// Lors d'une relance, l'ancienne copie met une fraction de seconde à s'arrêter : on patiente.
+	wait := time.Duration(0)
+	if *restart {
+		wait = 15 * time.Second
+	}
+	ln, err := listenWithRetry(addr, wait)
 	if err != nil {
-		if isLoopback(addr) {
+		if isLoopback(addr) && !*restart {
 			fmt.Println("Dash-safety semble déjà lancé : ouverture du dashboard.")
 			_ = launcher.OpenBrowser("http://" + addr)
 			return
@@ -84,6 +98,22 @@ func main() {
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},
+			Elevate: func() error {
+				// Avec DASH_TOKEN, la copie admin (lancée par Windows, sans nos variables
+				// d'environnement) n'aurait pas le même jeton : on ne propose pas la relance.
+				if os.Getenv("DASH_TOKEN") != "" {
+					return elevate.ErrUnsupported
+				}
+				err := elevate.Relaunch([]string{"-restart", "-addr", addr, "-token-file", tokenFile})
+				if err == nil {
+					fmt.Println("  Relance en administrateur : cette fenêtre va se fermer.")
+					go func() {
+						time.Sleep(300 * time.Millisecond) // le temps d'envoyer la réponse à la page
+						stop()
+					}()
+				}
+				return err
+			},
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
@@ -101,7 +131,8 @@ func main() {
 	fmt.Println("  Laisse cette fenêtre ouverte. Ferme-la (ou Ctrl + C) pour arrêter.")
 	fmt.Println()
 
-	if os.Getenv("DASH_NO_BROWSER") != "1" {
+	// Lors d'une relance, la page déjà ouverte se reconnecte : pas de nouvelle fenêtre.
+	if os.Getenv("DASH_NO_BROWSER") != "1" && !*restart {
 		go func() {
 			time.Sleep(300 * time.Millisecond)
 			startUI(url)
@@ -149,6 +180,18 @@ func loadOrCreateToken(path string) (string, error) {
 		return "", err
 	}
 	return token, nil
+}
+
+// listenWithRetry ouvre le port, en réessayant pendant `wait` s'il est encore pris.
+func listenWithRetry(addr string, wait time.Duration) (net.Listener, error) {
+	deadline := time.Now().Add(wait)
+	for {
+		ln, err := net.Listen("tcp", addr)
+		if err == nil || time.Now().After(deadline) {
+			return ln, err
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
 }
 
 // allowedHosts : noms acceptés dans l'en-tête Host quand on écoute en local.

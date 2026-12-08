@@ -201,7 +201,7 @@ func wevtutil(ctx context.Context, query string) ([]winEvent, error) {
 func readEvents(ctx context.Context, elevated bool) EventLog {
 	log := EventLog{Items: []Event{}, Hours: eventHours}
 	if !elevated {
-		log.Reason = "Le journal de sécurité de Windows n’est lisible qu’en administrateur : clic droit sur le .exe › Exécuter en tant qu’administrateur."
+		log.Reason = "Le journal de sécurité de Windows n’est lisible qu’en administrateur : clique sur « Relancer en admin » (ou clic droit sur le .exe › Exécuter en tant qu’administrateur)."
 		return log
 	}
 	window := fmt.Sprintf("TimeCreated[timediff(@SystemTime) <= %d]", eventHours*3600*1000)

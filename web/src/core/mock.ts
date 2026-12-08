@@ -174,6 +174,7 @@ export const securityReports: Record<string, SecurityReport> = {
     machineId: 'srv-home',
     updatedAt: new Date().toISOString(),
     elevated: true,
+    canElevate: false,
     listening: [
       { port: 22, address: '0.0.0.0', process: 'sshd', pid: 812, exposed: true },
       { port: 80, address: '0.0.0.0', process: 'nginx', pid: 990, exposed: true },
@@ -205,6 +206,7 @@ export const securityReports: Record<string, SecurityReport> = {
     machineId: 'pc-gaming',
     updatedAt: new Date().toISOString(),
     elevated: false,
+    canElevate: true,
     listening: [
       { port: 135, address: '0.0.0.0', process: 'svchost.exe', pid: 1188, exposed: true },
       { port: 445, address: '0.0.0.0', process: 'System', pid: 4, exposed: true },
@@ -233,6 +235,6 @@ export const securityReports: Record<string, SecurityReport> = {
         { name: 'RemoteRegistry', displayName: 'Registre à distance', state: 'stopped', startMode: 'disabled', important: true, expected: 'stopped' },
       ],
     },
-    events: { available: false, reason: 'Le journal de sécurité de Windows n’est lisible qu’en administrateur : clic droit sur le .exe › Exécuter en tant qu’administrateur.', hours: 24, items: [] },
+    events: { available: false, reason: 'Le journal de sécurité de Windows n’est lisible qu’en administrateur : clique sur « Relancer en admin » (ou clic droit sur le .exe › Exécuter en tant qu’administrateur).', hours: 24, items: [] },
   },
 }

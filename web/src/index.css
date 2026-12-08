@@ -115,6 +115,9 @@ b { font-weight: 600; }
 .card-body { padding: 14px 16px 16px; }
 .card-body.flush { padding: 0; }
 .empty { margin: 0; padding: 14px 16px; color: var(--fg); font-size: 14px; }
+.empty p { margin: 0; }
+.elevate { display: grid; justify-items: start; gap: 8px; margin-top: 12px; }
+.button:disabled { opacity: .55; cursor: progress; }
 .card-body:not(.flush) > .empty { padding: 0 0 6px; }
 .mt { margin-top: 16px; }
 .mb { margin-bottom: 16px; }

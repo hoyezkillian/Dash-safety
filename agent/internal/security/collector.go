@@ -6,6 +6,8 @@ import (
 	"os"
 	"sync"
 	"time"
+
+	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 )
 
 // Collector met à jour le rapport en tâche de fond :
@@ -79,6 +81,7 @@ func (c *Collector) update(ctx context.Context, full bool) {
 	defer c.mu.Unlock()
 	c.report.UpdatedAt = time.Now().UTC()
 	c.report.Elevated = elevated
+	c.report.CanElevate = !elevated && elevate.Supported()
 	if err == nil {
 		c.report.Listening, c.report.Connections = listening, conns
 	}

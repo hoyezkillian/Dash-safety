@@ -36,6 +36,24 @@ async function fetchJSON<T>(path: string): Promise<T> {
   return res.json() as Promise<T>
 }
 
+export type ElevateResult = 'restarting' | 'cancelled' | 'unsupported' | 'demo'
+
+/**
+ * Demande à l'agent de se relancer en administrateur (Windows affiche la fenêtre UAC).
+ * 'restarting' : accepté, l'agent redémarre et la page se reconnecte toute seule.
+ */
+export async function requestElevation(): Promise<ElevateResult> {
+  if (!isLive) return 'demo'
+  const res = await fetch(`${API_URL}/api/elevate`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${API_TOKEN}` },
+  })
+  if (res.status === 202) return 'restarting'
+  if (res.status === 409) return 'cancelled'
+  if (res.status === 501) return 'unsupported'
+  throw new Error(`L’agent a répondu ${res.status}`)
+}
+
 export interface SystemState {
   machines: Machine[]
   metrics: Record<string, Metrics>

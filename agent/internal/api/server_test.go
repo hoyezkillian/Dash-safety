@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
 )
@@ -167,5 +168,29 @@ func TestLaunchRequiresTokenAndValidMode(t *testing.T) {
 	}
 	if rec := do(h, "POST", "/api/launch?mode=web", auth); rec.Code != http.StatusNoContent || got != "web" {
 		t.Fatalf("mode web : status = %d, mode reçu = %q", rec.Code, got)
+	}
+}
+
+func TestElevate(t *testing.T) {
+	cases := []struct {
+		name string
+		err  error
+		want int
+	}{
+		{"accepted", nil, http.StatusAccepted},
+		{"cancelled", elevate.ErrCancelled, http.StatusConflict},
+		{"unsupported", elevate.ErrUnsupported, http.StatusNotImplemented},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			h := NewHandler(fakeSource{}, Config{Token: "secret", Elevate: func() error { return c.err }})
+			if rec := do(h, "POST", "/api/elevate", nil); rec.Code != http.StatusUnauthorized {
+				t.Fatalf("without token: status = %d, want 401", rec.Code)
+			}
+			rec := do(h, "POST", "/api/elevate", map[string]string{"Authorization": "Bearer secret"})
+			if rec.Code != c.want {
+				t.Fatalf("status = %d, want %d", rec.Code, c.want)
+			}
+		})
 	}
 }

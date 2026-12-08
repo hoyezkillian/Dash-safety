@@ -5,6 +5,7 @@ import { Boxes, Card, PageHero, Stat, StatusDot } from '../../components/ui'
 import { useSecurity, useSystem } from '../../core/api'
 import { formatUptime, timeAgo } from '../../core/format'
 import type { SecurityReport, Status } from '../../core/types'
+import { ElevateButton } from './ElevateButton'
 import { EventList } from './EventList'
 import { findIssues, groupConnections } from './issues'
 import { lockArt } from './lockArt'
@@ -108,7 +109,12 @@ function Report({ r, machines, filter, setFilter }: {
         >
           {ev.available
             ? <EventList events={shown.slice(0, 60)} empty={`Aucun événement de ce type ces dernières ${ev.hours} h.`} />
-            : <p className="empty muted">{ev.reason}</p>}
+            : (
+              <div className="empty">
+                <p className="muted">{ev.reason}</p>
+                {r.canElevate && <ElevateButton />}
+              </div>
+            )}
         </Card>
 
         <div className="stack">

@@ -10,7 +10,8 @@ import "time"
 type Report struct {
 	MachineID   string      `json:"machineId"`
 	UpdatedAt   time.Time   `json:"updatedAt"`
-	Elevated    bool        `json:"elevated"` // l'agent tourne-t-il en administrateur / root ?
+	Elevated    bool        `json:"elevated"`   // l'agent tourne-t-il en administrateur / root ?
+	CanElevate  bool        `json:"canElevate"` // true = l'interface peut proposer « Relancer en admin »
 	Listening   []Listener  `json:"listening"`
 	Connections []Conn      `json:"connections"`
 	Protection  Protection  `json:"protection"`

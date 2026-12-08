@@ -131,6 +131,8 @@ export interface SecurityReport {
   updatedAt: string // ISO 8601
   /** l'agent tourne-t-il en administrateur / root ? */
   elevated: boolean
+  /** true = l'agent sait se relancer en administrateur (bouton « Relancer en admin », Windows) */
+  canElevate: boolean
   listening: Listener[]
   connections: Connection[]
   protection: Protection

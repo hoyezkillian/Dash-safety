@@ -4,12 +4,14 @@ package api
 import (
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
 	"log"
 	"net"
 	"net/http"
 	"slices"
 	"strings"
 
+	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
 )
@@ -36,6 +38,8 @@ type Config struct {
 	Security       SecuritySource // module Sécurité (optionnel)
 	// Launch ouvre le dashboard en mode "app" ou "web" (optionnel, appelé par la fenêtre de choix)
 	Launch func(mode string) error
+	// Elevate relance l'agent en administrateur (POST /api/elevate). Optionnel.
+	Elevate func() error
 }
 
 // NewHandler construit le routeur HTTP de l'agent.
@@ -89,6 +93,22 @@ func NewHandler(src Source, cfg Config) http.Handler {
 		}))
 	}
 
+	if cfg.Elevate != nil {
+		mux.Handle("POST /api/elevate", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+			switch err := cfg.Elevate(); {
+			case err == nil:
+				w.WriteHeader(http.StatusAccepted) // accepté : l'agent va redémarrer
+			case errors.Is(err, elevate.ErrCancelled):
+				http.Error(w, `{"error":"cancelled"}`, http.StatusConflict)
+			case errors.Is(err, elevate.ErrUnsupported):
+				http.Error(w, `{"error":"unsupported"}`, http.StatusNotImplemented)
+			default:
+				log.Printf("elevate: %v", err)
+				http.Error(w, `{"error":"elevate failed"}`, http.StatusInternalServerError)
+			}
+		}))
+	}
+
 	return checkHost(cfg.AllowedHosts, cors(cfg.AllowedOrigins, mux))
 }
 
@@ -135,7 +155,7 @@ func cors(allowed []string, next http.Handler) http.Handler {
 		if origin != "" && slices.Contains(allowed, origin) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Access-Control-Allow-Headers", "Authorization")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 			w.Header().Add("Vary", "Origin")
 		}
 		if r.Method == http.MethodOptions { // requête de vérification envoyée par le navigateur
