@@ -11,6 +11,7 @@
 //	DASH_OPEN             "app" ou "web" pour sauter la fenêtre de choix
 //	DASH_DATA_DIR         dossier de l'historique et des réglages (défaut : celui du jeton)
 //	DASH_DISCORD_WEBHOOK  adresse du webhook Discord des alertes (sinon réglée depuis l'interface)
+//	DASH_STEAM_PATH       dossier de Steam s'il n'est pas trouvé tout seul
 //	DASH_TWITCH_CLIENT_ID, DASH_TWITCH_CLIENT_SECRET  application Twitch (sinon réglée depuis l'interface)
 //
 // Options en ligne de commande (utilisées par le bouton « Relancer en admin ») :
@@ -39,6 +40,7 @@ import (
 	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
 	"github.com/hoyezkillian/dash-safety/agent/internal/api"
 	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
+	"github.com/hoyezkillian/dash-safety/agent/internal/gaming"
 	"github.com/hoyezkillian/dash-safety/agent/internal/history"
 	"github.com/hoyezkillian/dash-safety/agent/internal/home"
 	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
@@ -147,6 +149,13 @@ func main() {
 	}
 	go twitchMod.Run(ctx)
 
+	// Gaming Tracker : bibliothèque Steam, objectifs, builds, recherche de tutos et IA.
+	gamingMod, err := gaming.New(filepath.Join(dataDir, "gaming.json"), filepath.Join(dataDir, "gaming.db"))
+	if err != nil {
+		log.Printf("gaming : %v", err)
+	}
+	go gamingMod.Run(ctx)
+
 	srv := &http.Server{
 		Handler: api.NewHandler(collector, api.Config{
 			Token:          token,
@@ -157,7 +166,7 @@ func main() {
 			Security:       sec,
 			History:        hist,
 			Alerts:         notifier,
-			Modules:        []api.Module{homeMod, twitchMod},
+			Modules:        []api.Module{homeMod, twitchMod, gamingMod},
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},

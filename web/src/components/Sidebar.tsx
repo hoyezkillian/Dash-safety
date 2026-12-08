@@ -10,7 +10,7 @@ const items: { route: Route; label: string; icon: ReactNode; soon?: boolean }[] 
   { route: 'security', label: 'Sécurité', icon: <IconShield /> },
   { route: 'home', label: 'Home Manager', icon: <IconServer /> },
   { route: 'stream', label: 'Stream', icon: <IconTwitch /> },
-  { route: 'gaming', label: 'Gaming', icon: <IconGamepad />, soon: true },
+  { route: 'gaming', label: 'Gaming', icon: <IconGamepad /> },
 ]
 
 export function Sidebar({ current }: { current: Route }) {

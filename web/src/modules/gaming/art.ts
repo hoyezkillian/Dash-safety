@@ -1,4 +1,4 @@
-// Décors des modules à venir. ● = LED qui clignote.
+// Décor du Gaming Tracker. ● = LED qui clignote.
 export const gamingArt = [
   '          ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄',
   '       ▄█▀                          ▀█▄',

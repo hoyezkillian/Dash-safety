@@ -1,7 +1,7 @@
 # Dash-safety
 
 Un dashboard sur la cybersécurité de ton réseau, de ta machine et bien plus.
-Tout-en-un et auto-hébergé : sécurité, gestion de serveur (Home Manager), et bientôt Twitch et gaming.
+Tout-en-un et auto-hébergé : sécurité, gestion de serveur (Home Manager), Twitch (Stream Manager) et jeux Steam (Gaming Tracker).
 
 ## Utiliser Dash-safety (sans rien installer)
 

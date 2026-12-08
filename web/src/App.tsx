@@ -6,8 +6,7 @@ import { HomePage } from './modules/home/HomePage'
 import { LandingPage } from './modules/landing/LandingPage'
 import { OverviewPage } from './modules/overview/OverviewPage'
 import { SecurityPage } from './modules/security/SecurityPage'
-import { SoonPage } from './modules/soon/SoonPage'
-import { gamingArt } from './modules/soon/art'
+import { GamingPage } from './modules/gaming/GamingPage'
 import { StreamPage } from './modules/stream/StreamPage'
 
 export type Route = 'landing' | 'overview' | 'security' | 'home' | 'stream' | 'gaming'
@@ -65,7 +64,7 @@ export default function App() {
           {route === 'security' && <SecurityPage />}
           {route === 'home' && <HomePage />}
           {route === 'stream' && <StreamPage />}
-          {route === 'gaming' && <SoonPage path="gaming" title="Gaming Tracker" text="Temps de jeu, bibliothèque, objectifs et intégration Steam." art={gamingArt} />}
+          {route === 'gaming' && <GamingPage />}
         </div>
       </main>
     </div>

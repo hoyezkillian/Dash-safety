@@ -5,11 +5,11 @@ import { AsciiHorizon } from './AsciiHorizon'
 const RELEASES = 'https://github.com/hoyezkillian/Dash-safety/releases/latest'
 const REPO = 'https://github.com/hoyezkillian/Dash-safety'
 
-const features = [
+const features: { title: string; text: string; tags: string[]; soon?: boolean }[] = [
   { title: 'Sécurité', text: 'Connexions SSH, échecs de connexion, scans de ports, IP suspectes : l’historique des événements de tes machines.', tags: ['ssh', 'fail2ban', 'alertes'] },
-  { title: 'Home Manager', text: 'CPU, RAM, disques, services et sauvegardes de ton serveur Debian, en direct.', tags: ['cpu', 'ram', 'disques', 'services'] },
-  { title: 'Stream Manager', text: 'Statistiques Twitch, planning des lives, idées de streams et découpe des VOD.', tags: ['twitch', 'vod'], soon: true },
-  { title: 'Gaming Tracker', text: 'Temps de jeu, bibliothèque, objectifs et intégration Steam.', tags: ['steam'], soon: true },
+  { title: 'Home Manager', text: 'CPU, RAM, disques, programmes gourmands, sauvegardes .zip planifiées et alertes de surcharge, en direct.', tags: ['cpu', 'ram', 'sauvegardes', 'alertes'] },
+  { title: 'Stream Manager', text: 'Ta chaîne Twitch : live en cours, rediffusions, clips, audience de chaque session, planning et boîte à idées.', tags: ['twitch', 'planning', 'vod'] },
+  { title: 'Gaming Tracker', text: 'Bibliothèque Steam, temps de jeu, succès, objectifs, builds, et tutos écrits par ton IA à partir des meilleures vidéos et guides.', tags: ['steam', 'youtube', 'ia'] },
 ]
 
 const roadmap = [
@@ -19,8 +19,9 @@ const roadmap = [
   { when: 'v0.4', title: 'Fiche matérielle et graphes', text: 'Composants exacts du PC, graphes détaillés sur 5 min, décors ASCII, nouvel écran de lancement.', done: true },
   { when: 'v0.5', title: 'Sécurité réelle', text: 'Connexions et ports ouverts, Defender, pare-feu, services et journal des sessions Windows.', done: true },
   { when: 'v0.6', title: 'Détection et alertes', text: 'Score de risque, force brute et connexions suspectes, historique sur 90 jours, alertes Discord, relance en admin.', done: true },
+  { when: 'v0.7', title: 'Twitch, gaming et Home Manager', text: 'Stream Manager, Gaming Tracker avec recherche de tutos et IA branchable, sauvegardes et alertes de ressources.', done: true },
   { when: 'ensuite', title: 'Serveur Debian', text: 'Docker, HTTPS sur un sous-domaine, connexion par mot de passe.' },
-  { when: 'plus tard', title: 'Twitch et gaming', text: 'Stream Manager, découpe de VOD, Gaming Tracker.' },
+  { when: 'plus tard', title: 'Découpe de VOD', text: 'Repérer et couper les meilleurs moments des lives Twitch.' },
 ]
 
 export function LandingPage() {
@@ -29,7 +30,7 @@ export function LandingPage() {
       <section className="landing-hero">
         <AsciiHorizon />
         <div className="wrap landing-copy">
-          <p className="eyebrow">Open source · auto-hébergé · v0.5</p>
+          <p className="eyebrow">Open source · auto-hébergé · v0.7</p>
           <h1>
             Ta machine,
             <span>sous ton contrôle.</span>

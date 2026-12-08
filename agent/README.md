@@ -46,6 +46,14 @@ Les cartes marquées **démo** (services, événements, sauvegardes) seront bran
 | `GET` / `PUT /api/settings/alerts` | oui | réglages des alertes Discord (le webhook n'est jamais renvoyé en entier) |
 | `POST /api/settings/alerts/test` | oui | envoie un message d'essai sur Discord |
 | `POST /api/elevate` | oui | relance l'agent en administrateur (Windows, fenêtre UAC) |
+| `GET /api/home` | oui | Home Manager : programmes gourmands, seuils d'alerte, sauvegardes |
+| `POST /api/home/backups`, `DELETE /api/home/backups/{id}`, `POST /api/home/backups/{id}/run` | oui | créer, retirer, lancer une sauvegarde .zip |
+| `GET /api/twitch`, `PUT /api/twitch/settings` | oui | Stream Manager : chaîne, live, VOD, clips, planning Twitch, sessions, plans, idées (le secret Twitch n'est jamais renvoyé) |
+| `POST`/`DELETE /api/twitch/plans`, `POST`/`PUT`/`DELETE /api/twitch/ideas` | oui | planning perso et boîte à idées |
+| `GET /api/gaming`, `PUT /api/gaming/settings` | oui | Gaming Tracker : bibliothèque Steam, objectifs, builds, tutos (les clés ne sont jamais renvoyées) |
+| `GET /api/gaming/games/{appid}/achievements` | oui | succès Steam d'un jeu (clé API Steam requise) |
+| `POST /api/gaming/search`, `POST /api/gaming/tutorials` | oui | recherche de tutos (builds, YouTube, guides Steam) et tuto écrit par l'IA branchée |
+| `POST`/`PUT`/`DELETE /api/gaming/goals`, `POST`/`DELETE /api/gaming/notes`, `DELETE /api/gaming/tutorials/{id}` | oui | objectifs, builds et notes, tutos gardés |
 
 Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 
@@ -68,6 +76,10 @@ Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 | `DASH_OPEN` | *(vide)* | `app` ou `web` pour sauter la fenêtre de choix |
 | `DASH_DATA_DIR` | dossier du jeton | où ranger `history.db` (historique) et `config.json` (réglages des alertes) |
 | `DASH_DISCORD_WEBHOOK` | *(vide)* | webhook Discord des alertes ; sinon réglé depuis la page Sécurité |
+| `DASH_TWITCH_CLIENT_ID`, `DASH_TWITCH_CLIENT_SECRET` | *(vide)* | application Twitch ; sinon réglée depuis la page Stream |
+| `DASH_STEAM_PATH` | *(auto)* | dossier de Steam s'il n'est pas trouvé tout seul (registre Windows, emplacements habituels) |
+
+Fichiers rangés dans `DASH_DATA_DIR` (lisibles par toi seul) : `history.db`, `config.json` (Discord), `backups.json`, `twitch.json` + `twitch.db`, `gaming.json` + `gaming.db`. Les `.json` contiennent des secrets (webhook, secret Twitch, clés API) : ne les partage pas.
 
 ## Organisation du code
 
@@ -80,6 +92,10 @@ agent/
     │   ├── history.go         # garde les N dernières valeurs pour les graphiques
     │   └── types.go           # forme des données (= web/src/core/types.ts)
     ├── api/server.go          # routes HTTP, vérification du jeton, CORS, contrôle du Host
+    ├── home/                  # Home Manager : processus gourmands, alertes de ressources, sauvegardes .zip
+    ├── twitch/                # Stream Manager : API Helix, sessions de live, planning, idées (twitch.db)
+    ├── gaming/                # Gaming Tracker : fichiers Steam (VDF), API Steam/YouTube, IA branchable (gaming.db)
+    ├── httpx/, sqlitedb/      # petites aides partagées (réponses JSON, ouverture d'une base SQLite)
     ├── webui/webui.go         # interface embarquée dans le binaire (go:embed)
     └── launcher/              # fenêtre de choix « Application / Navigateur » au démarrage
         ├── browser.go         # trouve Edge/Chrome, ouvre une fenêtre --app ou le navigateur

@@ -331,3 +331,56 @@ export interface TwitchOverview {
   ideas: StreamIdea[]
   stats: { streams30d: number; hours30d: number; views30d: number; avgViewers30d: number; peakViewers30d: number }
 }
+
+// ── Gaming Tracker (GET /api/gaming, agent/internal/gaming/module.go) ──
+
+export interface Game {
+  appId: number
+  name: string
+  installed: boolean
+  sizeBytes: number
+  playtimeMinutes: number
+  playtime2WeeksMinutes: number
+  lastPlayed: string | null
+  headerUrl: string
+}
+export interface Goal { id: string; appId: number; title: string; targetHours: number; done: boolean; doneAt: string | null; createdAt: string }
+export interface GameNote { id: string; appId: number; kind: 'build' | 'note'; title: string; content: string; updatedAt: string }
+export interface ResearchSource {
+  kind: 'youtube' | 'guide' | 'note'
+  id: string
+  title: string
+  url: string
+  author: string
+  description: string
+  thumbnail: string
+  /** j'aime (YouTube) ou votes positifs (guides) */
+  score: number
+  views: number
+  published: string
+}
+export interface Tutorial { id: string; appId: number; question: string; content: string; sources: ResearchSource[]; model: string; createdAt: string }
+export interface SearchResult { query: string; game: string; notes: ResearchSource[]; youtube: ResearchSource[]; guides: ResearchSource[]; links: { youtube: string; guides?: string }; warnings: string[] }
+export interface Achievement { apiName: string; name: string; description: string; achieved: boolean; unlockedAt: string | null; iconUrl: string }
+export type AiKind = '' | 'anthropic' | 'openai'
+export interface GamingSettings { steamKey: boolean; steamId: string; youtubeKey: boolean; aiKind: AiKind; aiBaseUrl: string; aiModel: string; aiKeySet: boolean; aiReady: boolean }
+
+export interface GamingOverview {
+  steam: {
+    found: boolean
+    path: string
+    users: { steamId: string; personaName: string; accountName: string; mostRecent: boolean }[]
+    steamId: string
+    profile: { steamId: string; personaName: string; avatarUrl: string; profileUrl: string } | null
+    /** "api" = bibliothèque complète, "local" = jeux vus sur ce PC */
+    source: 'api' | 'local'
+  }
+  settings: GamingSettings
+  library: Game[]
+  stats: { games: number; installed: number; totalHours: number; hours2Weeks: number; playedThisYear: number }
+  goals: Goal[]
+  notes: GameNote[]
+  tutorials: Tutorial[]
+  error: string
+  updatedAt: string | null
+}

@@ -1,0 +1,92 @@
+// Données fictives du Gaming Tracker (site de démo) : bibliothèque, build Elden Ring, recherche et tuto d'exemple.
+import type { GamingOverview, SearchResult, Tutorial } from './types'
+
+const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
+const header = (id: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/header.jpg`
+const game = (appId: number, name: string, hours: number, lastH: number | null, installed = true, twoWeeks = 0) => ({
+  appId, name, installed, sizeBytes: installed ? 40e9 : 0, playtimeMinutes: hours * 60, playtime2WeeksMinutes: twoWeeks * 60,
+  lastPlayed: lastH === null ? null : ago(lastH), headerUrl: header(appId),
+})
+
+export const eldenBuild = `Build saignement (niveau 150)
+Arme : Rivers of Blood +10 (affinité de base), Corpse Piler en secours
+Stats : Vigueur 50, Endurance 25, Dextérité 40, Arcane 60
+Talismans : Lord of Blood's Exultation, Rotten Winged Sword Insignia, Millicent's Prosthesis, Shard of Alexander
+Armure : White Mask (+ attaque quand le saignement se déclenche)
+Consommables : White Mask + Bloodboil Aromatic, graisse de sang
+Esprit : Mimic Tear +10`
+
+export const gamingOverview: GamingOverview = {
+  steam: {
+    found: true, path: 'C:\\Program Files (x86)\\Steam',
+    users: [{ steamId: '76561198000000001', personaName: 'Keywoz', accountName: 'keywoz', mostRecent: true }],
+    steamId: '76561198000000001', profile: null, source: 'local',
+  },
+  settings: { steamKey: false, steamId: '', youtubeKey: false, aiKind: 'anthropic', aiBaseUrl: '', aiModel: '', aiKeySet: true, aiReady: true },
+  library: [
+    game(1245620, 'ELDEN RING', 186, 20, true, 9),
+    game(1145350, 'Hades II', 54, 70, true, 4),
+    game(1966720, 'Lethal Company', 31, 170),
+    game(374320, 'DARK SOULS III', 97, 900),
+    game(814380, 'Sekiro: Shadows Die Twice', 63, 2400, false),
+    game(1086940, "Baldur's Gate 3", 142, 3100, false),
+    game(367520, 'Hollow Knight', 48, 5200),
+    game(413150, 'Stardew Valley', 77, null, false),
+  ],
+  stats: { games: 8, installed: 5, totalHours: 698, hours2Weeks: 13, playedThisYear: 5 },
+  goals: [
+    { id: 'g1', appId: 1245620, title: 'Battre Malenia sans invocation', targetHours: 0, done: false, doneAt: null, createdAt: ago(300) },
+    { id: 'g2', appId: 1245620, title: '200 h sur Elden Ring', targetHours: 200, done: false, doneAt: null, createdAt: ago(800) },
+    { id: 'g3', appId: 1145350, title: 'Finir une run en Nuit Totale', targetHours: 0, done: true, doneAt: ago(100), createdAt: ago(600) },
+  ],
+  notes: [{ id: 'n1', appId: 1245620, kind: 'build', title: 'Build saignement Rivers of Blood', content: eldenBuild, updatedAt: ago(48) }],
+  tutorials: [],
+  error: '',
+  updatedAt: ago(0),
+}
+
+export function demoSearch(query: string, gameName: string): SearchResult {
+  const q = `${gameName} ${query}`.trim()
+  return {
+    query, game: gameName,
+    notes: gamingOverview.notes.map((n) => ({ kind: 'note', id: n.id, title: n.title, url: '', author: 'moi', description: n.content.slice(0, 300), thumbnail: '', score: 0, views: 0, published: n.updatedAt })),
+    youtube: [
+      { kind: 'youtube', id: 'y1', title: 'Malenia facile : la méthode saignement expliquée', url: '#', author: 'Chaîne souls FR', description: 'Esquives de Waterfowl Dance, placement, build saignement.', thumbnail: '', score: 48200, views: 1_900_000, published: ago(9000) },
+      { kind: 'youtube', id: 'y2', title: 'Comment esquiver la Waterfowl Dance à chaque fois', url: '#', author: 'Guide Elden', description: 'Les trois phases de l’attaque et le bon timing de roulade.', thumbnail: '', score: 31000, views: 1_200_000, published: ago(12000) },
+      { kind: 'youtube', id: 'y3', title: 'Malenia en 1 minute (Rivers of Blood)', url: '#', author: 'Speed Tarnished', description: 'Corpse Piler + White Mask.', thumbnail: '', score: 12400, views: 640_000, published: ago(15000) },
+    ],
+    guides: [
+      { kind: 'guide', id: 'sg1', title: 'Malenia : guide complet (phases, esquives, builds)', url: '#', author: '', description: 'Toutes les attaques, comment punir, quelles résistances.', thumbnail: '', score: 2140, views: 98000, published: ago(14000) },
+      { kind: 'guide', id: 'sg2', title: 'Build saignement de A à Z', url: '#', author: '', description: 'Stats, armes, talismans, ordre des améliorations.', thumbnail: '', score: 1630, views: 74000, published: ago(16000) },
+    ],
+    links: { youtube: `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, guides: 'https://steamcommunity.com/app/1245620/guides/' },
+    warnings: ['Démo : résultats d’exemple. Dans l’application, la recherche interroge YouTube et les guides Steam.'],
+  }
+}
+
+export function demoTutorial(question: string, sources: Tutorial['sources']): Tutorial {
+  return {
+    id: `demo-${Date.now()}`, appId: 1245620, question, sources, model: 'démo', createdAt: new Date().toISOString(),
+    content: `## Objectif
+${question}, avec ton build saignement [1].
+
+## Prérequis
+- **Niveau** : 150 environ, Vigueur 50 au minimum (Malenia frappe vite et fort).
+- **Arme** : Rivers of Blood +10, l’art de l’arme *Corpse Piler* fait monter le saignement en quelques coups [1].
+- **Avant le combat** : White Mask équipé, Bloodboil Aromatic prêt.
+
+## Étapes
+1. **Phase 1** : reste au contact et utilise *Corpse Piler* après chacune de ses combos. Elle se soigne à chaque coup qu’elle te met : ne prends pas de risque.
+2. **Waterfowl Dance** : dès qu’elle s’envole, cours loin d’elle, puis roule *vers* elle pendant la troisième vague [2][3].
+3. **Phase 2** : quand elle éclot, recule pendant l’explosion de la fleur, puis reprends la pression à distance moyenne.
+
+## Erreurs à éviter
+- Rouler trop tôt pendant les combos : elle retarde ses coups exprès.
+- Utiliser une fiole juste après une esquive ratée : elle enchaîne souvent.
+
+## Sources utilisées
+${sources.map((s, i) => `${i + 1}. ${s.title}`).join('\n') || '- aucune'}
+
+*Tuto d’exemple : dans l’application, c’est ton IA qui l’écrit à partir des sources choisies.*`,
+  }
+}

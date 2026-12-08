@@ -10,8 +10,9 @@
 
 import { useEffect, useState } from 'react'
 import { hardware as mockHardware, homeOverview, machines as mockMachines, securityEvents, securityReports, tickMetrics } from './mock'
+import { demoSearch, demoTutorial, gamingOverview } from './mockGaming'
 import { twitchOverview } from './mockTwitch'
-import type { AlertSettings, BackupInput, BackupJob, Hardware, HomeOverview, IdeaStatus, StreamIdea, StreamPlan, TwitchOverview, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
+import type { Achievement, AiKind, AlertSettings, GameNote, GamingOverview, GamingSettings, Goal, ResearchSource, SearchResult, Tutorial, BackupInput, BackupJob, Hardware, HomeOverview, IdeaStatus, StreamIdea, StreamPlan, TwitchOverview, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
 
 declare global {
   interface Window {
@@ -322,3 +323,31 @@ export const deleteStreamPlan = (id: string) => send('DELETE', `/api/twitch/plan
 export const addStreamIdea = (i: { title: string; notes: string; tags: string[] }) => send<StreamIdea>('POST', '/api/twitch/ideas', i)
 export const setStreamIdeaStatus = (id: string, status: IdeaStatus) => send('PUT', `/api/twitch/ideas/${encodeURIComponent(id)}`, { status })
 export const deleteStreamIdea = (id: string) => send('DELETE', `/api/twitch/ideas/${encodeURIComponent(id)}`)
+
+// ── Gaming Tracker ───────────────────────────────────────────
+
+export const useGaming = (intervalMs = 60_000) => usePolled<GamingOverview>('/api/gaming', gamingOverview, intervalMs)
+
+/** Réglages : un champ absent reste inchangé ; '' retire une clé */
+export const saveGamingSettings = (s: {
+  steamApiKey?: string
+  steamId?: string
+  youtubeApiKey?: string
+  ai?: { kind: AiKind; baseUrl: string; model: string; apiKey?: string }
+}) => send<GamingSettings>('PUT', '/api/gaming/settings', s)
+
+export const getAchievements = (appId: number) =>
+  isLive ? fetchJSON<Achievement[]>(`/api/gaming/games/${appId}/achievements`) : Promise.reject(new Error('Démo : les succès viennent de l’API Steam, dans l’application.'))
+
+export const searchTutorials = (appId: number, game: string, query: string) =>
+  isLive ? send<SearchResult>('POST', '/api/gaming/search', { appId, game, query }) : Promise.resolve(demoSearch(query, game))
+
+export const generateTutorial = (appId: number, game: string, question: string, sources: ResearchSource[]) =>
+  isLive
+    ? send<Tutorial>('POST', '/api/gaming/tutorials', { appId, game, question, sources })
+    : new Promise<Tutorial>((ok) => setTimeout(() => ok(demoTutorial(question, sources)), 900))
+
+export const addGoal = (g: { appId: number; title: string; targetHours: number }) => send<Goal>('POST', '/api/gaming/goals', g)
+export const setGoalDone = (id: string, done: boolean) => send('PUT', `/api/gaming/goals/${encodeURIComponent(id)}`, { done })
+export const saveNote = (n: { id?: string; appId: number; kind: 'build' | 'note'; title: string; content: string }) => send<GameNote>('POST', '/api/gaming/notes', n)
+export const deleteGamingItem = (kind: 'goals' | 'notes' | 'tutorials', id: string) => send('DELETE', `/api/gaming/${kind}/${encodeURIComponent(id)}`)

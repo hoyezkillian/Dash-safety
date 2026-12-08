@@ -1,0 +1,150 @@
+import { useMemo, useState } from 'react'
+import { AgentError } from '../../components/AgentStatus'
+import { AsciiBackdrop } from '../../components/AsciiBackdrop'
+import { Markdown } from '../../components/Markdown'
+import { Boxes, Card, PageHero, Stat } from '../../components/ui'
+import { useAction } from '../../components/useAction'
+import { deleteGamingItem, isLive, useGaming } from '../../core/api'
+import { timeAgo } from '../../core/format'
+import type { Game, Tutorial } from '../../core/types'
+import { gamingArt } from './art'
+import { hoursOf } from './format'
+import { GamePanel } from './GamePanel'
+import { GamingSettingsCard } from './GamingSettingsCard'
+import { ResearchPanel } from './ResearchPanel'
+
+export function GamingPage() {
+  const { data: gm, error, reload } = useGaming()
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [filter, setFilter] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
+  const [extraTutos, setExtraTutos] = useState<Tutorial[]>([]) // tutos de la démo (pas d'agent pour les garder)
+  const [openTuto, setOpenTuto] = useState<string | null>(null)
+  const del = useAction(reload)
+
+  const library = useMemo(() => gm?.library ?? [], [gm])
+  const filtered = useMemo(() => {
+    const f = filter.trim().toLowerCase()
+    return f ? library.filter((g) => g.name.toLowerCase().includes(f)) : library
+  }, [library, filter])
+
+  if (!gm) {
+    return (
+      <>
+        <AsciiBackdrop art={gamingArt} />
+        <PageHero path="gaming" title="Gaming Tracker" />
+        <AgentError error={error} />
+        {!error && <p className="empty">Connexion à l’agent…</p>}
+      </>
+    )
+  }
+
+  const game: Game | undefined = library.find((g) => g.appId === selectedId) ?? library[0]
+  const recent = library.filter((g) => g.lastPlayed).slice(0, 4)
+  const tutorials = [...extraTutos, ...gm.tutorials]
+  const persona = gm.steam.profile?.personaName ?? gm.steam.users[0]?.personaName
+  const shown = showAll || filter ? filtered : filtered.slice(0, 12)
+
+  const onTutorial = (t: Tutorial) => {
+    if (!isLive) setExtraTutos((x) => [t, ...x])
+    else reload()
+    setOpenTuto(t.id)
+  }
+
+  return (
+    <>
+      <AsciiBackdrop art={gamingArt} />
+      <PageHero
+        path={`gaming/${persona?.toLowerCase() ?? 'steam'}`}
+        title="Gaming Tracker"
+        lede={persona}
+        aside={isLive && <button type="button" className="button button-sm" onClick={() => setShowSettings((s) => !s)}>Réglages</button>}
+      />
+      <AgentError error={error} />
+      {gm.error && <p className="notice accent-text-warn small">{gm.error}</p>}
+      {isLive && !gm.steam.found && gm.steam.source === 'local' && !gm.settings.steamKey && (
+        <p className="notice small">Steam n’est pas installé sur cette machine (ou à un endroit inhabituel). Ajoute une clé API Steam dans les réglages pour lire ta bibliothèque en ligne.</p>
+      )}
+      {showSettings && <div className="mb"><GamingSettingsCard s={gm.settings} onSaved={() => { setShowSettings(false); setTimeout(reload, 2000) }} /></div>}
+
+      <Boxes>
+        <Stat label="Jeux" value={gm.stats.games} sub={gm.steam.source === 'api' ? 'bibliothèque Steam complète' : `${gm.stats.installed} installés sur ce PC`} />
+        <Stat label="Temps de jeu total" value={`${Math.round(gm.stats.totalHours)} h`} sub={`${gm.stats.playedThisYear} jeux lancés cette année`} />
+        <Stat label="Ces 2 semaines" value={`${gm.stats.hours2Weeks} h`} />
+        <Stat label="Objectifs" value={`${gm.goals.filter((g) => g.done).length} / ${gm.goals.length}`} sub="atteints" />
+      </Boxes>
+
+      {recent.length > 0 && (
+        <div className="recent-games">
+          {recent.map((g) => (
+            <button key={g.appId} type="button" className={`game-tile ${game?.appId === g.appId ? 'is-active' : ''}`} onClick={() => setSelectedId(g.appId)}>
+              <img src={g.headerUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+              <span className="game-tile-text"><b>{g.name}</b><span className="muted small">{hoursOf(g.playtimeMinutes)} · {g.lastPlayed ? timeAgo(g.lastPlayed) : '—'}</span></span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="grid-gaming mt">
+        <Card title="Bibliothèque" flush action={<input className="input input-sm" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filtrer…" aria-label="Filtrer les jeux" />}>
+          {library.length === 0 ? <p className="empty muted">Aucun jeu trouvé.</p> : (
+            <>
+              <ul className="items game-list">
+                {shown.map((g) => (
+                  <li key={g.appId} className={game?.appId === g.appId ? 'is-selected' : ''}>
+                    <button type="button" className="item-top rowbtn" onClick={() => setSelectedId(g.appId)}>
+                      <span>{g.name}{!g.installed && <span className="muted small"> · non installé</span>}</span>
+                      <span className="muted small mono">{hoursOf(g.playtimeMinutes)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {!filter && filtered.length > 12 && <button type="button" className="linklike small pad" onClick={() => setShowAll((s) => !s)}>{showAll ? 'Réduire' : `Voir les ${filtered.length} jeux`}</button>}
+            </>
+          )}
+        </Card>
+        {game && (
+          <GamePanel
+            key={game.appId}
+            game={game}
+            goals={gm.goals.filter((g) => g.appId === game.appId)}
+            notes={gm.notes.filter((n) => n.appId === game.appId)}
+            steamKey={gm.settings.steamKey}
+            onChange={reload}
+          />
+        )}
+      </div>
+
+      {game && <div className="mt"><ResearchPanel key={game.appId} game={game} aiReady={gm.settings.aiReady} onTutorial={onTutorial} /></div>}
+
+      <Card title="Tutos générés" className="mt" flush action={<span className="muted small">{gm.settings.aiReady ? `IA : ${gm.settings.aiKind === 'anthropic' ? 'Claude' : gm.settings.aiModel || 'compatible OpenAI'}` : 'aucune IA branchée'}</span>}>
+        {tutorials.length === 0 ? <p className="empty muted">Cherche un sujet sur un jeu, coche des sources, puis demande un tuto : il sera gardé ici.</p> : (
+          <ul className="items">
+            {tutorials.map((t) => {
+              const name = library.find((g) => g.appId === t.appId)?.name
+              return (
+                <li key={t.id}>
+                  <button type="button" className="item-top rowbtn" onClick={() => setOpenTuto(openTuto === t.id ? null : t.id)} aria-expanded={openTuto === t.id}>
+                    <span><b>{t.question}</b>{name && <span className="muted small"> · {name}</span>}</span>
+                    <span className="muted small">{timeAgo(t.createdAt)} · {t.sources.length} sources</span>
+                  </button>
+                  {openTuto === t.id && (
+                    <div className="tuto">
+                      <Markdown text={t.content} />
+                      <div className="row-buttons">
+                        <button type="button" className="button button-sm" onClick={() => navigator.clipboard?.writeText(t.content)}>Copier</button>
+                        {isLive && <button type="button" className="button button-sm" disabled={del.busy} onClick={() => del.run(() => deleteGamingItem('tutorials', t.id))}>Supprimer</button>}
+                        {t.model && <span className="muted small">écrit par {t.model}</span>}
+                      </div>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </Card>
+    </>
+  )
+}
