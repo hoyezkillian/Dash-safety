@@ -458,3 +458,11 @@ select.input { font-family: var(--sans); }
 .login-card p { margin: 0; }
 .login-error { color: var(--crit); font-size: 13.5px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Aperçu en captures (page d'accueil) ── */
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.shot { display: grid; gap: 6px; color: var(--fg); text-decoration: none; }
+.shot img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: var(--radius); transition: border-color .15s, transform .15s; }
+.shot:hover img { border-color: var(--dim); transform: translateY(-2px); }
+.shot span { color: var(--dim); font-size: 13.5px; }
+@media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }

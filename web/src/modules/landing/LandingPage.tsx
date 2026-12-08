@@ -12,6 +12,13 @@ const features: { title: string; text: string; tags: string[]; soon?: boolean }[
   { title: 'Gaming Tracker', text: 'Bibliothèque Steam, temps de jeu, succès, objectifs, builds, et tutos écrits par ton IA à partir des meilleures vidéos et guides.', tags: ['steam', 'youtube', 'ia'] },
 ]
 
+// Captures de la démo (web/public/captures), refaites à chaque grosse version.
+const shots = [
+  { src: 'captures/overview.jpg', title: 'Vue d’ensemble', text: 'Toutes tes machines, les alertes récentes et ce qu’il faut vérifier.', href: '#/overview' },
+  { src: 'captures/security.jpg', title: 'Sécurité', text: 'Score de risque, force brute, ports exposés, pare-feu et antivirus.', href: '#/security' },
+  { src: 'captures/home.jpg', title: 'Home Manager', text: 'Processeur, mémoire, réseau et disques en direct, sur 5 minutes.', href: '#/home' },
+]
+
 const roadmap = [
   { when: 'v0.1', title: 'Interface et agent Go', text: 'Dashboard, mesures réelles du PC, API protégée par jeton.', done: true },
   { when: 'v0.2', title: 'Application de bureau', text: 'Un seul .exe : fenêtre d’application ou navigateur, au choix.', done: true },
@@ -20,7 +27,7 @@ const roadmap = [
   { when: 'v0.5', title: 'Sécurité réelle', text: 'Connexions et ports ouverts, Defender, pare-feu, services et journal des sessions Windows.', done: true },
   { when: 'v0.6', title: 'Détection et alertes', text: 'Score de risque, force brute et connexions suspectes, historique sur 90 jours, alertes Discord, relance en admin.', done: true },
   { when: 'v0.7', title: 'Twitch, gaming et Home Manager', text: 'Stream Manager, Gaming Tracker avec recherche de tutos et IA branchable, sauvegardes et alertes de ressources.', done: true },
-  { when: 'ensuite', title: 'Serveur Debian', text: 'Docker, HTTPS sur un sous-domaine, connexion par mot de passe.' },
+  { when: 'v0.8', title: 'Accès à distance', text: 'Connexion par mot de passe, HTTPS avec Tailscale ou Caddy dans Docker, assistant de premier lancement.', done: true },
   { when: 'plus tard', title: 'Découpe de VOD', text: 'Repérer et couper les meilleurs moments des lives Twitch.' },
 ]
 
@@ -30,7 +37,7 @@ export function LandingPage() {
       <section className="landing-hero">
         <AsciiHorizon />
         <div className="wrap landing-copy">
-          <p className="eyebrow">Open source · auto-hébergé · v0.7</p>
+          <p className="eyebrow">Open source · auto-hébergé · v0.8</p>
           <h1>
             Ta machine,
             <span>sous ton contrôle.</span>
@@ -49,6 +56,19 @@ export function LandingPage() {
       </section>
 
       <div className="wrap">
+        <section className="block" id="apercu">
+          <div className="block-top"><p className="label">Aperçu</p></div>
+          <div className="shots">
+            {shots.map((s) => (
+              <a key={s.src} className="shot" href={s.href}>
+                <img src={s.src} alt={`Capture de la page ${s.title} (données de démonstration)`} width={1440} height={900} loading="lazy" />
+                <b>{s.title}</b>
+                <span>{s.text}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         <section className="block" id="fonctionnalites">
           <div className="block-top"><p className="label">Fonctionnalités</p></div>
           <div className="boxes boxes-2">
@@ -84,6 +104,7 @@ export function LandingPage() {
           <ul className="rows">
             <li><span className="row-title">Local uniquement</span><span className="row-meta">127.0.0.1</span><p className="row-desc">L’agent n’écoute que ta propre machine : personne sur le réseau ne peut l’interroger.</p></li>
             <li><span className="row-title">Jeton secret</span><span className="row-meta">bearer</span><p className="row-desc">Chaque requête de données exige un jeton aléatoire, généré au premier lancement.</p></li>
+            <li><span className="row-title">Mot de passe à distance</span><span className="row-meta">bcrypt · https</span><p className="row-desc">Ouvert depuis le réseau, l’outil exige un mot de passe, en HTTPS, et bloque l’adresse après 5 essais ratés.</p></li>
             <li><span className="row-title">Anti DNS rebinding</span><span className="row-meta">host check</span><p className="row-desc">Un site piégé ne peut pas se faire passer pour l’agent pour lire tes données.</p></li>
           </ul>
         </section>

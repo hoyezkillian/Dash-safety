@@ -3,6 +3,14 @@
 Un dashboard sur la cybersécurité de ton réseau, de ta machine et bien plus.
 Tout-en-un et auto-hébergé : sécurité, gestion de serveur (Home Manager), Twitch (Stream Manager) et jeux Steam (Gaming Tracker).
 
+**Démo en ligne (données fictives) : [hoyezkillian.github.io/Dash-safety](https://hoyezkillian.github.io/Dash-safety/)**
+
+![Vue d'ensemble : machines, alertes récentes et points à vérifier](web/public/captures/overview.jpg)
+
+| Sécurité | Home Manager |
+|---|---|
+| ![Page Sécurité : score de risque, force brute, ports exposés](web/public/captures/security.jpg) | ![Page Home Manager : processeur, mémoire et réseau en direct](web/public/captures/home.jpg) |
+
 ## Utiliser Dash-safety (sans rien installer)
 
 1. Va sur la page [**Releases**](https://github.com/hoyezkillian/Dash-safety/releases/latest).
