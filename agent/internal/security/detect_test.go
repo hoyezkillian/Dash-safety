@@ -1,0 +1,78 @@
+package security
+
+import (
+	"testing"
+	"time"
+)
+
+func TestFindAttackers(t *testing.T) {
+	base := time.Date(2026, 12, 8, 10, 0, 0, 0, time.UTC)
+	evs := []Event{
+		{Kind: "login_failed", Severity: "critical", SourceIP: "185.220.101.47", User: "root", Method: "ssh", Time: base},
+		{Kind: "login_failed", Severity: "critical", SourceIP: "185.220.101.47", User: "admin", Method: "ssh", Time: base.Add(time.Minute)},
+		{Kind: "login_failed", Severity: "warning", SourceIP: "192.168.1.20", User: "killian", Method: "rdp", Time: base},
+		{Kind: "login_success", Severity: "ok", SourceIP: "192.168.1.20", User: "killian", Time: base.Add(time.Minute)},
+	}
+	got := FindAttackers(evs)
+	if len(got) != 2 {
+		t.Fatalf("%d sources, attendu 2", len(got))
+	}
+	a := got[0]
+	if a.Source != "185.220.101.47" || a.Failures != 2 || !a.BruteForce || a.Scope != "internet" || len(a.Users) != 2 || a.Succeeded {
+		t.Errorf("première source inattendue : %+v", a)
+	}
+	if !got[1].Succeeded || got[1].Method != "rdp" {
+		t.Errorf("la source locale a fini par se connecter : %+v", got[1])
+	}
+}
+
+func TestFindSuspicious(t *testing.T) {
+	listening := []Listener{{Port: 3389, Exposed: true}, {Port: 8080, Exposed: false}}
+	conns := []Conn{
+		{Process: "svchost.exe", LocalPort: 3389, RemoteIP: "45.95.147.12", RemotePort: 51000, Scope: "internet"}, // RDP entrant depuis Internet
+		{Process: "evil.exe", LocalPort: 50123, RemoteIP: "203.0.113.9", RemotePort: 4444, Scope: "internet"},     // port Metasploit
+		{Process: "sshd", LocalPort: 22, RemoteIP: "185.220.101.47", RemotePort: 40000, Scope: "internet"},        // attaquant connu
+		{Process: "chrome.exe", LocalPort: 50200, RemoteIP: "142.250.1.1", RemotePort: 443, Scope: "internet"},    // normal
+		{Process: "app.exe", LocalPort: 8080, RemoteIP: "192.168.1.30", RemotePort: 50000, Scope: "lan"},          // réseau local
+	}
+	got := FindSuspicious(conns, listening, []Attacker{{Source: "185.220.101.47"}})
+	if len(got) != 3 {
+		t.Fatalf("%d connexions suspectes, attendu 3 : %+v", len(got), got)
+	}
+	want := []string{"critical", "warning", "critical"}
+	for i, s := range got {
+		if s.Severity != want[i] {
+			t.Errorf("%s : gravité %s, attendu %s (%s)", s.Process, s.Severity, want[i], s.Reason)
+		}
+	}
+}
+
+func TestScoreRisk(t *testing.T) {
+	calm := ScoreRisk(Report{Protection: Protection{Available: true, Antivirus: []string{"Windows Defender"}, DefenderEnabled: true, RealTime: true}})
+	if calm.Score != 0 || calm.Level != "low" {
+		t.Errorf("machine saine : %+v", calm)
+	}
+	bad := ScoreRisk(Report{
+		Protection: Protection{Available: true, Antivirus: []string{"Windows Defender"}, Firewall: []Firewall{{Profile: "Public"}}},
+		Detection:  Detection{Attackers: []Attacker{{Failures: 12, BruteForce: true}}},
+	})
+	// 30 (antivirus) + 15 (pare-feu) + 20 (force brute) = 65
+	if bad.Score != 65 || bad.Level != "high" || bad.Factors[0].Points != 30 {
+		t.Errorf("machine exposée : %+v", bad)
+	}
+}
+
+func TestPortWatch(t *testing.T) {
+	var w portWatch
+	now := time.Now()
+	if got := w.update([]Listener{{Port: 445, Exposed: true}}, now); len(got) != 0 {
+		t.Fatalf("premier relevé = référence, rien de nouveau : %+v", got)
+	}
+	got := w.update([]Listener{{Port: 445, Exposed: true}, {Port: 4444, Exposed: true, Process: "nc"}, {Port: 8000}, {Port: 51234, Exposed: true}}, now.Add(time.Minute))
+	if len(got) != 1 || got[0].Port != 4444 || got[0].Process != "nc" {
+		t.Fatalf("seul 4444 est nouveau et exposé : %+v", got)
+	}
+	if got := w.update([]Listener{{Port: 445, Exposed: true}}, now.Add(2*time.Minute)); len(got) != 0 {
+		t.Fatalf("port refermé : %+v", got)
+	}
+}

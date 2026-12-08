@@ -58,6 +58,9 @@ func ParseJournal(out []byte) []Event {
 		default:
 			continue
 		}
+		if strings.HasPrefix(tag, "sshd") {
+			ev.Method = "ssh"
+		}
 		events = append(events, ev)
 	}
 	return events

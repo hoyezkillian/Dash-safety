@@ -18,6 +18,7 @@ type Collector struct {
 
 	mu     sync.RWMutex
 	report Report
+	ports  portWatch
 }
 
 func NewCollector(fast, slow time.Duration) *Collector {
@@ -29,6 +30,7 @@ func NewCollector(fast, slow time.Duration) *Collector {
 		Protection:  Protection{Antivirus: []string{}, AntivirusLeftovers: []string{}, Firewall: []Firewall{}, QuickScanAgeDays: -1, ThreatsDetected: -1, ThreatsActive: -1},
 		Services:    ServiceList{Items: []Service{}},
 		Events:      EventLog{Items: []Event{}, Reason: "lecture en cours…", Hours: eventHours},
+		Detection:   Detection{Risk: Risk{Level: "low", Factors: []RiskFactor{}}, Attackers: []Attacker{}, NewPorts: []NewPort{}, Suspicious: []Suspicious{}},
 	}}
 }
 
@@ -88,4 +90,17 @@ func (c *Collector) update(ctx context.Context, full bool) {
 	if full {
 		c.report.Protection, c.report.Services, c.report.Events = prot, svc, events
 	}
+	c.detect()
+}
+
+// detect met à jour la partie Détection (appelée avec le verrou pris).
+func (c *Collector) detect() {
+	r := &c.report
+	attackers := FindAttackers(r.Events.Items)
+	r.Detection = Detection{
+		Attackers:  attackers,
+		NewPorts:   c.ports.update(r.Listening, r.UpdatedAt),
+		Suspicious: FindSuspicious(r.Connections, r.Listening, attackers),
+	}
+	r.Detection.Risk = ScoreRisk(*r)
 }

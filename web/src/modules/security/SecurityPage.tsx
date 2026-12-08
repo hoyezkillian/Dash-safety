@@ -5,9 +5,10 @@ import { Boxes, Card, PageHero, Stat, StatusDot } from '../../components/ui'
 import { useSecurity, useSystem } from '../../core/api'
 import { formatUptime, timeAgo } from '../../core/format'
 import type { SecurityReport, Status } from '../../core/types'
+import { DetectionCard } from './DetectionCard'
 import { ElevateButton } from './ElevateButton'
 import { EventList } from './EventList'
-import { findIssues, groupConnections } from './issues'
+import { findIssues, groupConnections, riskLabel, riskStatus } from './issues'
 import { lockArt } from './lockArt'
 
 const filters: { value: Status | 'all'; label: string }[] = [
@@ -77,6 +78,7 @@ function Report({ r, machines, filter, setFilter }: {
   const issues = findIssues(r)
   const shown = filter === 'all' ? ev.items : ev.items.filter((e) => e.severity === filter)
   const groups = groupConnections(r)
+  const risk = r.detection.risk
 
   return (
     <>
@@ -84,7 +86,7 @@ function Report({ r, machines, filter, setFilter }: {
         <Stat label="Échecs de connexion" value={ev.available ? failed : '—'} status={!ev.available ? undefined : failed ? 'warning' : 'ok'} sub={ev.available ? `dernières ${ev.hours} h` : 'nécessite le mode admin'} />
         <Stat label="Connexions actives" value={r.connections.length} sub={`${internet} vers Internet`} />
         <Stat label="Ports exposés au réseau" value={exposed.length} status={exposed.length > 12 ? 'warning' : undefined} sub={`${r.listening.length} ports en écoute au total`} />
-        <Stat label="Points à vérifier" value={issues.length} status={issues.some((i) => i.level === 'critical') ? 'critical' : issues.length ? 'warning' : 'ok'} sub={`mis à jour ${timeAgo(r.updatedAt)}`} />
+        <Stat label="Score de risque" value={<>{risk.score}<span className="muted small"> /100</span></>} status={riskStatus(risk)} sub={`${riskLabel[risk.level]} · ${issues.length} point${issues.length > 1 ? 's' : ''} à vérifier`} />
       </Boxes>
 
       {issues.length > 0 && (
@@ -96,26 +98,29 @@ function Report({ r, machines, filter, setFilter }: {
       )}
 
       <div className="grid-main">
-        <Card
-          title={`Journal de sécurité${ev.available ? ` · ${ev.hours} h` : ''}`}
-          flush
-          action={ev.available && (
-            <div className="segmented" role="group" aria-label="Filtrer par gravité">
-              {filters.map((f) => (
-                <button key={f.value} type="button" className={filter === f.value ? 'is-active' : ''} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>{f.label}</button>
-              ))}
-            </div>
-          )}
-        >
-          {ev.available
-            ? <EventList events={shown.slice(0, 60)} empty={`Aucun événement de ce type ces dernières ${ev.hours} h.`} />
-            : (
-              <div className="empty">
-                <p className="muted">{ev.reason}</p>
-                {r.canElevate && <ElevateButton />}
+        <div className="stack">
+          <DetectionCard r={r} />
+          <Card
+            title={`Journal de sécurité${ev.available ? ` · ${ev.hours} h` : ''}`}
+            flush
+            action={ev.available && (
+              <div className="segmented" role="group" aria-label="Filtrer par gravité">
+                {filters.map((f) => (
+                  <button key={f.value} type="button" className={filter === f.value ? 'is-active' : ''} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>{f.label}</button>
+                ))}
               </div>
             )}
-        </Card>
+          >
+            {ev.available
+              ? <EventList events={shown.slice(0, 60)} empty={`Aucun événement de ce type ces dernières ${ev.hours} h.`} />
+              : (
+                <div className="empty">
+                  <p className="muted">{ev.reason}</p>
+                  {r.canElevate && <ElevateButton />}
+                </div>
+              )}
+          </Card>
+        </div>
 
         <div className="stack">
           <Card title="Protection" flush>

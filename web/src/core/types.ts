@@ -115,7 +115,55 @@ export interface SecurityEvent {
   machineId: string
   sourceIp?: string
   user?: string
+  /** moyen d'accès : ssh, rdp (bureau à distance), network, local */
+  method?: LoginMethod
   message: string
+}
+
+export type LoginMethod = 'ssh' | 'rdp' | 'network' | 'local'
+
+/** Partie Détection du rapport de sécurité (agent/internal/security/detect.go) */
+export interface Detection {
+  risk: Risk
+  attackers: Attacker[]
+  newPorts: NewPort[]
+  suspicious: Suspicious[]
+}
+
+export interface Risk {
+  /** 0 = rien à signaler, 100 = maximum */
+  score: number
+  level: 'low' | 'medium' | 'high'
+  factors: { points: number; text: string }[]
+}
+
+export interface Attacker {
+  /** adresse IP, ou « compte <nom> » si l'IP est inconnue */
+  source: string
+  scope: 'lan' | 'internet' | ''
+  method: LoginMethod | ''
+  failures: number
+  users: string[]
+  first: string // ISO 8601
+  last: string
+  bruteForce: boolean
+  /** la même source a fini par se connecter */
+  succeeded: boolean
+}
+
+export interface NewPort {
+  port: number
+  process: string
+  since: string // ISO 8601
+}
+
+export interface Suspicious {
+  process: string
+  remoteIp: string
+  remotePort: number
+  localPort: number
+  severity: 'warning' | 'critical'
+  reason: string
 }
 
 export interface Backup {
@@ -138,6 +186,7 @@ export interface SecurityReport {
   protection: Protection
   services: ServiceList
   events: EventLog
+  detection: Detection
 }
 
 export interface Listener {

@@ -201,6 +201,24 @@ export const securityReports: Record<string, SecurityReport> = {
       })),
     },
     events: { available: true, reason: '', hours: 24, items: securityEvents.filter((e) => e.machineId !== 'pc-gaming') },
+    detection: {
+      risk: {
+        score: 34, level: 'medium',
+        factors: [
+          { points: 20, text: '1 tentative(s) de force brute' },
+          { points: 8, text: '1 connexion(s) inhabituelle(s)' },
+          { points: 6, text: 'Ports sensibles ouverts au réseau : SSH' },
+        ],
+      },
+      attackers: [
+        { source: '185.220.101.47', scope: 'internet', method: 'ssh', failures: 14, users: ['root', 'admin', 'ubuntu'], first: minutesAgo(5), last: minutesAgo(3), bruteForce: true, succeeded: false },
+        { source: '45.95.147.12', scope: 'internet', method: 'ssh', failures: 3, users: ['admin'], first: minutesAgo(250), last: minutesAgo(240), bruteForce: false, succeeded: false },
+      ],
+      newPorts: [],
+      suspicious: [
+        { process: 'nginx', remoteIp: '86.247.12.9', remotePort: 61544, localPort: 443, severity: 'warning', reason: 'connexion entrante depuis Internet sur le port 443' },
+      ],
+    },
   },
   'pc-gaming': {
     machineId: 'pc-gaming',
@@ -236,5 +254,11 @@ export const securityReports: Record<string, SecurityReport> = {
       ],
     },
     events: { available: false, reason: 'Le journal de sécurité de Windows n’est lisible qu’en administrateur : clique sur « Relancer en admin » (ou clic droit sur le .exe › Exécuter en tant qu’administrateur).', hours: 24, items: [] },
+    detection: {
+      risk: { score: 8, level: 'low', factors: [{ points: 5, text: '1 nouveau(x) port(s) ouvert(s) au réseau' }, { points: 3, text: 'Ports sensibles ouverts au réseau : partage Windows (SMB)' }] },
+      attackers: [],
+      newPorts: [{ port: 27036, process: 'steam.exe', since: minutesAgo(12) }],
+      suspicious: [],
+    },
   },
 }

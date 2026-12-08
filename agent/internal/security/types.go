@@ -17,6 +17,7 @@ type Report struct {
 	Protection  Protection  `json:"protection"`
 	Services    ServiceList `json:"services"`
 	Events      EventLog    `json:"events"`
+	Detection   Detection   `json:"detection"`
 }
 
 // Listener : un port TCP ouvert en écoute sur la machine.
@@ -93,6 +94,7 @@ type Event struct {
 	Severity  string    `json:"severity"` // ok, warning, critical
 	MachineID string    `json:"machineId"`
 	SourceIP  string    `json:"sourceIp,omitempty"`
+	Method    string    `json:"method,omitempty"` // ssh, rdp, network, local (pour les connexions)
 	User      string    `json:"user,omitempty"`
 	Message   string    `json:"message"`
 }

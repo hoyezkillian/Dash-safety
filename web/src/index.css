@@ -327,3 +327,10 @@ table.compact thead th { font-size: 11px; }
 }
 @media (max-width: 420px) { .stats { grid-template-columns: 1fr; } .clock { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; animation: none !important; } }
+
+/* Score de risque (carte Détection) */
+.risk { display: grid; gap: 10px; padding: 14px 18px 12px; border-bottom: 1px solid var(--rule); }
+.risk-head { display: flex; align-items: baseline; gap: 6px; }
+.risk-score { font: 600 34px/1 var(--sans); letter-spacing: -.02em; }
+.risk-factors { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: var(--dim); }
+.risk-factors .mono { display: inline-block; min-width: 32px; color: var(--fg); }

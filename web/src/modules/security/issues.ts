@@ -1,6 +1,6 @@
 // Repère ce qui mérite l'attention dans un rapport de sécurité.
 // Logique séparée de l'affichage pour pouvoir la tester (issues.test.ts).
-import type { SecurityReport, Status } from '../../core/types'
+import type { Risk, SecurityReport, Status } from '../../core/types'
 
 export interface Issue {
   level: Exclude<Status, 'ok'>
@@ -58,3 +58,7 @@ export function groupConnections(r: SecurityReport) {
     .map((g) => ({ ...g, remotes: [...g.remotes.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k) }))
     .sort((a, b) => b.total - a.total || a.process.localeCompare(b.process))
 }
+
+/** Couleur du score de risque : élevé = critique, modéré = avertissement */
+export const riskStatus = (r: Risk): Status => (r.level === 'high' ? 'critical' : r.level === 'medium' ? 'warning' : 'ok')
+export const riskLabel = { low: 'faible', medium: 'modéré', high: 'élevé' } as const

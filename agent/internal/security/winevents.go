@@ -38,6 +38,13 @@ var logonTypes = map[string]string{
 	"10": "bureau à distance", "11": "session en cache",
 }
 
+// logonMethods range les types d'ouverture de session par moyen d'accès.
+var logonMethods = map[string]string{
+	"2": "local", "7": "local", "11": "local",
+	"3": "network", "8": "network",
+	"10": "rdp",
+}
+
 // ParseWinEvents lit la sortie XML de wevtutil (des <Event> les uns après les autres).
 func ParseWinEvents(out []byte) ([]winEvent, error) {
 	var doc struct {
@@ -72,18 +79,19 @@ func InterpretWinEvent(e winEvent) (Event, bool) {
 	ev := Event{ID: "win-" + e.System.EventRecordID, Time: t.UTC()}
 	user := e.get("TargetUserName")
 	how := logonTypes[e.get("LogonType")]
+	method := logonMethods[e.get("LogonType")]
 	switch e.System.EventID {
 	case 4624:
 		if systemAccount(user) {
 			return Event{}, false
 		}
-		ev.Kind, ev.Severity, ev.User, ev.SourceIP = "login_success", "ok", user, cleanIP(e.get("IpAddress"))
+		ev.Kind, ev.Severity, ev.User, ev.SourceIP, ev.Method = "login_success", "ok", user, cleanIP(e.get("IpAddress")), method
 		ev.Message = "Ouverture de session réussie · " + how
 		if e.get("LogonType") == "10" {
 			ev.Severity = "warning" // une connexion bureau à distance mérite d'être vue
 		}
 	case 4625:
-		ev.Kind, ev.Severity, ev.User, ev.SourceIP = "login_failed", "warning", user, cleanIP(e.get("IpAddress"))
+		ev.Kind, ev.Severity, ev.User, ev.SourceIP, ev.Method = "login_failed", "warning", user, cleanIP(e.get("IpAddress")), method
 		ev.Message = "Échec d’ouverture de session · " + how
 	case 4740:
 		ev.Kind, ev.Severity, ev.User = "lockout", "critical", user
