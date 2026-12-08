@@ -3,7 +3,8 @@ package security
 import (
 	"bufio"
 	"bytes"
-	"fmt"
+	"crypto/sha1"
+	"encoding/hex"
 	"regexp"
 	"strings"
 	"time"
@@ -22,7 +23,6 @@ var (
 func ParseJournal(out []byte) []Event {
 	events := []Event{}
 	sc := bufio.NewScanner(bytes.NewReader(out))
-	n := 0
 	for sc.Scan() {
 		line := sc.Text()
 		// "2026-12-07T15:00:00+0100 host sshd[123]: message"
@@ -39,8 +39,10 @@ func ParseJournal(out []byte) []Event {
 			continue
 		}
 		tag, msg := tagMsg[0], tagMsg[1]
-		n++
-		ev := Event{ID: fmt.Sprintf("jr-%d-%d", t.Unix(), n), Time: t.UTC()}
+		// Identifiant stable tiré du contenu de la ligne : la même ligne relue plus tard
+		// garde le même ID, ce qui évite les doublons dans l'historique.
+		sum := sha1.Sum([]byte(line))
+		ev := Event{ID: "jr-" + hex.EncodeToString(sum[:8]), Time: t.UTC()}
 		switch {
 		case reFailed.MatchString(msg):
 			m := reFailed.FindStringSubmatch(msg)

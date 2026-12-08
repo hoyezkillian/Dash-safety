@@ -106,6 +106,10 @@ export type SecurityEventKind =
   | 'lockout'
   | 'account_change'
   | 'log_cleared'
+  | 'protection'
+  | 'breach'
+  | 'suspicious'
+  | 'new_port'
 
 export interface SecurityEvent {
   id: string
@@ -250,4 +254,16 @@ export interface EventLog {
   reason: string
   hours: number
   items: SecurityEvent[]
+}
+
+/** Réglages des alertes Discord (GET /api/settings/alerts), miroir de agent/internal/alerts */
+export interface AlertSettings {
+  discordConfigured: boolean
+  /** fin de l'adresse du webhook, pour reconnaître le salon (l'adresse complète ne quitte jamais l'agent) */
+  discordHint: string
+  /** réglé par la variable DASH_DISCORD_WEBHOOK : non modifiable depuis l'interface */
+  fromEnv: boolean
+  minSeverity: 'critical' | 'warning'
+  lastError: string
+  lastSent: string | null
 }

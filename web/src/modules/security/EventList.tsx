@@ -10,6 +10,10 @@ const kindLabel: Record<SecurityEventKind, string> = {
   lockout: 'Compte verrouillé',
   account_change: 'Changement de compte',
   log_cleared: 'Journal effacé',
+  protection: 'Protection',
+  breach: 'Intrusion possible',
+  suspicious: 'Connexion suspecte',
+  new_port: 'Nouveau port',
 }
 
 /** Liste avec une barre de couleur à gauche selon la gravité (comme les cours sur Hermes) */

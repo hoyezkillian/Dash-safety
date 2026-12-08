@@ -9,6 +9,8 @@
 //	DASH_ALLOWED_ORIGINS  sites autorisés en CORS, séparés par des virgules (défaut http://localhost:5173, pour le dev)
 //	DASH_NO_BROWSER       mettre à 1 pour ne rien ouvrir au démarrage
 //	DASH_OPEN             "app" ou "web" pour sauter la fenêtre de choix
+//	DASH_DATA_DIR         dossier de l'historique et des réglages (défaut : celui du jeton)
+//	DASH_DISCORD_WEBHOOK  adresse du webhook Discord des alertes (sinon réglée depuis l'interface)
 //
 // Options en ligne de commande (utilisées par le bouton « Relancer en admin ») :
 //
@@ -33,8 +35,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
 	"github.com/hoyezkillian/dash-safety/agent/internal/api"
 	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
+	"github.com/hoyezkillian/dash-safety/agent/internal/history"
 	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
@@ -87,6 +91,26 @@ func main() {
 	sec := security.NewCollector(5*time.Second, 30*time.Second)
 	go sec.Run(ctx)
 
+	// Historique (SQLite) et alertes Discord, rangés à côté du jeton.
+	dataDir := envOr("DASH_DATA_DIR", filepath.Dir(tokenFile))
+	notifier, err := alerts.New(filepath.Join(dataDir, "config.json"), sec.Report().MachineID)
+	if err != nil {
+		log.Printf("alertes : %v", err)
+	}
+	var hist api.HistorySource
+	if store, err := history.Open(filepath.Join(dataDir, "history.db")); err != nil {
+		log.Printf("historique désactivé : %v", err)
+	} else {
+		defer store.Close()
+		hist = store
+		go func() {
+			time.Sleep(3 * time.Second) // laisser le collecteur faire son premier relevé
+			history.Record(ctx, store, sec, 30*time.Second, func(added []security.Event) {
+				notifier.Notify(ctx, added)
+			})
+		}()
+	}
+
 	srv := &http.Server{
 		Handler: api.NewHandler(collector, api.Config{
 			Token:          token,
@@ -95,6 +119,8 @@ func main() {
 			UI:             webui.Handler(token),
 			Launcher:       launcher.Handler(token, version),
 			Security:       sec,
+			History:        hist,
+			Alerts:         notifier,
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},

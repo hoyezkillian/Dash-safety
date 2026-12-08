@@ -1,11 +1,14 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
+	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
 	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
@@ -192,5 +195,47 @@ func TestElevate(t *testing.T) {
 				t.Fatalf("status = %d, want %d", rec.Code, c.want)
 			}
 		})
+	}
+}
+
+type fakeAlerts struct{ hook string }
+
+func (f *fakeAlerts) Public() alerts.Public {
+	return alerts.Public{DiscordConfigured: f.hook != "", MinSeverity: "critical"}
+}
+func (f *fakeAlerts) Update(w *string, _ string) error {
+	if w != nil {
+		if *w != "" && !alerts.ValidWebhook(*w) {
+			return alerts.ErrInvalidWebhook
+		}
+		f.hook = *w
+	}
+	return nil
+}
+func (f *fakeAlerts) Test(context.Context) error { return nil }
+
+func TestAlertSettings(t *testing.T) {
+	h := NewHandler(fakeSource{}, Config{Token: "secret", Alerts: &fakeAlerts{}})
+	auth := map[string]string{"Authorization": "Bearer secret"}
+	put := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest("PUT", "/api/settings/alerts", strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer secret")
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	if rec := do(h, "GET", "/api/settings/alerts", nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("sans jeton : %d", rec.Code)
+	}
+	if rec := put(`{"discordWebhook":"https://evil.example/x"}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("webhook hors Discord : %d", rec.Code)
+	}
+	if rec := put(`{"discordWebhook":"https://discord.com/api/webhooks/1234/abcdefghijkl"}`); rec.Code != http.StatusOK {
+		t.Fatalf("webhook valide : %d %s", rec.Code, rec.Body)
+	}
+	rec := do(h, "GET", "/api/settings/alerts", auth)
+	var p alerts.Public
+	if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil || !p.DiscordConfigured {
+		t.Fatalf("réglages : %s", rec.Body)
 	}
 }

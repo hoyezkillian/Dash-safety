@@ -334,3 +334,14 @@ table.compact thead th { font-size: 11px; }
 .risk-score { font: 600 34px/1 var(--sans); letter-spacing: -.02em; }
 .risk-factors { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; color: var(--dim); }
 .risk-factors .mono { display: inline-block; min-width: 32px; color: var(--fg); }
+
+/* Historique et alertes Discord */
+.history-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.alerts-form { display: grid; gap: 10px; padding: 14px 18px; }
+.alerts-form p { margin: 0; }
+.alerts-form form { display: grid; gap: 10px; justify-items: start; }
+.input { width: 100%; min-height: 36px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); font: 13px var(--mono); }
+.input:focus { outline: none; border-color: var(--dim); }
+.row-buttons { display: flex; gap: 8px; }
+.accent-text-warn { color: var(--warn); }
+.alerts-form .segmented { justify-self: start; }

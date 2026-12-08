@@ -7,10 +7,11 @@
 //  - "démo"    : ni l'un ni l'autre → données fictives (c'est le cas sur GitHub Pages).
 //
 // Seules les sauvegardes restent fictives pour l'instant.
+// Les écritures (relance admin, réglages des alertes) passent aussi par ici.
 
 import { useEffect, useState } from 'react'
-import { backups, hardware as mockHardware, machines as mockMachines, securityReports, tickMetrics } from './mock'
-import type { Hardware, Machine, Metrics, SecurityReport } from './types'
+import { backups, hardware as mockHardware, machines as mockMachines, securityEvents, securityReports, tickMetrics } from './mock'
+import type { AlertSettings, Hardware, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
 
 declare global {
   interface Window {
@@ -164,4 +165,65 @@ export function useSecurity(intervalMs = 5000): { reports: Record<string, Securi
   }, [intervalMs])
 
   return state
+}
+
+/**
+ * Hook React : historique des événements gardés en base par l'agent (SQLite, 90 jours max).
+ * En démo, on reprend les événements fictifs.
+ */
+export function useHistory(days: number, intervalMs = 30_000): { history: Record<string, SecurityEvent[]>; error: string | null } {
+  const [state, setState] = useState<{ history: Record<string, SecurityEvent[]>; error: string | null }>(() => ({
+    history: isLive ? {} : groupByMachine(securityEvents),
+    error: null,
+  }))
+
+  useEffect(() => {
+    if (!isLive) return
+    let cancelled = false
+    async function refresh() {
+      try {
+        const history = await fetchJSON<Record<string, SecurityEvent[]>>(`/api/history?days=${days}`)
+        if (!cancelled) setState({ history, error: null })
+      } catch (e) {
+        if (!cancelled) setState((s) => ({ ...s, error: (e as Error).message }))
+      }
+    }
+    refresh()
+    const id = setInterval(refresh, intervalMs)
+    return () => {
+      cancelled = true
+      clearInterval(id)
+    }
+  }, [days, intervalMs])
+
+  return state
+}
+
+function groupByMachine(events: SecurityEvent[]) {
+  const out: Record<string, SecurityEvent[]> = {}
+  for (const e of events) (out[e.machineId] ??= []).push(e)
+  return out
+}
+
+/** Réglages des alertes Discord. En démo : null (rien à régler). */
+export const getAlertSettings = () => (isLive ? fetchJSON<AlertSettings>('/api/settings/alerts') : Promise.resolve(null))
+
+/** discordWebhook : undefined = inchangé, '' = supprimer */
+export async function saveAlertSettings(change: { discordWebhook?: string; minSeverity?: AlertSettings['minSeverity'] }) {
+  const res = await fetch(`${API_URL}/api/settings/alerts`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${API_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(change),
+  })
+  if (res.status === 400) throw new Error('Ce n’est pas une adresse de webhook Discord (elle commence par https://discord.com/api/webhooks/).')
+  if (!res.ok) throw new Error(`L’agent a répondu ${res.status}`)
+  return (await res.json()) as AlertSettings
+}
+
+/** Envoie un message d'essai sur Discord ; renvoie l'erreur éventuelle, sinon null. */
+export async function testAlert(): Promise<string | null> {
+  const res = await fetch(`${API_URL}/api/settings/alerts/test`, { method: 'POST', headers: { Authorization: `Bearer ${API_TOKEN}` } })
+  if (res.ok) return null
+  const body = (await res.json().catch(() => ({}))) as { error?: string }
+  return body.error ?? `L’agent a répondu ${res.status}`
 }

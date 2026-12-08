@@ -2,6 +2,7 @@
 package api
 
 import (
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -9,8 +10,11 @@ import (
 	"net"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
+	"time"
 
+	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
 	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
@@ -23,6 +27,18 @@ type SecuritySource interface {
 
 // Source est ce dont l'API a besoin pour répondre. Le Collector la satisfait,
 // et les tests peuvent fournir une fausse source sans toucher au vrai système.
+// HistorySource : événements gardés en base (package history).
+type HistorySource interface {
+	List(ctx context.Context, machineID string, since time.Time, limit int) ([]security.Event, error)
+}
+
+// AlertSettings : réglages des alertes (package alerts).
+type AlertSettings interface {
+	Public() alerts.Public
+	Update(webhook *string, minSeverity string) error
+	Test(ctx context.Context) error
+}
+
 type Source interface {
 	Machine() system.Machine
 	Metrics() system.Metrics
@@ -37,7 +53,9 @@ type Config struct {
 	Launcher       http.Handler   // fenêtre de choix, servie sur "/launcher" (optionnel)
 	Security       SecuritySource // module Sécurité (optionnel)
 	// Launch ouvre le dashboard en mode "app" ou "web" (optionnel, appelé par la fenêtre de choix)
-	Launch func(mode string) error
+	Launch  func(mode string) error
+	History HistorySource // historique SQLite (optionnel)
+	Alerts  AlertSettings // réglages des alertes Discord (optionnel)
 	// Elevate relance l'agent en administrateur (POST /api/elevate). Optionnel.
 	Elevate func() error
 }
@@ -69,6 +87,61 @@ func NewHandler(src Source, cfg Config) http.Handler {
 		mux.Handle("GET /api/security", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
 			rep := cfg.Security.Report()
 			writeJSON(w, map[string]security.Report{rep.MachineID: rep})
+		}))
+	}
+
+	if cfg.History != nil && cfg.Security != nil {
+		mux.Handle("GET /api/history", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+			days, err := strconv.Atoi(r.URL.Query().Get("days"))
+			if err != nil || days < 1 || days > 90 {
+				days = 7
+			}
+			id := cfg.Security.Report().MachineID
+			events, err := cfg.History.List(r.Context(), id, time.Now().Add(-time.Duration(days)*24*time.Hour), 1000)
+			if err != nil {
+				log.Printf("history: %v", err)
+				http.Error(w, `{"error":"history unavailable"}`, http.StatusInternalServerError)
+				return
+			}
+			writeJSON(w, map[string][]security.Event{id: events})
+		}))
+	}
+
+	if cfg.Alerts != nil {
+		mux.Handle("GET /api/settings/alerts", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, cfg.Alerts.Public())
+		}))
+		mux.Handle("PUT /api/settings/alerts", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				DiscordWebhook *string `json:"discordWebhook"` // absent = inchangé, "" = supprimer
+				MinSeverity    string  `json:"minSeverity"`
+			}
+			if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+				http.Error(w, `{"error":"invalid json"}`, http.StatusBadRequest)
+				return
+			}
+			if body.DiscordWebhook != nil && cfg.Alerts.Public().FromEnv {
+				http.Error(w, `{"error":"webhook is set by DASH_DISCORD_WEBHOOK"}`, http.StatusConflict)
+				return
+			}
+			if err := cfg.Alerts.Update(body.DiscordWebhook, body.MinSeverity); err != nil {
+				if errors.Is(err, alerts.ErrInvalidWebhook) {
+					http.Error(w, `{"error":"invalid webhook"}`, http.StatusBadRequest)
+					return
+				}
+				http.Error(w, `{"error":"invalid settings"}`, http.StatusBadRequest)
+				return
+			}
+			writeJSON(w, cfg.Alerts.Public())
+		}))
+		mux.Handle("POST /api/settings/alerts/test", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+			if err := cfg.Alerts.Test(r.Context()); err != nil {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusBadGateway)
+				_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
 		}))
 	}
 
@@ -154,8 +227,8 @@ func cors(allowed []string, next http.Handler) http.Handler {
 		origin := r.Header.Get("Origin")
 		if origin != "" && slices.Contains(allowed, origin) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
-			w.Header().Set("Access-Control-Allow-Headers", "Authorization")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
 			w.Header().Add("Vary", "Origin")
 		}
 		if r.Method == http.MethodOptions { // requête de vérification envoyée par le navigateur

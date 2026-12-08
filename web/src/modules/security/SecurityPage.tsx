@@ -5,9 +5,11 @@ import { Boxes, Card, PageHero, Stat, StatusDot } from '../../components/ui'
 import { useSecurity, useSystem } from '../../core/api'
 import { formatUptime, timeAgo } from '../../core/format'
 import type { SecurityReport, Status } from '../../core/types'
+import { AlertsCard } from './AlertsCard'
 import { DetectionCard } from './DetectionCard'
 import { ElevateButton } from './ElevateButton'
 import { EventList } from './EventList'
+import { HistoryCard } from './HistoryCard'
 import { findIssues, groupConnections, riskLabel, riskStatus } from './issues'
 import { lockArt } from './lockArt'
 
@@ -160,6 +162,8 @@ function Report({ r, machines, filter, setFilter }: {
             </ul>
           </Card>
 
+          <AlertsCard />
+
           <Card title="Services de sécurité" action={r.services.available && <span className="mono muted">{r.services.running} actifs / {r.services.total}</span>} flush>
             {r.services.items.length === 0 ? <p className="empty muted">Aucun service suivi.</p> : (
               <ul className="items">
@@ -231,6 +235,8 @@ function Report({ r, machines, filter, setFilter }: {
           </div>
         </Card>
       </div>
+
+      <HistoryCard machineId={r.machineId} />
     </>
   )
 }
