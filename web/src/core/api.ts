@@ -16,7 +16,8 @@ import type { Achievement, AiKind, AlertSettings, GameNote, GamingOverview, Gami
 
 declare global {
   interface Window {
-    __DASH__?: { token: string }
+    /** token : mode normal (sur ce PC). login : mode mot de passe (accès par le réseau), aucun secret dans la page */
+    __DASH__?: { token?: string; login?: boolean }
   }
 }
 
@@ -27,11 +28,42 @@ const API_TOKEN = embedded?.token ?? import.meta.env.VITE_API_TOKEN ?? ''
 /** true quand l'interface est branchée sur un vrai agent */
 export const isLive = API_URL !== undefined
 
+/** Mode mot de passe : la page doit se connecter (cookie de session) avant de lire quoi que ce soit */
+export const needsLogin = embedded?.login === true
+
+/**
+ * En-têtes d'authentification : le jeton s'il existe, sinon le cookie de session part tout seul.
+ * X-Dash prouve à l'agent que la requête vient bien de cette page (un autre site ne peut pas l'ajouter).
+ */
+const auth = (): Record<string, string> => (API_TOKEN ? { Authorization: `Bearer ${API_TOKEN}`, 'X-Dash': '1' } : { 'X-Dash': '1' })
+
+/** Connexion (mode mot de passe). Renvoie un message d'erreur, ou null si c'est bon. */
+export async function login(password: string): Promise<string | null> {
+  const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) })
+  if (res.ok) return null
+  const err = (await res.json().catch(() => ({}))) as { error?: string }
+  return err.error ?? `L’agent a répondu ${res.status}`
+}
+
+export async function logout() {
+  await fetch('/api/logout', { method: 'POST' })
+  window.location.reload()
+}
+
+/** Session encore ouverte ? (mode mot de passe) */
+export async function hasSession(): Promise<boolean> {
+  const res = await fetch('/api/session', { cache: 'no-store' })
+  return res.ok && ((await res.json()) as { authenticated: boolean }).authenticated
+}
+
 async function fetchJSON<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
-    headers: { Authorization: `Bearer ${API_TOKEN}` },
+    headers: auth(),
   })
-  if (res.status === 401) throw new Error('Jeton refusé par l’agent : relance-le, puis recharge la page.')
+  if (res.status === 401) {
+    if (needsLogin) window.location.reload() // session expirée : retour à l'écran de connexion
+    throw new Error('Jeton refusé par l’agent : relance-le, puis recharge la page.')
+  }
   if (!res.ok) throw new Error(`L’agent a répondu ${res.status}`)
   return res.json() as Promise<T>
 }
@@ -46,7 +78,7 @@ export async function requestElevation(): Promise<ElevateResult> {
   if (!isLive) return 'demo'
   const res = await fetch(`${API_URL}/api/elevate`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${API_TOKEN}` },
+    headers: auth(),
   })
   if (res.status === 202) return 'restarting'
   if (res.status === 409) return 'cancelled'
@@ -64,7 +96,7 @@ export async function reloadWhenAgentIsBack(timeoutMs = 30_000) {
   const end = Date.now() + timeoutMs
   while (Date.now() < end) {
     try {
-      const res = await fetch(`${API_URL}/api/security`, { headers: { Authorization: `Bearer ${API_TOKEN}` }, cache: 'no-store' })
+      const res = await fetch(`${API_URL}/api/security`, { headers: auth(), cache: 'no-store' })
       if (res.ok) {
         const reports = (await res.json()) as Record<string, SecurityReport>
         if (Object.values(reports).some((r) => r.elevated)) break
@@ -234,7 +266,7 @@ export const getAlertSettings = () => (isLive ? fetchJSON<AlertSettings>('/api/s
 export async function saveAlertSettings(change: { discordWebhook?: string; minSeverity?: AlertSettings['minSeverity'] }) {
   const res = await fetch(`${API_URL}/api/settings/alerts`, {
     method: 'PUT',
-    headers: { Authorization: `Bearer ${API_TOKEN}`, 'Content-Type': 'application/json' },
+    headers: { ...auth(), 'Content-Type': 'application/json' },
     body: JSON.stringify(change),
   })
   if (res.status === 400) throw new Error('Ce n’est pas une adresse de webhook Discord (elle commence par https://discord.com/api/webhooks/).')
@@ -244,7 +276,7 @@ export async function saveAlertSettings(change: { discordWebhook?: string; minSe
 
 /** Envoie un message d'essai sur Discord ; renvoie l'erreur éventuelle, sinon null. */
 export async function testAlert(): Promise<string | null> {
-  const res = await fetch(`${API_URL}/api/settings/alerts/test`, { method: 'POST', headers: { Authorization: `Bearer ${API_TOKEN}` } })
+  const res = await fetch(`${API_URL}/api/settings/alerts/test`, { method: 'POST', headers: auth() })
   if (res.ok) return null
   const body = (await res.json().catch(() => ({}))) as { error?: string }
   return body.error ?? `L’agent a répondu ${res.status}`
@@ -258,7 +290,7 @@ export async function send<T = void>(method: 'POST' | 'PUT' | 'DELETE', path: st
   if (!isLive) throw new Error('Disponible dans l’application (.exe) : ici, ce sont des données de démo.')
   const res = await fetch(`${API_URL}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${API_TOKEN}`, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { ...auth(), ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
   if (!res.ok) {

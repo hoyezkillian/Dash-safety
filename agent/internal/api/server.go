@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
+	"github.com/hoyezkillian/dash-safety/agent/internal/auth"
 	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
@@ -61,6 +62,17 @@ type Config struct {
 	// Modules : Home Manager, Twitch, Gaming… Chacun déclare ses routes dans son
 	// propre package ; elles sont toutes protégées par le jeton.
 	Modules []Module
+	// Auth : connexion par mot de passe (package auth), pour un accès par le réseau.
+	// Si elle est active, une session valable remplace le jeton. Optionnel.
+	Auth Auth
+}
+
+// Auth : connexion par mot de passe et sessions (package auth).
+type Auth interface {
+	Enabled() bool
+	Valid(r *http.Request) bool
+	Login(w http.ResponseWriter, r *http.Request, password string) error
+	Logout(w http.ResponseWriter, r *http.Request)
 }
 
 // Module : un module de l'outil qui ajoute ses propres routes à l'API.
@@ -72,6 +84,40 @@ type Module interface {
 // NewHandler construit le routeur HTTP de l'agent.
 func NewHandler(src Source, cfg Config) http.Handler {
 	mux := http.NewServeMux()
+	guard := func(h http.HandlerFunc) http.Handler { return requireAuth(cfg.Token, cfg.Auth, h) }
+
+	if cfg.Auth != nil && cfg.Auth.Enabled() {
+		// Connexion : publique par nature, protégée par le blocage après 5 échecs.
+		mux.HandleFunc("POST /api/login", func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Password string `json:"password"`
+			}
+			if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil {
+				http.Error(w, `{"error":"invalid json"}`, http.StatusBadRequest)
+				return
+			}
+			switch err := cfg.Auth.Login(w, r, body.Password); {
+			case err == nil:
+				w.WriteHeader(http.StatusNoContent)
+			case errors.Is(err, auth.ErrTooMany):
+				http.Error(w, `{"error":"Trop d’essais : réessaie dans 15 minutes."}`, http.StatusTooManyRequests)
+			case errors.Is(err, auth.ErrInvalid):
+				http.Error(w, `{"error":"Mot de passe incorrect."}`, http.StatusUnauthorized)
+			default:
+				log.Printf("login: %v", err)
+				http.Error(w, `{"error":"login failed"}`, http.StatusInternalServerError)
+			}
+		})
+		mux.HandleFunc("POST /api/logout", func(w http.ResponseWriter, r *http.Request) {
+			cfg.Auth.Logout(w, r)
+			w.WriteHeader(http.StatusNoContent)
+		})
+		// La page demande si elle est connectée (sans rien révéler d'autre).
+		mux.HandleFunc("GET /api/session", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-store")
+			writeJSON(w, map[string]bool{"authenticated": cfg.Auth.Valid(r)})
+		})
+	}
 
 	// Route publique : permet de vérifier que l'agent tourne.
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
@@ -79,28 +125,28 @@ func NewHandler(src Source, cfg Config) http.Handler {
 	})
 
 	// Routes protégées par le jeton.
-	mux.Handle("GET /api/machines", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+	mux.Handle("GET /api/machines", guard(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, []system.Machine{src.Machine()})
 	}))
-	mux.Handle("GET /api/metrics", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+	mux.Handle("GET /api/metrics", guard(func(w http.ResponseWriter, r *http.Request) {
 		m := src.Metrics()
 		writeJSON(w, map[string]system.Metrics{m.MachineID: m})
 	}))
 
-	mux.Handle("GET /api/hardware", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+	mux.Handle("GET /api/hardware", guard(func(w http.ResponseWriter, r *http.Request) {
 		hw := src.Hardware()
 		writeJSON(w, map[string]system.Hardware{hw.MachineID: hw})
 	}))
 
 	if cfg.Security != nil {
-		mux.Handle("GET /api/security", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+		mux.Handle("GET /api/security", guard(func(w http.ResponseWriter, r *http.Request) {
 			rep := cfg.Security.Report()
 			writeJSON(w, map[string]security.Report{rep.MachineID: rep})
 		}))
 	}
 
 	if cfg.History != nil && cfg.Security != nil {
-		mux.Handle("GET /api/history", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+		mux.Handle("GET /api/history", guard(func(w http.ResponseWriter, r *http.Request) {
 			days, err := strconv.Atoi(r.URL.Query().Get("days"))
 			if err != nil || days < 1 || days > 90 {
 				days = 7
@@ -117,10 +163,10 @@ func NewHandler(src Source, cfg Config) http.Handler {
 	}
 
 	if cfg.Alerts != nil {
-		mux.Handle("GET /api/settings/alerts", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+		mux.Handle("GET /api/settings/alerts", guard(func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, cfg.Alerts.Public())
 		}))
-		mux.Handle("PUT /api/settings/alerts", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+		mux.Handle("PUT /api/settings/alerts", guard(func(w http.ResponseWriter, r *http.Request) {
 			var body struct {
 				DiscordWebhook *string `json:"discordWebhook"` // absent = inchangé, "" = supprimer
 				MinSeverity    string  `json:"minSeverity"`
@@ -143,7 +189,7 @@ func NewHandler(src Source, cfg Config) http.Handler {
 			}
 			writeJSON(w, cfg.Alerts.Public())
 		}))
-		mux.Handle("POST /api/settings/alerts/test", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+		mux.Handle("POST /api/settings/alerts/test", guard(func(w http.ResponseWriter, r *http.Request) {
 			if err := cfg.Alerts.Test(r.Context()); err != nil {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusBadGateway)
@@ -156,7 +202,7 @@ func NewHandler(src Source, cfg Config) http.Handler {
 
 	for _, m := range cfg.Modules {
 		m.Routes(func(pattern string, h http.HandlerFunc) {
-			mux.Handle(pattern, requireToken(cfg.Token, h))
+			mux.Handle(pattern, guard(h))
 		})
 	}
 
@@ -167,7 +213,7 @@ func NewHandler(src Source, cfg Config) http.Handler {
 		mux.Handle("GET /launcher", cfg.Launcher)
 	}
 	if cfg.Launch != nil {
-		mux.Handle("POST /api/launch", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+		mux.Handle("POST /api/launch", guard(func(w http.ResponseWriter, r *http.Request) {
 			mode := r.URL.Query().Get("mode")
 			if mode != "app" && mode != "web" {
 				http.Error(w, `{"error":"mode must be app or web"}`, http.StatusBadRequest)
@@ -182,7 +228,7 @@ func NewHandler(src Source, cfg Config) http.Handler {
 	}
 
 	if cfg.Elevate != nil {
-		mux.Handle("POST /api/elevate", requireToken(cfg.Token, func(w http.ResponseWriter, r *http.Request) {
+		mux.Handle("POST /api/elevate", guard(func(w http.ResponseWriter, r *http.Request) {
 			switch err := cfg.Elevate(); {
 			case err == nil:
 				w.WriteHeader(http.StatusAccepted) // accepté : l'agent va redémarrer
@@ -220,18 +266,26 @@ func checkHost(allowed []string, next http.Handler) http.Handler {
 	})
 }
 
-// requireToken refuse la requête (401) si l'en-tête "Authorization: Bearer <jeton>" est absent ou faux.
-func requireToken(token string, next http.HandlerFunc) http.Handler {
+// requireAuth laisse passer la requête si elle porte le bon jeton
+// ("Authorization: Bearer <jeton>") ou, en mode mot de passe, une session valable.
+// Sinon : 401.
+func requireAuth(token string, sessions Auth, next http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		got, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		// ConstantTimeCompare : la comparaison prend le même temps que le jeton soit
 		// presque bon ou complètement faux, ce qui empêche de le deviner caractère par caractère.
-		if !ok || token == "" || subtle.ConstantTimeCompare([]byte(got), []byte(token)) != 1 {
-			w.Header().Set("WWW-Authenticate", "Bearer")
-			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+		if ok && token != "" && subtle.ConstantTimeCompare([]byte(got), []byte(token)) == 1 {
+			next(w, r)
 			return
 		}
-		next(w, r)
+		// Session par cookie. Pour une écriture, on exige en plus l'en-tête X-Dash :
+		// un autre site ne peut pas l'ajouter sans l'accord de notre CORS (protection CSRF).
+		if sessions != nil && sessions.Valid(r) && (r.Method == http.MethodGet || r.Header.Get("X-Dash") == "1") {
+			next(w, r)
+			return
+		}
+		w.Header().Set("WWW-Authenticate", "Bearer")
+		http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
 	})
 }
 
@@ -242,7 +296,7 @@ func cors(allowed []string, next http.Handler) http.Handler {
 		origin := r.Header.Get("Origin")
 		if origin != "" && slices.Contains(allowed, origin) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
-			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Dash")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 			w.Header().Add("Vary", "Origin")
 		}

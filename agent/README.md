@@ -78,6 +78,11 @@ Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 | `DASH_DISCORD_WEBHOOK` | *(vide)* | webhook Discord des alertes ; sinon réglé depuis la page Sécurité |
 | `DASH_TWITCH_CLIENT_ID`, `DASH_TWITCH_CLIENT_SECRET` | *(vide)* | application Twitch ; sinon réglée depuis la page Stream |
 | `DASH_STEAM_PATH` | *(auto)* | dossier de Steam s'il n'est pas trouvé tout seul (registre Windows, emplacements habituels) |
+| `DASH_ALLOWED_HOSTS` | *(vide)* | noms de domaine acceptés en plus de localhost (accès via Caddy ou Tailscale Serve) ; exige un mot de passe |
+| `DASH_TRUST_PROXY` | *(vide)* | `1` derrière un proxy : l'IP du visiteur est lue dans `X-Forwarded-For` ; exige un mot de passe |
+| `DASH_PASSWORD_HASH` | *(vide)* | empreinte bcrypt du mot de passe, sinon lue dans `auth.json` (créé par `dash-agent -set-password`) |
+
+**Mode mot de passe** : dès qu'un mot de passe existe, la page ne contient plus le jeton et affiche un écran de connexion (`POST /api/login`, cookie de session 12 h, blocage 15 min après 5 échecs, échecs enregistrés dans l'historique). L'agent refuse de démarrer s'il est joignable par le réseau sans mot de passe. Voir [docs/acces-a-distance.md](../docs/acces-a-distance.md).
 
 Fichiers rangés dans `DASH_DATA_DIR` (lisibles par toi seul) : `history.db`, `config.json` (Discord), `backups.json`, `twitch.json` + `twitch.db`, `gaming.json` + `gaming.db`. Les `.json` contiennent des secrets (webhook, secret Twitch, clés API) : ne les partage pas.
 

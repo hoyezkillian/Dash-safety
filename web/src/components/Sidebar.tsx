@@ -1,8 +1,8 @@
 // Barre latérale de l'outil (inspirée d'Hermes), aux couleurs du portfolio.
 import type { ReactNode } from 'react'
 import type { Route } from '../App'
-import { isLive } from '../core/api'
-import { IconGamepad, IconGrid, IconHome, IconMoon, IconServer, IconShield, IconSliders, IconSun, IconTwitch } from './icons'
+import { isLive, logout, needsLogin } from '../core/api'
+import { IconGamepad, IconGrid, IconHome, IconLock, IconMoon, IconServer, IconShield, IconSliders, IconSun, IconTwitch } from './icons'
 import { useTheme } from './theme'
 
 const items: { route: Route; label: string; icon: ReactNode; soon?: boolean }[] = [
@@ -50,6 +50,12 @@ export function Sidebar({ current }: { current: Route }) {
           {theme === 'dark' ? <IconSun /> : <IconMoon />}
           <span>{theme === 'dark' ? 'Thème clair' : 'Thème sombre'}</span>
         </button>
+        {needsLogin && (
+          <button className="side-link" type="button" onClick={logout}>
+            <IconLock />
+            <span>Se déconnecter</span>
+          </button>
+        )}
         <p className="side-mode">
           <span className={`status-dot ${isLive ? '' : 'is-demo'}`} aria-hidden />
           {isLive ? 'Connecté à l’agent' : 'Démo · données fictives'}

@@ -6,6 +6,9 @@
 #   less install-linux.sh          # toujours lire un script avant de le lancer en root
 #   sudo bash install-linux.sh           # dernière version
 #   sudo bash install-linux.sh v0.5.3    # ou une version précise
+#   sudo DASH_ALLOWED_HOSTS=dash.exemple.me bash install-linux.sh
+#                                        # accès à distance derrière Caddy ou Tailscale Serve
+#                                        # (voir docs/acces-a-distance.md : mot de passe obligatoire)
 #
 # Ce que fait le script :
 #   1. télécharge le binaire de la page Releases dans /usr/local/bin/dash-safety
@@ -92,6 +95,26 @@ LockPersonality=yes
 [Install]
 WantedBy=multi-user.target
 EOF
+
+# Accès à distance : le domaine servi par Caddy / Tailscale, et l'IP du visiteur lue
+# dans X-Forwarded-For (l'agent ne voit sinon que 127.0.0.1, l'adresse du proxy).
+DROPIN=/etc/systemd/system/dash-safety.service.d/acces-distant.conf
+if [[ -n "${DASH_ALLOWED_HOSTS:-}" ]]; then
+  if [[ ! "$DASH_ALLOWED_HOSTS" =~ ^[A-Za-z0-9.,-]+$ ]]; then
+    echo "DASH_ALLOWED_HOSTS : seulement des noms de domaine séparés par des virgules." >&2
+    exit 1
+  fi
+  echo "> accès à distance pour ${DASH_ALLOWED_HOSTS}"
+  mkdir -p "$(dirname "$DROPIN")"
+  printf '[Service]\nEnvironment=DASH_ALLOWED_HOSTS=%s\nEnvironment=DASH_TRUST_PROXY=1\n' "$DASH_ALLOWED_HOSTS" > "$DROPIN"
+fi
+
+# Avec l'accès à distance, l'agent refuse de démarrer sans mot de passe : on le demande ici.
+if [[ -f "$DROPIN" && ! -f /var/lib/dash-safety/auth.json ]]; then
+  echo "> mot de passe de connexion (accès à distance)"
+  install -d -o "$SVC_USER" -g "$SVC_USER" -m 0700 /var/lib/dash-safety
+  sudo -u "$SVC_USER" DASH_TOKEN_FILE=/var/lib/dash-safety/token "$BIN" -set-password < /dev/tty
+fi
 
 systemctl daemon-reload
 systemctl enable dash-safety >/dev/null

@@ -450,3 +450,11 @@ select.input { font-family: var(--sans); }
   .setup-nav ol { grid-auto-flow: column; overflow-x: auto; }
   .setup-nav button span:not(.setup-num):not(.setup-check) { display: none; }
 }
+
+/* ── Connexion (mode mot de passe, modules/login) ── */
+.login { position: relative; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+.login-card { position: relative; display: grid; gap: 12px; width: min(360px, 100%); padding: 28px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--panel); }
+.login-card h1 { margin: 4px 0 0; font-size: 22px; }
+.login-card p { margin: 0; }
+.login-error { color: var(--crit); font-size: 13.5px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

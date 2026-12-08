@@ -19,6 +19,7 @@ var files embed.FS
 
 // Handler sert l'interface. Dans index.html, on injecte le jeton (window.__DASH__)
 // pour que la page puisse appeler l'API sans rien configurer.
+// token vide = mode mot de passe : la page ne reçoit aucun secret et affiche la connexion.
 func Handler(token string) http.Handler {
 	dist, _ := fs.Sub(files, "dist")
 	index, err := fs.ReadFile(dist, "index.html")
@@ -30,7 +31,12 @@ func Handler(token string) http.Handler {
 		})
 	}
 
-	cfg, _ := json.Marshal(map[string]string{"token": token})
+	var cfg []byte
+	if token == "" {
+		cfg, _ = json.Marshal(map[string]bool{"login": true})
+	} else {
+		cfg, _ = json.Marshal(map[string]string{"token": token})
+	}
 	script := []byte("<script>window.__DASH__=" + string(cfg) + "</script>")
 	page := bytes.Replace(index, []byte("</head>"), append(script, []byte("</head>")...), 1)
 

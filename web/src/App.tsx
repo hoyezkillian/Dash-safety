@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { LandingHeader } from './components/LandingHeader'
 import { Sidebar } from './components/Sidebar'
-import { isLive } from './core/api'
+import { hasSession, isLive, needsLogin } from './core/api'
+import { LoginPage } from './modules/login/LoginPage'
 import { HomePage } from './modules/home/HomePage'
 import { LandingPage } from './modules/landing/LandingPage'
 import { OverviewPage } from './modules/overview/OverviewPage'
@@ -25,6 +26,17 @@ function readRoute(): Route {
 }
 
 export default function App() {
+  // Mode mot de passe : on vérifie la session avant d'afficher quoi que ce soit.
+  const [session, setSession] = useState<'checking' | 'in' | 'out'>(needsLogin ? 'checking' : 'in')
+  useEffect(() => {
+    if (needsLogin) hasSession().then((ok) => setSession(ok ? 'in' : 'out')).catch(() => setSession('out'))
+  }, [])
+  if (session === 'checking') return null
+  if (session === 'out') return <LoginPage onDone={() => setSession('in')} />
+  return <Dashboard />
+}
+
+function Dashboard() {
   const [route, setRoute] = useState<Route>(readRoute)
   useEffect(() => {
     const onHash = () => {

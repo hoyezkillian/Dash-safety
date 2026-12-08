@@ -13,11 +13,18 @@
 //	DASH_DISCORD_WEBHOOK  adresse du webhook Discord des alertes (sinon réglée depuis l'interface)
 //	DASH_STEAM_PATH       dossier de Steam s'il n'est pas trouvé tout seul
 //	DASH_TWITCH_CLIENT_ID, DASH_TWITCH_CLIENT_SECRET  application Twitch (sinon réglée depuis l'interface)
+//	DASH_ALLOWED_HOSTS    noms de domaine acceptés en plus (ex. acer-serveur.tail1234.ts.net), séparés par des virgules
+//	DASH_TRUST_PROXY      mettre à 1 derrière Caddy ou Tailscale Serve (lit l'IP du visiteur dans X-Forwarded-For)
+//	DASH_PASSWORD_HASH    empreinte bcrypt du mot de passe (sinon lue dans auth.json, créée par -set-password)
 //
 // Options en ligne de commande (utilisées par le bouton « Relancer en admin ») :
 //
 //	-addr, -token-file    remplacent DASH_ADDR et DASH_TOKEN_FILE
 //	-restart              attendre que l'ancienne copie libère le port, sans rouvrir de fenêtre
+//	-set-password         définir le mot de passe de connexion (accès par le réseau), puis quitter
+//
+// Mode mot de passe : dès qu'un mot de passe est défini, la page ne contient plus le jeton
+// et il faut se connecter. Il est obligatoire pour écouter ailleurs que sur 127.0.0.1.
 package main
 
 import (
@@ -39,6 +46,7 @@ import (
 
 	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
 	"github.com/hoyezkillian/dash-safety/agent/internal/api"
+	"github.com/hoyezkillian/dash-safety/agent/internal/auth"
 	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 	"github.com/hoyezkillian/dash-safety/agent/internal/gaming"
 	"github.com/hoyezkillian/dash-safety/agent/internal/history"
@@ -48,6 +56,7 @@ import (
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
 	"github.com/hoyezkillian/dash-safety/agent/internal/twitch"
 	"github.com/hoyezkillian/dash-safety/agent/internal/webui"
+	"golang.org/x/term"
 )
 
 // version est remplie à la compilation par scripts/build.sh (-ldflags "-X main.version=v0.4.0").
@@ -59,9 +68,34 @@ func main() {
 	addrFlag := flag.String("addr", envOr("DASH_ADDR", "127.0.0.1:8484"), "adresse d'écoute")
 	tokenFlag := flag.String("token-file", envOr("DASH_TOKEN_FILE", defaultTokenFile()), "fichier du jeton")
 	restart := flag.Bool("restart", false, "relance (en admin) : attendre que le port se libère")
+	setPassword := flag.Bool("set-password", false, "définir le mot de passe de connexion, puis quitter")
 	flag.Parse()
 	addr, tokenFile := *addrFlag, *tokenFlag
 	origins := strings.Split(envOr("DASH_ALLOWED_ORIGINS", "http://localhost:5173"), ",")
+	dataDir := envOr("DASH_DATA_DIR", filepath.Dir(tokenFile))
+	authFile := filepath.Join(dataDir, "auth.json")
+
+	if *setPassword {
+		if err := askPassword(authFile); err != nil {
+			fail("mot de passe : %v", err)
+		}
+		fmt.Println("Mot de passe enregistré. Relance l'agent : la page demandera désormais de se connecter.")
+		return
+	}
+
+	// Connexion par mot de passe : obligatoire dès qu'on écoute sur le réseau,
+	// car la page servie contiendrait sinon le jeton, lisible par tout visiteur.
+	authStore, err := auth.Load(authFile, os.Getenv("DASH_TRUST_PROXY") == "1")
+	if err != nil {
+		fail("auth.json : %v", err)
+	}
+	passwordMode := authStore.Enabled()
+	// Derrière un proxy (DASH_ALLOWED_HOSTS / DASH_TRUST_PROXY), l'agent écoute en local
+	// mais reçoit des visiteurs extérieurs : même règle.
+	remote := !isLoopback(addr) || os.Getenv("DASH_ALLOWED_HOSTS") != "" || os.Getenv("DASH_TRUST_PROXY") == "1"
+	if remote && !passwordMode {
+		fail("accès par le réseau demandé (%s), mais aucun mot de passe n'est défini.\nDéfinis-le d'abord : dash-agent -set-password", addr)
+	}
 
 	token, err := loadOrCreateToken(tokenFile)
 	if err != nil {
@@ -97,7 +131,6 @@ func main() {
 	go sec.Run(ctx)
 
 	// Historique (SQLite) et alertes Discord, rangés à côté du jeton.
-	dataDir := envOr("DASH_DATA_DIR", filepath.Dir(tokenFile))
 	notifier, err := alerts.New(filepath.Join(dataDir, "config.json"), sec.Report().MachineID)
 	if err != nil {
 		log.Printf("alertes : %v", err)
@@ -135,6 +168,19 @@ func main() {
 		}
 	}
 
+	// Échecs de connexion au dashboard : dans l'historique, et sur Discord au blocage.
+	machineID := sec.Report().MachineID
+	authStore.OnFailure = func(f auth.Failure) {
+		now := time.Now().UTC()
+		ev := security.Event{ID: fmt.Sprintf("web-login-%s-%d", f.IP, now.UnixNano()), Time: now, Kind: "login_failed", Severity: "warning",
+			MachineID: machineID, SourceIP: f.IP, Method: "web", Message: fmt.Sprintf("Mot de passe du dashboard incorrect (%d essai(s) en 15 min)", f.Count)}
+		if f.Locked {
+			ev.Kind, ev.Severity = "lockout", "critical"
+			ev.Message = "Adresse bloquée 15 min après 5 mauvais mots de passe sur le dashboard"
+		}
+		emit([]security.Event{ev})
+	}
+
 	// Home Manager : processus gourmands, alertes de ressources, sauvegardes.
 	homeMod, err := home.New(collector, filepath.Join(dataDir, "backups.json"), emit)
 	if err != nil {
@@ -156,13 +202,22 @@ func main() {
 	}
 	go gamingMod.Run(ctx)
 
+	// En mode mot de passe, la page ne reçoit pas le jeton, et la fenêtre de choix
+	// (qui le contient aussi) n'est pas servie : elle ne sert que sur le PC lui-même.
+	uiToken := token
+	var launcherUI http.Handler = launcher.Handler(token, version)
+	if passwordMode {
+		uiToken, launcherUI = "", nil
+	}
+
 	srv := &http.Server{
 		Handler: api.NewHandler(collector, api.Config{
 			Token:          token,
 			AllowedOrigins: origins,
 			AllowedHosts:   allowedHosts(addr),
-			UI:             webui.Handler(token),
-			Launcher:       launcher.Handler(token, version),
+			UI:             webui.Handler(uiToken),
+			Launcher:       launcherUI,
+			Auth:           authStore,
 			Security:       sec,
 			History:        hist,
 			Alerts:         notifier,
@@ -204,7 +259,7 @@ func main() {
 	fmt.Println()
 
 	// Lors d'une relance, la page déjà ouverte se reconnecte : pas de nouvelle fenêtre.
-	if os.Getenv("DASH_NO_BROWSER") != "1" && !*restart {
+	if os.Getenv("DASH_NO_BROWSER") != "1" && !*restart && !passwordMode {
 		go func() {
 			time.Sleep(300 * time.Millisecond)
 			startUI(url)
@@ -268,11 +323,51 @@ func listenWithRetry(addr string, wait time.Duration) (net.Listener, error) {
 
 // allowedHosts : noms acceptés dans l'en-tête Host quand on écoute en local.
 // Si on écoute sur une autre adresse (serveur), la vérification est désactivée.
+// DASH_ALLOWED_HOSTS ajoute des noms (le domaine servi par Caddy ou Tailscale).
 func allowedHosts(addr string) []string {
 	if !isLoopback(addr) {
 		return nil
 	}
-	return []string{"localhost", "127.0.0.1", "::1"}
+	hosts := []string{"localhost", "127.0.0.1", "::1"}
+	for _, h := range strings.Split(os.Getenv("DASH_ALLOWED_HOSTS"), ",") {
+		if h = strings.ToLower(strings.TrimSpace(h)); h != "" {
+			hosts = append(hosts, h)
+		}
+	}
+	return hosts
+}
+
+// askPassword demande le mot de passe deux fois, sans l'afficher à l'écran.
+func askPassword(path string) error {
+	read := func(prompt string) (string, error) {
+		fmt.Print(prompt)
+		if term.IsTerminal(int(os.Stdin.Fd())) {
+			b, err := term.ReadPassword(int(os.Stdin.Fd()))
+			fmt.Println()
+			return string(b), err
+		}
+		var line string // pas de terminal (Docker, script) : lecture d'une ligne
+		_, err := fmt.Scanln(&line)
+		return line, err
+	}
+	pw, err := read(fmt.Sprintf("Nouveau mot de passe (%d caractères minimum) : ", auth.MinLength))
+	if err != nil {
+		return err
+	}
+	again, err := read("Encore une fois : ")
+	if err != nil {
+		return err
+	}
+	if pw != again {
+		return errors.New("les deux saisies sont différentes")
+	}
+	if err := auth.SetPassword(path, pw); errors.Is(err, auth.ErrTooShort) {
+		return fmt.Errorf("trop court : %d caractères minimum", auth.MinLength)
+	} else if err != nil {
+		return err
+	}
+	fmt.Printf("Enregistré dans %s\n", path)
+	return nil
 }
 
 func isLoopback(addr string) bool {

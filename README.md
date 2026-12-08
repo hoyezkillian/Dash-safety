@@ -29,6 +29,8 @@ Ce que fait le module Sécurité :
 
 Pour surveiller un serveur ou un homelab en continu (service systemd, accès par tunnel SSH) :
 [docs/relier-un-serveur.md](docs/relier-un-serveur.md), avec le script [scripts/install-linux.sh](scripts/install-linux.sh).
+Pour l'ouvrir depuis ton téléphone, en HTTPS et avec un mot de passe (Tailscale Serve, ou Caddy dans Docker) :
+[docs/acces-a-distance.md](docs/acces-a-distance.md).
 
 ## Développer
 

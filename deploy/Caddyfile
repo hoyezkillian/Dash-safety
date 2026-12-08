@@ -1,0 +1,21 @@
+# Caddy : HTTPS automatique (certificat Let's Encrypt) devant l'agent Dash-safety.
+# Le domaine vient de la variable DASH_DOMAIN (fichier .env, voir .env.example).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DASH_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		# le navigateur n'acceptera plus que le HTTPS pour ce domaine pendant 1 an
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# l'agent écoute sur 127.0.0.1:8484 : seul Caddy, sur la même machine, peut l'atteindre
+	reverse_proxy 127.0.0.1:8484
+}

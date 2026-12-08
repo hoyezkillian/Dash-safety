@@ -1,0 +1,28 @@
+# HTTPS devant l'agent, avec Caddy dans Docker.
+# L'agent, lui, tourne en service systemd (scripts/install-linux.sh) : il a besoin de voir
+# la vraie machine (processus, connexions, journal, systemctl), ce qu'un conteneur cache.
+#
+# Usage (sur le serveur, dans ce dossier) :
+#   cp .env.example .env && nano .env
+#   docker compose up -d
+#   docker compose logs -f caddy      # le certificat arrive en quelques secondes
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    # réseau de l'hôte : Caddy joint l'agent sur 127.0.0.1:8484 sans l'exposer ailleurs
+    network_mode: host
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # certificats : à garder d'un redémarrage à l'autre
+      - caddy_config:/config
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE] # écouter sur 80 et 443
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+
+volumes:
+  caddy_data:
+  caddy_config:
