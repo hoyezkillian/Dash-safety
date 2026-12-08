@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import type { Route } from '../App'
 import { isLive } from '../core/api'
-import { IconGamepad, IconGrid, IconHome, IconMoon, IconServer, IconShield, IconSun, IconTwitch } from './icons'
+import { IconGamepad, IconGrid, IconHome, IconMoon, IconServer, IconShield, IconSliders, IconSun, IconTwitch } from './icons'
 import { useTheme } from './theme'
 
 const items: { route: Route; label: string; icon: ReactNode; soon?: boolean }[] = [
@@ -42,6 +42,10 @@ export function Sidebar({ current }: { current: Route }) {
             <span>Accueil du site</span>
           </a>
         )}
+        <a className="side-link" href="#/setup" aria-current={current === 'setup' ? 'page' : undefined}>
+          <IconSliders />
+          <span>Premier lancement</span>
+        </a>
         <button className="side-link" type="button" onClick={toggle}>
           {theme === 'dark' ? <IconSun /> : <IconMoon />}
           <span>{theme === 'dark' ? 'Thème clair' : 'Thème sombre'}</span>

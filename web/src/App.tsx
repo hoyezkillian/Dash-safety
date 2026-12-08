@@ -8,16 +8,20 @@ import { OverviewPage } from './modules/overview/OverviewPage'
 import { SecurityPage } from './modules/security/SecurityPage'
 import { GamingPage } from './modules/gaming/GamingPage'
 import { StreamPage } from './modules/stream/StreamPage'
+import { SetupPage } from './modules/setup/SetupPage'
+import { setupSeen } from './modules/setup/steps'
 
-export type Route = 'landing' | 'overview' | 'security' | 'home' | 'stream' | 'gaming'
-const routes: Route[] = ['overview', 'security', 'home', 'stream', 'gaming']
+export type Route = 'landing' | 'overview' | 'security' | 'home' | 'stream' | 'gaming' | 'setup'
+const routes: Route[] = ['overview', 'security', 'home', 'stream', 'gaming', 'setup']
 
 // Navigation par "hash" (#/security) : fonctionne sur GitHub Pages sans configuration serveur.
 // Sans hash : page d'accueil sur le site public, dashboard directement dans l'application (.exe).
 function readRoute(): Route {
   const r = window.location.hash.replace('#/', '') as Route
   if (routes.includes(r)) return r
-  return isLive ? 'overview' : 'landing'
+  if (!isLive) return 'landing'
+  // Tout premier lancement de l'application : l'assistant s'ouvre une fois.
+  return setupSeen() ? 'overview' : 'setup'
 }
 
 export default function App() {
@@ -65,6 +69,7 @@ export default function App() {
           {route === 'home' && <HomePage />}
           {route === 'stream' && <StreamPage />}
           {route === 'gaming' && <GamingPage />}
+          {route === 'setup' && <SetupPage />}
         </div>
       </main>
     </div>
