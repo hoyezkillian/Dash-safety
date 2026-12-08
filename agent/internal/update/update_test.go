@@ -62,6 +62,9 @@ func TestDownloadChecksDigest(t *testing.T) {
 }
 
 func TestCheck(t *testing.T) {
+	// Les machines de la CI GitHub tournent sous systemd (INVOCATION_ID défini) :
+	// on simule un lancement normal du .exe.
+	t.Setenv("INVOCATION_ID", "")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `{"tag_name":"v0.8.0","html_url":"https://example/r"}`)
 	}))
