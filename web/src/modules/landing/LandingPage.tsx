@@ -18,9 +18,9 @@ const roadmap = [
   { when: 'v0.3', title: 'Nouveau design', text: 'Page d’accueil, barre latérale, cartes arrondies, date et heure.', done: true },
   { when: 'v0.4', title: 'Fiche matérielle et graphes', text: 'Composants exacts du PC, graphes détaillés sur 5 min, décors ASCII, nouvel écran de lancement.', done: true },
   { when: 'v0.5', title: 'Sécurité réelle', text: 'Connexions et ports ouverts, Defender, pare-feu, services et journal des sessions Windows.', done: true },
-  { when: 'v0.6', title: 'Serveur Debian', text: 'Docker, HTTPS sur un sous-domaine, connexion par mot de passe.' },
-  { when: 'v0.7', title: 'Alertes et historique', text: 'Événements stockés, notifications Discord ou e-mail.' },
-  { when: 'ensuite', title: 'Twitch et gaming', text: 'Stream Manager, découpe de VOD, Gaming Tracker.' },
+  { when: 'v0.6', title: 'Détection et alertes', text: 'Score de risque, force brute et connexions suspectes, historique sur 90 jours, alertes Discord, relance en admin.', done: true },
+  { when: 'ensuite', title: 'Serveur Debian', text: 'Docker, HTTPS sur un sous-domaine, connexion par mot de passe.' },
+  { when: 'plus tard', title: 'Twitch et gaming', text: 'Stream Manager, découpe de VOD, Gaming Tracker.' },
 ]
 
 export function LandingPage() {

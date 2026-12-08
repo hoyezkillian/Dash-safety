@@ -40,6 +40,12 @@ Les cartes marquées **démo** (services, événements, sauvegardes) seront bran
 | `GET /api/machines` | oui | la machine (nom, OS, IP, uptime) |
 | `GET /api/metrics` | oui | CPU, RAM, disques et l'historique des 60 dernières secondes |
 | `POST /api/launch?mode=app\|web` | oui | ouvre le dashboard en fenêtre d'application ou dans le navigateur |
+| `GET /api/hardware` | oui | fiche des composants (WMI sous Windows) |
+| `GET /api/security` | oui | rapport de sécurité : connexions, ports, protection, services, journal, détection et score de risque |
+| `GET /api/history?days=7` | oui | événements gardés en base SQLite (1 à 90 jours) |
+| `GET` / `PUT /api/settings/alerts` | oui | réglages des alertes Discord (le webhook n'est jamais renvoyé en entier) |
+| `POST /api/settings/alerts/test` | oui | envoie un message d'essai sur Discord |
+| `POST /api/elevate` | oui | relance l'agent en administrateur (Windows, fenêtre UAC) |
 
 Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 
@@ -60,6 +66,8 @@ Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 | `DASH_ALLOWED_ORIGINS` | `http://localhost:5173` | sites autorisés, séparés par des virgules |
 | `DASH_NO_BROWSER` | *(vide)* | `1` pour ne rien ouvrir au démarrage |
 | `DASH_OPEN` | *(vide)* | `app` ou `web` pour sauter la fenêtre de choix |
+| `DASH_DATA_DIR` | dossier du jeton | où ranger `history.db` (historique) et `config.json` (réglages des alertes) |
+| `DASH_DISCORD_WEBHOOK` | *(vide)* | webhook Discord des alertes ; sinon réglé depuis la page Sécurité |
 
 ## Organisation du code
 

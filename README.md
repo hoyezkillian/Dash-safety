@@ -15,7 +15,15 @@ Laisse la petite fenêtre ouverte tant que tu utilises le dashboard. Windows peu
 
 Démo en ligne (données fictives) : https://hoyezkillian.github.io/Dash-safety/
 
-> 🚧 Pour l'instant, le CPU, la RAM, les disques et l'uptime sont réels. Services, événements de sécurité et sauvegardes sont encore fictifs (marqués « démo »).
+Ce que fait le module Sécurité :
+
+- connexions, ports ouverts, pare-feu, antivirus, services importants et journal de sécurité (Windows et Linux) ;
+- détection des attaques : échecs de connexion par adresse, force brute, connexions suspectes, nouveaux ports, avec un **score de risque** sur 100 ;
+- **historique** des événements sur 90 jours (fichier `history.db` sur ta machine) ;
+- **alertes Discord** : colle l'adresse d'un webhook de ton salon dans la carte « Alertes Discord » de la page Sécurité, puis clique sur *Tester* ;
+- sous Windows, le bouton **Relancer en admin** débloque le journal de sécurité (Windows te demande de confirmer).
+
+> 🚧 Les sauvegardes du Home Manager sont encore fictives (marquées « démo »).
 
 ## Sur un serveur Linux
 
