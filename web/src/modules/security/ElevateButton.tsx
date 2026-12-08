@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { requestElevation } from '../../core/api'
+import { reloadWhenAgentIsBack, requestElevation } from '../../core/api'
 
 // Bouton « Relancer en admin » : l'agent se relance lui-même en administrateur
 // (Windows affiche sa fenêtre de confirmation), ce qui débloque le journal de sécurité.
@@ -9,7 +9,7 @@ type Step = 'idle' | 'asking' | 'restarting' | 'cancelled' | 'unsupported' | 'de
 
 const messages: Record<Exclude<Step, 'idle'>, string> = {
   asking: 'Accepte la demande de Windows (fenêtre « Contrôle de compte d’utilisateur »)…',
-  restarting: 'Redémarrage en administrateur… la page se met à jour toute seule.',
+  restarting: 'Redémarrage en administrateur… la page va se recharger toute seule.',
   cancelled: 'Relance annulée : Windows n’a pas reçu ton accord.',
   unsupported: 'Relance automatique impossible ici : clic droit sur le .exe › Exécuter en tant qu’administrateur.',
   demo: 'Disponible dans l’application (.exe) : ici, ce sont des données de démonstration.',
@@ -22,7 +22,9 @@ export function ElevateButton() {
   async function onClick() {
     setStep('asking')
     try {
-      setStep(await requestElevation())
+      const result = await requestElevation()
+      setStep(result)
+      if (result === 'restarting') await reloadWhenAgentIsBack()
     } catch {
       setStep('error')
     }

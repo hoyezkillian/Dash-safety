@@ -55,6 +55,29 @@ export async function requestElevation(): Promise<ElevateResult> {
   throw new Error(`L’agent a répondu ${res.status}`)
 }
 
+/**
+ * Après une relance : attend que l'ancienne copie de l'agent soit partie et que la
+ * nouvelle réponde, puis recharge la page (toutes les données repartent de zéro).
+ */
+export async function reloadWhenAgentIsBack(timeoutMs = 30_000) {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  await sleep(1500) // l'ancienne copie s'arrête 0,3 s après sa réponse
+  const end = Date.now() + timeoutMs
+  while (Date.now() < end) {
+    try {
+      const res = await fetch(`${API_URL}/api/security`, { headers: { Authorization: `Bearer ${API_TOKEN}` }, cache: 'no-store' })
+      if (res.ok) {
+        const reports = (await res.json()) as Record<string, SecurityReport>
+        if (Object.values(reports).some((r) => r.elevated)) break
+      }
+    } catch {
+      // agent en cours de redémarrage : on réessaie
+    }
+    await sleep(1000)
+  }
+  window.location.reload()
+}
+
 export interface SystemState {
   machines: Machine[]
   metrics: Record<string, Metrics>
