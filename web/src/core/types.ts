@@ -206,6 +206,17 @@ export interface Proc {
   ramMb: number
 }
 
+/** GET /api/update (agent/internal/update) */
+export interface UpdateInfo {
+  current: string
+  latest: string
+  available: boolean
+  /** false pour une version de développement : rien à mettre à jour */
+  supported: boolean
+  notesUrl: string
+  error: string
+}
+
 /** GET /api/home (agent/internal/home/module.go) */
 export interface HomeOverview {
   processes: { machineId: string; updatedAt: string; byCpu: Proc[]; byRam: Proc[] }

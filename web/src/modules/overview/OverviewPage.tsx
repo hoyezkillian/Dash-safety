@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { AgentError } from '../../components/AgentStatus'
 import { AsciiBackdrop } from '../../components/AsciiBackdrop'
 import { Card, Meter, PageHero, Sparkline, StatusDot } from '../../components/ui'
-import { useSecurity, useSystem } from '../../core/api'
+import { useHome, useSecurity, useSystem, useTwitch, useUpdate } from '../../core/api'
 import { formatUptime, pct } from '../../core/format'
 import { EventList } from '../security/EventList'
 import { findIssues } from '../security/issues'
+import { findAttention } from './attention'
 import { networkArt } from './networkArt'
 
 export function OverviewPage() {
@@ -16,8 +18,12 @@ export function OverviewPage() {
     .filter((e) => e.severity !== 'ok')
     .sort((a, b) => b.time.localeCompare(a.time))
   const issues = reportList.flatMap((r) => findIssues(r).map((i) => ({ ...i, machine: r.machineId })))
-  const offline = machines.filter((m) => !m.online)
-  const problems = issues.length + offline.length
+  const home = useHome(30_000)
+  const twitch = useTwitch()
+  const update = useUpdate()
+  const [now] = useState(() => new Date()) // heure d'ouverture de la page : assez précis pour « dans les 24 h »
+  const todo = findAttention({ machines, metrics, issues, home: home.data, twitch: twitch.data, update: update.data, now })
+  const problems = todo.filter((t) => t.level !== 'ok').length
   const logClosed = reportList.find((r) => !r.events.available)
 
   return (
@@ -62,15 +68,12 @@ export function OverviewPage() {
             ? <p className="empty muted">{logClosed.events.reason}</p>
             : <EventList events={alerts.slice(0, 5)} empty="Aucune alerte ces dernières 24 h." />}
         </Card>
-        <Card title="Points à vérifier" action={<a href="#/security">Détails</a>} flush>
-          {issues.length + offline.length === 0 ? <p className="empty muted">Antivirus, pare-feu et services de sécurité sont en place.</p> : (
+        <Card title="À traiter" action={<span className="mono muted">tous modules</span>} flush>
+          {todo.length === 0 ? <p className="empty muted">Rien à signaler : sécurité, disques, sauvegardes et lives sont en ordre.</p> : (
             <ul className="items">
-              {offline.map((m) => (
-                <li key={m.id} className="accent-critical"><div><b>{m.name}</b> <span className="muted small">hors ligne</span></div></li>
-              ))}
-              {issues.map((i) => (
-                <li key={i.machine + i.text} className={`accent-${i.level}`}>
-                  <div><b>{i.text}</b> <span className="muted small">{i.machine}</span></div>
+              {todo.map((t) => (
+                <li key={t.where + t.text} className={`accent-${t.level}`}>
+                  <div><a href={t.href}><b>{t.text}</b></a> <span className="muted small">{t.where}</span></div>
                 </li>
               ))}
             </ul>

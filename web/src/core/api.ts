@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react'
 import { hardware as mockHardware, homeOverview, machines as mockMachines, securityEvents, securityReports, tickMetrics } from './mock'
 import { demoSearch, demoTutorial, gamingOverview } from './mockGaming'
 import { twitchOverview } from './mockTwitch'
-import type { Achievement, AiKind, AlertSettings, GameNote, GamingOverview, GamingSettings, Goal, ResearchSource, SearchResult, Tutorial, BackupInput, BackupJob, Hardware, HomeOverview, IdeaStatus, StreamIdea, StreamPlan, TwitchOverview, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
+import type { Achievement, AiKind, AlertSettings, GameNote, GamingOverview, GamingSettings, Goal, ResearchSource, SearchResult, Tutorial, BackupInput, BackupJob, Hardware, HomeOverview, IdeaStatus, StreamIdea, StreamPlan, TwitchOverview, UpdateInfo, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
 
 declare global {
   interface Window {
@@ -90,23 +90,40 @@ export async function requestElevation(): Promise<ElevateResult> {
  * Après une relance : attend que l'ancienne copie de l'agent soit partie et que la
  * nouvelle réponde, puis recharge la page (toutes les données repartent de zéro).
  */
-export async function reloadWhenAgentIsBack(timeoutMs = 30_000) {
+export async function reloadWhenAgentIsBack(timeoutMs = 30_000, ready: () => Promise<boolean> = isElevated) {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   await sleep(1500) // l'ancienne copie s'arrête 0,3 s après sa réponse
   const end = Date.now() + timeoutMs
   while (Date.now() < end) {
     try {
-      const res = await fetch(`${API_URL}/api/security`, { headers: auth(), cache: 'no-store' })
-      if (res.ok) {
-        const reports = (await res.json()) as Record<string, SecurityReport>
-        if (Object.values(reports).some((r) => r.elevated)) break
-      }
+      if (await ready()) break
     } catch {
       // agent en cours de redémarrage : on réessaie
     }
     await sleep(1000)
   }
   window.location.reload()
+}
+
+async function isElevated() {
+  const res = await fetch(`${API_URL}/api/security`, { headers: auth(), cache: 'no-store' })
+  if (!res.ok) return false
+  const reports = (await res.json()) as Record<string, SecurityReport>
+  return Object.values(reports).some((r) => r.elevated)
+}
+
+// ── Mise à jour ──────────────────────────────────────────────
+
+/** Version installée et dernière release GitHub (null en démo) */
+export const useUpdate = () => usePolled<UpdateInfo | null>('/api/update', null, 3_600_000)
+
+/** Installe la dernière version : l'agent redémarre, puis la page se recharge sur la nouvelle. */
+export async function applyUpdate(from: string) {
+  await send('POST', '/api/update')
+  await reloadWhenAgentIsBack(120_000, async () => {
+    const res = await fetch(`${API_URL}/api/update`, { headers: auth(), cache: 'no-store' })
+    return res.ok && ((await res.json()) as UpdateInfo).current !== from
+  })
 }
 
 export interface SystemState {

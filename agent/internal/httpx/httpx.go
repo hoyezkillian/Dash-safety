@@ -10,7 +10,7 @@ import (
 
 // JSON écrit v en JSON avec le bon en-tête.
 func JSON(w http.ResponseWriter, v any) {
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err := json.NewEncoder(w).Encode(v); err != nil {
 		log.Printf("encode json: %v", err)
 	}
@@ -18,7 +18,7 @@ func JSON(w http.ResponseWriter, v any) {
 
 // Error renvoie {"error": msg} avec le code HTTP donné.
 func Error(w http.ResponseWriter, code int, msg string) {
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }

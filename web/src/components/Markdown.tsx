@@ -1,4 +1,4 @@
-import { parseMarkdown, type Inline } from './markdown'
+import { parseMarkdown, type Inline } from './parseMarkdown'
 
 function Inlines({ parts }: { parts: Inline[] }) {
   return (

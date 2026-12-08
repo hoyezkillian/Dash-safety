@@ -4,6 +4,7 @@ import type { Route } from '../App'
 import { isLive, logout, needsLogin } from '../core/api'
 import { IconGamepad, IconGrid, IconHome, IconLock, IconMoon, IconServer, IconShield, IconSliders, IconSun, IconTwitch } from './icons'
 import { useTheme } from './theme'
+import { UpdateButton } from './UpdateButton'
 
 const items: { route: Route; label: string; icon: ReactNode; soon?: boolean }[] = [
   { route: 'overview', label: 'Vue d’ensemble', icon: <IconGrid /> },
@@ -36,6 +37,7 @@ export function Sidebar({ current }: { current: Route }) {
       </nav>
 
       <div className="side-bottom">
+        {isLive && <UpdateButton />}
         {!isLive && (
           <a className="side-link" href="#/">
             <IconHome />

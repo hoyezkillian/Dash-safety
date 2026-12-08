@@ -309,7 +309,8 @@ func cors(allowed []string, next http.Handler) http.Handler {
 }
 
 func writeJSON(w http.ResponseWriter, v any) {
-	w.Header().Set("Content-Type", "application/json")
+	// charset explicite : sinon certains clients (PowerShell 5) lisent les accents de travers.
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err := json.NewEncoder(w).Encode(v); err != nil {
 		log.Printf("encode json: %v", err)
 	}

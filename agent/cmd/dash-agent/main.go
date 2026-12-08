@@ -38,6 +38,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"runtime"
@@ -55,6 +56,7 @@ import (
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
 	"github.com/hoyezkillian/dash-safety/agent/internal/twitch"
+	"github.com/hoyezkillian/dash-safety/agent/internal/update"
 	"github.com/hoyezkillian/dash-safety/agent/internal/webui"
 	"golang.org/x/term"
 )
@@ -202,6 +204,22 @@ func main() {
 	}
 	go gamingMod.Run(ctx)
 
+	// Mise à jour depuis l'interface : la nouvelle version reprend le port, le jeton et les droits.
+	go func() {
+		time.Sleep(time.Minute) // l'ancienne copie (.old) doit d'abord s'être arrêtée
+		update.Cleanup()
+	}()
+	updateMod := &update.Module{Version: version, Restart: func(exe string) error {
+		cmd := exec.Command(exe, "-restart", "-addr", addr, "-token-file", tokenFile)
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		if err := cmd.Start(); err != nil {
+			return err
+		}
+		fmt.Println("  Mise à jour installée : redémarrage.")
+		go func() { time.Sleep(300 * time.Millisecond); stop() }()
+		return nil
+	}}
+
 	// En mode mot de passe, la page ne reçoit pas le jeton, et la fenêtre de choix
 	// (qui le contient aussi) n'est pas servie : elle ne sert que sur le PC lui-même.
 	uiToken := token
@@ -221,7 +239,7 @@ func main() {
 			Security:       sec,
 			History:        hist,
 			Alerts:         notifier,
-			Modules:        []api.Module{homeMod, twitchMod, gamingMod},
+			Modules:        []api.Module{homeMod, twitchMod, gamingMod, updateMod},
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},

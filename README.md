@@ -31,7 +31,9 @@ Ce que fait le module Sécurité :
 - **alertes Discord** : colle l'adresse d'un webhook de ton salon dans la carte « Alertes Discord » de la page Sécurité, puis clique sur *Tester* ;
 - sous Windows, le bouton **Relancer en admin** débloque le journal de sécurité (Windows te demande de confirmer).
 
-> 🚧 Les sauvegardes du Home Manager sont encore fictives (marquées « démo »).
+Le Home Manager fait de vraies sauvegardes : un dossier copié en `.zip`, à la main ou toutes les N heures, en gardant les dernières copies.
+
+**Mises à jour** : quand une nouvelle version sort, un bouton « Mettre à jour » apparaît en bas du menu. Dash-safety la télécharge depuis la page Releases, vérifie son empreinte SHA-256, remplace le `.exe` et redémarre tout seul, même lancé en administrateur. Sur le téléphone, le dashboard s'installe comme une appli (menu du navigateur › « Ajouter à l'écran d'accueil »).
 
 ## Sur un serveur Linux
 
