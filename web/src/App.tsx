@@ -7,7 +7,8 @@ import { LandingPage } from './modules/landing/LandingPage'
 import { OverviewPage } from './modules/overview/OverviewPage'
 import { SecurityPage } from './modules/security/SecurityPage'
 import { SoonPage } from './modules/soon/SoonPage'
-import { gamingArt, streamArt } from './modules/soon/art'
+import { gamingArt } from './modules/soon/art'
+import { StreamPage } from './modules/stream/StreamPage'
 
 export type Route = 'landing' | 'overview' | 'security' | 'home' | 'stream' | 'gaming'
 const routes: Route[] = ['overview', 'security', 'home', 'stream', 'gaming']
@@ -63,7 +64,7 @@ export default function App() {
           {route === 'overview' && <OverviewPage />}
           {route === 'security' && <SecurityPage />}
           {route === 'home' && <HomePage />}
-          {route === 'stream' && <SoonPage path="stream" title="Stream Manager" text="Statistiques Twitch, planning des lives, idées de streams, découpe des VOD et historique des sessions." art={streamArt} />}
+          {route === 'stream' && <StreamPage />}
           {route === 'gaming' && <SoonPage path="gaming" title="Gaming Tracker" text="Temps de jeu, bibliothèque, objectifs et intégration Steam." art={gamingArt} />}
         </div>
       </main>

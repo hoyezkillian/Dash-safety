@@ -10,7 +10,8 @@
 
 import { useEffect, useState } from 'react'
 import { hardware as mockHardware, homeOverview, machines as mockMachines, securityEvents, securityReports, tickMetrics } from './mock'
-import type { AlertSettings, BackupInput, BackupJob, Hardware, HomeOverview, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
+import { twitchOverview } from './mockTwitch'
+import type { AlertSettings, BackupInput, BackupJob, Hardware, HomeOverview, IdeaStatus, StreamIdea, StreamPlan, TwitchOverview, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
 
 declare global {
   interface Window {
@@ -309,3 +310,15 @@ export const useHome = (intervalMs = 5000) => usePolled<HomeOverview>('/api/home
 export const createBackup = (input: BackupInput) => send<BackupJob>('POST', '/api/home/backups', input)
 export const deleteBackup = (id: string) => send('DELETE', `/api/home/backups/${encodeURIComponent(id)}`)
 export const runBackup = (id: string) => send('POST', `/api/home/backups/${encodeURIComponent(id)}/run`)
+
+// ── Stream Manager (Twitch) ──────────────────────────────────
+
+export const useTwitch = (intervalMs = 30_000) => usePolled<TwitchOverview>('/api/twitch', twitchOverview, intervalMs)
+
+/** clientSecret : undefined = inchangé */
+export const saveTwitchSettings = (s: { clientId?: string; clientSecret?: string; channel?: string }) => send('PUT', '/api/twitch/settings', s)
+export const addStreamPlan = (p: Omit<StreamPlan, 'id'>) => send<StreamPlan>('POST', '/api/twitch/plans', p)
+export const deleteStreamPlan = (id: string) => send('DELETE', `/api/twitch/plans/${encodeURIComponent(id)}`)
+export const addStreamIdea = (i: { title: string; notes: string; tags: string[] }) => send<StreamIdea>('POST', '/api/twitch/ideas', i)
+export const setStreamIdeaStatus = (id: string, status: IdeaStatus) => send('PUT', `/api/twitch/ideas/${encodeURIComponent(id)}`, { status })
+export const deleteStreamIdea = (id: string) => send('DELETE', `/api/twitch/ideas/${encodeURIComponent(id)}`)

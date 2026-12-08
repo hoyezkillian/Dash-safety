@@ -9,7 +9,7 @@ const items: { route: Route; label: string; icon: ReactNode; soon?: boolean }[] 
   { route: 'overview', label: 'Vue d’ensemble', icon: <IconGrid /> },
   { route: 'security', label: 'Sécurité', icon: <IconShield /> },
   { route: 'home', label: 'Home Manager', icon: <IconServer /> },
-  { route: 'stream', label: 'Stream', icon: <IconTwitch />, soon: true },
+  { route: 'stream', label: 'Stream', icon: <IconTwitch /> },
   { route: 'gaming', label: 'Gaming', icon: <IconGamepad />, soon: true },
 ]
 

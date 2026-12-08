@@ -303,3 +303,31 @@ export interface AlertSettings {
   lastError: string
   lastSent: string | null
 }
+
+// ── Stream Manager (GET /api/twitch, agent/internal/twitch/module.go) ──
+
+export interface TwitchVideo { id: string; title: string; url: string; thumbnailUrl: string; viewCount: number; durationSeconds: number; createdAt: string }
+export interface TwitchClip { id: string; title: string; url: string; thumbnailUrl: string; viewCount: number; creatorName: string; duration: number; createdAt: string }
+export interface TwitchSegment { id: string; title: string; start: string; end: string | null; category: string; canceled: boolean }
+export interface TwitchSession { id: string; startedAt: string; lastSeen: string; title: string; gameName: string; peakViewers: number; avgViewers: number }
+export interface StreamPlan { id: string; start: string; durationMinutes: number; title: string; game: string; notes: string }
+export type IdeaStatus = 'idea' | 'planned' | 'done'
+export interface StreamIdea { id: string; title: string; notes: string; tags: string[]; status: IdeaStatus; createdAt: string }
+
+export interface TwitchOverview {
+  configured: boolean
+  channel: string
+  clientHint: string
+  error: string
+  updatedAt: string | null
+  user: { login: string; displayName: string; description: string; profileImageUrl: string; broadcasterType: string; createdAt: string } | null
+  live: { title: string; gameName: string; viewerCount: number; startedAt: string; thumbnailUrl: string } | null
+  info: { title: string; gameName: string; tags: string[] } | null
+  vods: TwitchVideo[]
+  clips: TwitchClip[]
+  schedule: TwitchSegment[]
+  sessions: TwitchSession[]
+  plans: StreamPlan[]
+  ideas: StreamIdea[]
+  stats: { streams30d: number; hours30d: number; views30d: number; avgViewers30d: number; peakViewers30d: number }
+}

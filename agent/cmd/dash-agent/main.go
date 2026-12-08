@@ -11,6 +11,7 @@
 //	DASH_OPEN             "app" ou "web" pour sauter la fenêtre de choix
 //	DASH_DATA_DIR         dossier de l'historique et des réglages (défaut : celui du jeton)
 //	DASH_DISCORD_WEBHOOK  adresse du webhook Discord des alertes (sinon réglée depuis l'interface)
+//	DASH_TWITCH_CLIENT_ID, DASH_TWITCH_CLIENT_SECRET  application Twitch (sinon réglée depuis l'interface)
 //
 // Options en ligne de commande (utilisées par le bouton « Relancer en admin ») :
 //
@@ -43,6 +44,7 @@ import (
 	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
+	"github.com/hoyezkillian/dash-safety/agent/internal/twitch"
 	"github.com/hoyezkillian/dash-safety/agent/internal/webui"
 )
 
@@ -138,6 +140,13 @@ func main() {
 	}
 	go homeMod.Run(ctx)
 
+	// Stream Manager : chaîne Twitch, historique des lives, planning et idées.
+	twitchMod, err := twitch.New(filepath.Join(dataDir, "twitch.json"), filepath.Join(dataDir, "twitch.db"))
+	if err != nil {
+		log.Printf("twitch : %v", err)
+	}
+	go twitchMod.Run(ctx)
+
 	srv := &http.Server{
 		Handler: api.NewHandler(collector, api.Config{
 			Token:          token,
@@ -148,7 +157,7 @@ func main() {
 			Security:       sec,
 			History:        hist,
 			Alerts:         notifier,
-			Modules:        []api.Module{homeMod},
+			Modules:        []api.Module{homeMod, twitchMod},
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},
