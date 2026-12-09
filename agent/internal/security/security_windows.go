@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 
 	"unsafe"
@@ -191,7 +192,11 @@ func readServices(_ context.Context) ServiceList {
 func wevtutil(ctx context.Context, query string) ([]winEvent, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "wevtutil", "qe", "Security", "/q:"+query, "/rd:true", "/c:400", "/f:xml").Output()
+	cmd := exec.CommandContext(ctx, "wevtutil", "qe", "Security", "/q:"+query, "/rd:true", "/c:400", "/f:xml")
+	// Le .exe n'a pas de console (-H windowsgui) : sans ces options, Windows ouvrirait
+	// une fenêtre CMD à chaque lecture du journal (toutes les quelques secondes en admin).
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW}
+	out, err := cmd.Output()
 	if err != nil {
 		return nil, err
 	}
