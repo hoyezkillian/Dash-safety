@@ -65,7 +65,33 @@ func OpenAppWindow(url string, width, height int) error {
 	if exe == "" {
 		return fmt.Errorf("ni Edge ni Chrome trouvé")
 	}
-	return exec.Command(exe, "--app="+url, fmt.Sprintf("--window-size=%d,%d", width, height)).Start()
+	return exec.Command(exe, appArgs(url, width, height, profileDir())...).Start()
+}
+
+// appArgs : la fenêtre tourne dans un profil Edge/Chrome à part (dossier dash-safety\browser),
+// sans compte connecté. Sinon elle hérite du profil principal : compte Microsoft (école,
+// travail), synchronisation, gestionnaire de mots de passe, qui s'affichent sur les champs
+// de clé API (« La synchronisation du mot de passe est suspendue… »).
+func appArgs(url string, width, height int, profile string) []string {
+	args := []string{"--app=" + url, fmt.Sprintf("--window-size=%d,%d", width, height),
+		"--no-first-run", "--no-default-browser-check", "--disable-sync"}
+	if profile != "" {
+		args = append(args, "--user-data-dir="+profile)
+	}
+	return args
+}
+
+// profileDir : %AppData%\dash-safety\browser sous Windows, "" si introuvable.
+func profileDir() string {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return ""
+	}
+	p := filepath.Join(dir, "dash-safety", "browser")
+	if os.MkdirAll(p, 0o700) != nil {
+		return ""
+	}
+	return p
 }
 
 // OpenBrowser ouvre url dans le navigateur par défaut.

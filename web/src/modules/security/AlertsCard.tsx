@@ -93,7 +93,7 @@ export function AlertsCard() {
               placeholder="https://discord.com/api/webhooks/…"
               value={hook}
               onChange={(e) => setHook(e.target.value)}
-              autoComplete="off"
+              autoComplete="new-password"
               aria-label="Adresse du webhook Discord"
             />
             <button type="submit" className="button button-primary button-sm" disabled={busy || !hook.trim()}>Enregistrer</button>

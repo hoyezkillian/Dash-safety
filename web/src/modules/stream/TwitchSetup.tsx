@@ -36,7 +36,7 @@ export function TwitchSetup({ channel, clientHint, onSaved, compact = false }: {
           <input className="input" value={form.clientId} onChange={(e) => setForm({ ...form, clientId: e.target.value })} autoComplete="off" required={!clientHint} />
         </label>
         <label>Client Secret{clientHint && <span className="muted"> (laisser vide pour garder)</span>}
-          <input className="input" type="password" value={form.clientSecret} onChange={(e) => setForm({ ...form, clientSecret: e.target.value })} autoComplete="off" required={!clientHint} />
+          <input className="input" type="password" value={form.clientSecret} onChange={(e) => setForm({ ...form, clientSecret: e.target.value })} autoComplete="new-password" required={!clientHint} />
         </label>
         <button type="submit" className="button button-primary button-sm" disabled={busy}>Enregistrer</button>
         {msg && <p className={`small ${msg.ok ? 'muted' : 'accent-text-warn'}`} role="status">{msg.text}</p>}

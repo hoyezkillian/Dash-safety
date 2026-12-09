@@ -15,9 +15,7 @@ Tout-en-un et auto-hébergé : sécurité, gestion de serveur (Home Manager), Tw
 
 1. Va sur la page [**Releases**](https://github.com/hoyezkillian/Dash-safety/releases/latest).
 2. Télécharge le fichier de ton système (Windows : `dash-safety-windows-amd64.exe`).
-3. Double-clique dessus : une petite fenêtre te demande comment l'ouvrir.
-   - **Application** : le dashboard s'ouvre dans sa propre fenêtre, comme un logiciel.
-   - **Navigateur** : il s'ouvre dans un onglet de ton navigateur habituel.
+3. Double-clique dessus : le dashboard s'ouvre dans un onglet de ton navigateur habituel (adresse http://127.0.0.1:8484, qui ne sort pas de ton PC).
 
 Laisse la petite fenêtre ouverte tant que tu utilises le dashboard. Windows peut afficher « Windows a protégé votre ordinateur » la première fois (le fichier n'est pas signé) : clique sur *Informations complémentaires* puis *Exécuter quand même*.
 

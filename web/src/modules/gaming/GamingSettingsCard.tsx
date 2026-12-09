@@ -39,7 +39,7 @@ export function GamingSettingsCard({ s, onSaved }: { s: GamingSettings; onSaved:
         <fieldset>
           <legend>Steam <span className="muted small">(optionnel : sans clé, l’outil lit Steam sur ce PC)</span></legend>
           <label>Clé API Steam {s.steamKey && <span className="muted">réglée · <button type="button" className="linklike" onClick={() => remove('steamApiKey')}>retirer</button></span>}
-            <input className="input" type="password" value={steamKey} onChange={(e) => setSteamKey(e.target.value)} placeholder={s.steamKey ? '•••••••• (laisser vide pour garder)' : 'steamcommunity.com/dev/apikey'} autoComplete="off" />
+            <input className="input" type="password" value={steamKey} onChange={(e) => setSteamKey(e.target.value)} placeholder={s.steamKey ? '•••••••• (laisser vide pour garder)' : 'steamcommunity.com/dev/apikey'} autoComplete="new-password" />
           </label>
           <label>SteamID64 <span className="muted">(vide = dernier compte connecté sur ce PC)</span>
             <input className="input" value={steamId} onChange={(e) => setSteamId(e.target.value)} placeholder="7656119…" />
@@ -49,7 +49,7 @@ export function GamingSettingsCard({ s, onSaved }: { s: GamingSettings; onSaved:
         <fieldset>
           <legend>YouTube <span className="muted small">(optionnel)</span></legend>
           <label>Clé API YouTube Data v3 {s.youtubeKey && <span className="muted">réglée · <button type="button" className="linklike" onClick={() => remove('youtubeApiKey')}>retirer</button></span>}
-            <input className="input" type="password" value={ytKey} onChange={(e) => setYtKey(e.target.value)} placeholder={s.youtubeKey ? '•••••••• (laisser vide pour garder)' : 'console.cloud.google.com'} autoComplete="off" />
+            <input className="input" type="password" value={ytKey} onChange={(e) => setYtKey(e.target.value)} placeholder={s.youtubeKey ? '•••••••• (laisser vide pour garder)' : 'console.cloud.google.com'} autoComplete="new-password" />
           </label>
           <p className="muted small">Sans clé, la recherche ouvre YouTube dans ton navigateur. Avec, les vidéos les plus aimées s’affichent ici (environ 100 recherches gratuites par jour).</p>
         </fieldset>
@@ -73,7 +73,7 @@ export function GamingSettingsCard({ s, onSaved }: { s: GamingSettings; onSaved:
             <>
               <label>Modèle<input className="input" value={ai.model} onChange={(e) => setAi({ ...ai, model: e.target.value })} placeholder={ai.kind === 'anthropic' ? 'claude-opus-5-5 (par défaut)' : 'llama3.1, gpt-…, mistral-large-latest'} /></label>
               <label>Clé API {s.aiKeySet && ai.kind === s.aiKind && <span className="muted">réglée</span>}
-                <input className="input" type="password" value={ai.apiKey} onChange={(e) => setAi({ ...ai, apiKey: e.target.value })} placeholder={ai.kind === 'anthropic' ? 'console.anthropic.com' : 'vide pour une IA locale'} autoComplete="off" />
+                <input className="input" type="password" value={ai.apiKey} onChange={(e) => setAi({ ...ai, apiKey: e.target.value })} placeholder={ai.kind === 'anthropic' ? 'console.anthropic.com' : 'vide pour une IA locale'} autoComplete="new-password" />
               </label>
             </>
           )}
