@@ -16,6 +16,11 @@ echo "> embarquement dans l'agent"
 find agent/internal/webui/dist -mindepth 1 ! -name .gitkeep -exec rm -rf {} +
 cp -r web/dist/. agent/internal/webui/dist/
 
+# Icône et infos du .exe Windows (nom, description, version dans l'Explorateur) :
+# tools/winres écrit un fichier .syso que « go build » ajoute tout seul au binaire Windows.
+echo "> icône et infos du .exe Windows"
+(cd agent && go run ./tools/winres -icons cmd/dash-agent/winres -version "$VERSION" -out cmd/dash-agent/rsrc_windows_amd64.syso)
+
 mkdir -p dist
 for target in "${TARGETS[@]}"; do
   os="${target%/*}"; arch="${target#*/}"

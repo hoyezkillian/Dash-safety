@@ -5,3 +5,4 @@ node_modules/
 !.env.example
 *.log
 .DS_Store
+agent/cmd/dash-agent/rsrc_windows_*.syso
