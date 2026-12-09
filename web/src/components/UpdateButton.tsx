@@ -6,12 +6,17 @@ import { applyUpdate, useUpdate } from '../core/api'
 export function UpdateButton() {
   const { data } = useUpdate()
   const [state, setState] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' })
-  if (!data?.available) return null
+  if (!data || !data.supported) return null
+  const info = data
+  // À jour : une simple ligne, pour que la version soit toujours visible.
+  if (!data.available) {
+    return <p className="side-version muted small">{data.current} · à jour</p>
+  }
 
   async function onClick() {
     setState({ busy: true, error: '' })
     try {
-      await applyUpdate(data!.current)
+      await applyUpdate(info.current)
     } catch (e) {
       setState({ busy: false, error: (e as Error).message })
     }

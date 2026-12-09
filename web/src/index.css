@@ -468,3 +468,4 @@ select.input { font-family: var(--sans); }
 .shot:hover img { border-color: var(--dim); transform: translateY(-2px); }
 .shot span { color: var(--dim); font-size: 13.5px; }
 @media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }
+.side-version { margin: 0 10px 6px; font: 11px var(--mono); }
