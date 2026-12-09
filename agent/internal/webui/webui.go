@@ -10,6 +10,7 @@ import (
 	"embed"
 	"encoding/json"
 	"io/fs"
+	"mime"
 	"net/http"
 	"strings"
 )
@@ -20,6 +21,9 @@ var files embed.FS
 // Handler sert l'interface. Dans index.html, on injecte le jeton (window.__DASH__)
 // pour que la page puisse appeler l'API sans rien configurer.
 // token vide = mode mot de passe : la page ne reçoit aucun secret et affiche la connexion.
+// Le manifeste de l'appli installable : Go ne connaît pas l'extension .webmanifest.
+func init() { _ = mime.AddExtensionType(".webmanifest", "application/manifest+json") }
+
 func Handler(token string) http.Handler {
 	dist, _ := fs.Sub(files, "dist")
 	index, err := fs.ReadFile(dist, "index.html")

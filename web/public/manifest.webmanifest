@@ -1,12 +1,14 @@
-﻿{
+{
   "name": "Dash-safety",
   "short_name": "Dash-safety",
   "description": "Sécurité, serveur, Twitch et jeux : ton dashboard tout-en-un.",
   "start_url": "./#/overview",
   "scope": "./",
+  "id": "./",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
   "background_color": "#0b0b0a",
-  "theme_color": "#0b0b0a",
+  "theme_color": "#121211",
   "lang": "fr",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },

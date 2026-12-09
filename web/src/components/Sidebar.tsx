@@ -4,6 +4,7 @@ import type { Route } from '../App'
 import { isLive, logout, needsLogin } from '../core/api'
 import { IconGamepad, IconGrid, IconHome, IconLock, IconMoon, IconServer, IconShield, IconSliders, IconSun, IconTwitch } from './icons'
 import { useTheme } from './theme'
+import { InstallButton } from './InstallButton'
 import { UpdateButton } from './UpdateButton'
 
 const items: { route: Route; label: string; icon: ReactNode; soon?: boolean }[] = [
@@ -45,6 +46,7 @@ export function Sidebar({ current }: { current: Route }) {
               <span>Accueil du site</span>
             </a>
           )}
+          <InstallButton />
           <a className="side-link" href="#/setup" aria-current={current === 'setup' ? 'page' : undefined}>
             <IconSliders />
             <span>Premier lancement</span>

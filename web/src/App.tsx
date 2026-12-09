@@ -11,6 +11,7 @@ import { GamingPage } from './modules/gaming/GamingPage'
 import { StreamPage } from './modules/stream/StreamPage'
 import { SetupPage } from './modules/setup/SetupPage'
 import { setupSeen } from './modules/setup/steps'
+import { TitleBar } from './components/TitleBar'
 
 export type Route = 'landing' | 'overview' | 'security' | 'home' | 'stream' | 'gaming' | 'setup'
 const routes: Route[] = ['overview', 'security', 'home', 'stream', 'gaming', 'setup']
@@ -36,6 +37,11 @@ export default function App() {
   return <Dashboard />
 }
 
+const pageLabel: Record<Route, string> = {
+  landing: 'Accueil', overview: 'Vue d’ensemble', security: 'Sécurité', home: 'Home Manager',
+  stream: 'Stream', gaming: 'Gaming', setup: 'Premier lancement',
+}
+
 function Dashboard() {
   const [route, setRoute] = useState<Route>(readRoute)
   useEffect(() => {
@@ -48,6 +54,10 @@ function Dashboard() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+  // Titre de l'onglet (et de la fenêtre de l'appli installée) : « Sécurité · Dash-safety »
+  useEffect(() => {
+    document.title = route === 'landing' ? 'Dash-safety' : `${pageLabel[route]} · Dash-safety`
+  }, [route])
 
   if (route === 'landing') {
     return (
@@ -72,6 +82,7 @@ function Dashboard() {
 
   return (
     <div className="app">
+      <TitleBar page={pageLabel[route]} />
       <a className="skip-link" href="#contenu">Aller au contenu</a>
       <Sidebar current={route} />
       <main id="contenu" className="app-main" key={route}>
