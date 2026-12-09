@@ -15,12 +15,12 @@ function Progress({ percent, label }: { percent: number; label: string }) {
   )
 }
 
-/** Fiche d'un jeu : temps de jeu, succès, objectifs, builds et notes */
+/** Fiche d'un jeu : temps de jeu, succès, objectifs et notes (que l'IA reçoit pour ses tutos) */
 export function GamePanel({ game, goals, notes, steamKey, onChange }: { game: Game; goals: Goal[]; notes: GameNote[]; steamKey: boolean; onChange: () => void }) {
   const [ach, setAch] = useState<Achievement[] | null>(null)
   const [achErr, setAchErr] = useState<string | null>(null)
   const [goal, setGoal] = useState({ title: '', targetHours: 0 })
-  const [editing, setEditing] = useState<{ id?: string; kind: 'build' | 'note'; title: string; content: string } | null>(null)
+  const [editing, setEditing] = useState<{ id?: string; title: string; content: string } | null>(null)
   const { busy, msg, run } = useAction(onChange)
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export function GamePanel({ game, goals, notes, steamKey, onChange }: { game: Ga
     e.preventDefault()
     if (!editing) return
     run(async () => {
-      await saveNote({ ...editing, appId: game.appId })
+      await saveNote({ ...editing, kind: 'note', appId: game.appId })
       setEditing(null)
     }, 'Enregistré.')
   }
@@ -96,28 +96,26 @@ export function GamePanel({ game, goals, notes, steamKey, onChange }: { game: Ga
         </form>
       )}
 
-      <h3 className="sub">Builds et notes {isLive && !editing && <button type="button" className="linklike small" onClick={() => setEditing({ kind: 'build', title: '', content: '' })}>+ ajouter</button>}</h3>
+      <h3 className="sub">Notes {isLive && !editing && <button type="button" className="linklike small" onClick={() => setEditing({ title: '', content: '' })}>+ ajouter</button>}</h3>
+      <p className="muted small">Build, stratégie, où tu en es… L’IA lit toutes tes notes et tes objectifs sur ce jeu à chaque tuto, pour une réponse faite pour toi.</p>
       {editing && (
         <form className="stack-form" onSubmit={submitNote}>
-          <div className="segmented" role="group" aria-label="Type">
-            {(['build', 'note'] as const).map((k) => <button key={k} type="button" className={editing.kind === k ? 'is-active' : ''} onClick={() => setEditing({ ...editing, kind: k })}>{k === 'build' ? 'Build' : 'Note'}</button>)}
-          </div>
-          <input className="input" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} placeholder="Titre (ex. Build saignement)" maxLength={140} required aria-label="Titre" />
-          <textarea className="input textarea" value={editing.content} onChange={(e) => setEditing({ ...editing, content: e.target.value })} placeholder="Arme, stats, talismans, armure, sorts…" rows={8} aria-label="Contenu" />
+          <input className="input" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} placeholder="Titre (ex. Mon build saignement)" maxLength={140} required aria-label="Titre" />
+          <textarea className="input textarea" value={editing.content} onChange={(e) => setEditing({ ...editing, content: e.target.value })} placeholder="Arme, stats, talismans, boss bloquant, ce que tu as déjà essayé…" rows={8} aria-label="Contenu" />
           <div className="row-buttons">
             <button type="submit" className="button button-primary button-sm" disabled={busy}>Enregistrer</button>
             <button type="button" className="button button-sm" onClick={() => setEditing(null)}>Annuler</button>
           </div>
         </form>
       )}
-      {notes.length === 0 && !editing && <p className="muted small">Rien pour l’instant. Ton build servira aussi de source à l’IA pour tes tutos.</p>}
+      {notes.length === 0 && !editing && <p className="muted small">Aucune note pour l’instant.</p>}
       {notes.map((n) => (
         <details key={n.id} className="note">
-          <summary><span className="tag">{n.kind}</span> <b>{n.title}</b> <span className="muted small">· {timeAgo(n.updatedAt)}</span></summary>
+          <summary><b>{n.title}</b> <span className="muted small">· {timeAgo(n.updatedAt)}</span></summary>
           <pre className="note-body">{n.content}</pre>
           {isLive && (
             <div className="row-buttons">
-              <button type="button" className="button button-sm" onClick={() => setEditing({ id: n.id, kind: n.kind, title: n.title, content: n.content })}>Modifier</button>
+              <button type="button" className="button button-sm" onClick={() => setEditing({ id: n.id, title: n.title, content: n.content })}>Modifier</button>
               <button type="button" className="button button-sm" disabled={busy} onClick={() => run(() => deleteGamingItem('notes', n.id))}>Supprimer</button>
             </div>
           )}

@@ -9,3 +9,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** Dernier tag v* au moment du build (vite.config.ts), vide si inconnu. */
+declare const __APP_VERSION__: string

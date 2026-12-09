@@ -22,11 +22,11 @@ type Goal struct {
 	CreatedAt   time.Time  `json:"createdAt"`
 }
 
-// Note : un build, une stratégie, un mémo sur un jeu. Elles peuvent servir de source à l'IA.
+// Note : un build, une stratégie, un mémo sur un jeu. L'IA les reçoit toutes pour ses tutos.
 type Note struct {
 	ID        string    `json:"id"`
 	AppID     int       `json:"appId"`
-	Kind      string    `json:"kind"` // "build" ou "note"
+	Kind      string    `json:"kind"` // toujours "note" (les anciens « build » sont convertis à l'ouverture)
 	Title     string    `json:"title"`
 	Content   string    `json:"content"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS tutorials (
 	sources TEXT NOT NULL DEFAULT '[]', model TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS app_names (app_id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+UPDATE notes SET kind = 'note' WHERE kind <> 'note';
 `
 
 type Store struct{ db *sql.DB }

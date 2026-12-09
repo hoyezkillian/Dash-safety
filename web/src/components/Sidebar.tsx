@@ -36,32 +36,34 @@ export function Sidebar({ current }: { current: Route }) {
         </ul>
       </nav>
 
-      <div className="side-bottom">
-        {isLive && <UpdateButton />}
-        {!isLive && (
-          <a className="side-link" href="#/">
-            <IconHome />
-            <span>Accueil du site</span>
+      <div className="side-foot">
+        <UpdateButton />
+        <div className="side-bottom">
+          {!isLive && (
+            <a className="side-link" href="#/">
+              <IconHome />
+              <span>Accueil du site</span>
+            </a>
+          )}
+          <a className="side-link" href="#/setup" aria-current={current === 'setup' ? 'page' : undefined}>
+            <IconSliders />
+            <span>Premier lancement</span>
           </a>
-        )}
-        <a className="side-link" href="#/setup" aria-current={current === 'setup' ? 'page' : undefined}>
-          <IconSliders />
-          <span>Premier lancement</span>
-        </a>
-        <button className="side-link" type="button" onClick={toggle}>
-          {theme === 'dark' ? <IconSun /> : <IconMoon />}
-          <span>{theme === 'dark' ? 'Thème clair' : 'Thème sombre'}</span>
-        </button>
-        {needsLogin && (
-          <button className="side-link" type="button" onClick={logout}>
-            <IconLock />
-            <span>Se déconnecter</span>
+          <button className="side-link" type="button" onClick={toggle}>
+            {theme === 'dark' ? <IconSun /> : <IconMoon />}
+            <span>{theme === 'dark' ? 'Thème clair' : 'Thème sombre'}</span>
           </button>
-        )}
-        <p className="side-mode">
-          <span className={`status-dot ${isLive ? '' : 'is-demo'}`} aria-hidden />
-          {isLive ? 'Connecté à l’agent' : 'Démo · données fictives'}
-        </p>
+          {needsLogin && (
+            <button className="side-link" type="button" onClick={logout}>
+              <IconLock />
+              <span>Se déconnecter</span>
+            </button>
+          )}
+          <p className="side-mode">
+            <span className={`status-dot ${isLive ? '' : 'is-demo'}`} aria-hidden />
+            {isLive ? 'Connecté à l’agent' : 'Démo · données fictives'}
+          </p>
+        </div>
       </div>
     </aside>
   )

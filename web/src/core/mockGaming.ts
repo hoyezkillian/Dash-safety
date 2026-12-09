@@ -50,17 +50,21 @@ export const gamingOverview: GamingOverview = {
     { id: 'g2', appId: 1245620, title: '200 h sur Elden Ring', targetHours: 200, done: false, doneAt: null, createdAt: ago(800) },
     { id: 'g3', appId: 1145350, title: 'Finir une run en Nuit Totale', targetHours: 0, done: true, doneAt: ago(100), createdAt: ago(600) },
   ],
-  notes: [{ id: 'n1', appId: 1245620, kind: 'build', title: 'Build saignement Mid game / NG+', content: eldenBuild, updatedAt: ago(48) }],
+  notes: [{ id: 'n1', appId: 1245620, kind: 'note', title: 'Build saignement Mid game / NG+', content: eldenBuild, updatedAt: ago(48) }],
   tutorials: [],
   error: '',
   updatedAt: ago(0),
 }
 
+// Mes notes vues comme des sources : l'IA les reçoit toutes d'office, en premier (comme l'agent).
+const noteSources = (max: number): SearchResult['notes'] =>
+  gamingOverview.notes.map((n) => ({ kind: 'note', id: n.id, title: n.title, url: '', author: 'moi', description: n.content.slice(0, max), thumbnail: '', score: 0, views: 0, published: n.updatedAt }))
+
 export function demoSearch(query: string, gameName: string): SearchResult {
   const q = `${gameName} ${query}`.trim()
   return {
     query, game: gameName,
-    notes: gamingOverview.notes.map((n) => ({ kind: 'note', id: n.id, title: n.title, url: '', author: 'moi', description: n.content.slice(0, 300), thumbnail: '', score: 0, views: 0, published: n.updatedAt })),
+    notes: noteSources(300),
     youtube: [
       { kind: 'youtube', id: 'y1', title: 'Malenia facile : la méthode saignement expliquée', url: '#', author: 'Chaîne souls FR', description: 'Esquives de Waterfowl Dance, placement, build saignement.', thumbnail: '', score: 48200, views: 1_900_000, published: ago(9000) },
       { kind: 'youtube', id: 'y2', title: 'Comment esquiver la Waterfowl Dance à chaque fois', url: '#', author: 'Guide Elden', description: 'Les trois phases de l’attaque et le bon timing de roulade.', thumbnail: '', score: 31000, views: 1_200_000, published: ago(12000) },
@@ -77,7 +81,7 @@ export function demoSearch(query: string, gameName: string): SearchResult {
 
 export function demoTutorial(question: string, sources: Tutorial['sources']): Tutorial {
   return {
-    id: `demo-${Date.now()}`, appId: 1245620, question, sources, model: 'démo', createdAt: new Date().toISOString(),
+    id: `demo-${Date.now()}`, appId: 1245620, question, sources: [...noteSources(6000), ...sources.filter((s) => s.kind !== 'note')], model: 'démo', createdAt: new Date().toISOString(),
     content: `## Objectif
 ${question}, avec ton build saignement [1].
 

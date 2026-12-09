@@ -9,7 +9,7 @@ const features: { title: string; text: string; tags: string[]; soon?: boolean }[
   { title: 'Sécurité', text: 'Connexions SSH, échecs de connexion, scans de ports, IP suspectes : l’historique des événements de tes machines.', tags: ['ssh', 'fail2ban', 'alertes'] },
   { title: 'Home Manager', text: 'CPU, RAM, disques, programmes gourmands, sauvegardes .zip planifiées et alertes de surcharge, en direct.', tags: ['cpu', 'ram', 'sauvegardes', 'alertes'] },
   { title: 'Stream Manager', text: 'Ta chaîne Twitch : live en cours, rediffusions, clips, audience de chaque session, planning et boîte à idées.', tags: ['twitch', 'planning', 'vod'] },
-  { title: 'Gaming Tracker', text: 'Bibliothèque Steam, temps de jeu, succès, objectifs, builds, et tutos écrits par ton IA à partir des meilleures vidéos et guides.', tags: ['steam', 'youtube', 'ia'] },
+  { title: 'Gaming Tracker', text: 'Bibliothèque Steam, temps de jeu, succès, objectifs, notes, et tutos écrits par ton IA à partir de tes notes, de tes objectifs et des meilleures vidéos et guides.', tags: ['steam', 'youtube', 'ia'] },
 ]
 
 // Captures de la démo (web/public/captures), refaites à chaque grosse version.

@@ -88,11 +88,11 @@ func TestLibrarySortAndStats(t *testing.T) {
 }
 
 func TestTutorialPrompt(t *testing.T) {
-	p := TutorialPrompt("ELDEN RING", 9000, "battre Malenia facilement", []Source{
+	p := TutorialPrompt("ELDEN RING", 9000, "battre Malenia facilement", []Goal{{Title: "Battre Malenia"}, {Title: "100 h", TargetHours: 100, Done: true}}, []Source{
 		{Kind: "note", Title: "Mon build saignement", Description: "Rivers of Blood, 60 arcane"},
 		{Kind: "youtube", Title: "Malenia cheese", Author: "Chaîne", Score: 12000, URL: "https://youtu.be/x"},
 	})
-	for _, want := range []string{"ELDEN RING", "150 h", "[1] (build / note du joueur) Mon build saignement", "Rivers of Blood", "[2] (vidéo YouTube) Malenia cheese · Chaîne · 12000 avis positifs"} {
+	for _, want := range []string{"ELDEN RING", "150 h", "[1] (note du joueur) Mon build saignement", "- Battre Malenia (en cours)", "- 100 h (atteint), 100 h visées", "Rivers of Blood", "[2] (vidéo YouTube) Malenia cheese · Chaîne · 12000 avis positifs"} {
 		if !strings.Contains(p, want) {
 			t.Errorf("il manque %q dans :\n%s", want, p)
 		}

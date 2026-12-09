@@ -323,7 +323,7 @@ func (m *Module) Search(ctx context.Context, appID int, query, gameName string) 
 		r.Links["guides"] = SteamGuidesURL(appID, query)
 	}
 
-	// Mes builds et notes sur ce jeu
+	// Mes notes sur ce jeu (affichées pour info : l'IA les reçoit toutes d'office)
 	if m.store != nil {
 		notes, _ := m.store.Notes(ctx)
 		for _, n := range notes {
@@ -372,20 +372,35 @@ func (m *Module) Search(ctx context.Context, appID int, query, gameName string) 
 }
 
 const tutorSystem = `Tu es un coach de jeux vidéo francophone. Tu écris des tutoriels détaillés, concrets et fiables, en Markdown (titres ##, listes, **gras**).
-Appuie-toi d'abord sur les sources fournies (builds et notes du joueur, guides Steam, vidéos YouTube) et cite-les avec leur numéro, par exemple [2].
+Appuie-toi d'abord sur les sources fournies (notes du joueur : build, stratégie, mémo ; guides Steam, vidéos YouTube) et cite-les avec leur numéro, par exemple [2].\nTiens compte des objectifs du joueur et de ce que ses notes disent de son équipement : le tuto doit partir de là où il en est.
 Pour les vidéos, tu ne vois que le titre et la description : ne prétends pas avoir regardé la vidéo.
 Si une information manque dans les sources et que tu n'en es pas sûr, dis-le plutôt que d'inventer des chiffres, des noms d'objets ou des emplacements.
 Adapte le niveau au temps de jeu du joueur. Termine par la liste des sources utilisées.`
 
 // TutorialPrompt construit la demande envoyée à l'IA (séparé pour être testé).
-func TutorialPrompt(game string, playMinutes int, question string, sources []Source) string {
+func TutorialPrompt(game string, playMinutes int, question string, goals []Goal, sources []Source) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Jeu : %s\n", game)
 	if playMinutes > 0 {
 		fmt.Fprintf(&b, "Temps de jeu du joueur : %d h\n", playMinutes/60)
 	}
-	fmt.Fprintf(&b, "Demande : %s\n\nSources choisies par le joueur :\n", question)
-	labels := map[string]string{"note": "build / note du joueur", "guide": "guide Steam", "youtube": "vidéo YouTube"}
+	fmt.Fprintf(&b, "Demande : %s\n", question)
+	if len(goals) > 0 {
+		b.WriteString("\nObjectifs du joueur sur ce jeu (adapte le tuto à ceux qui sont en cours) :\n")
+		for _, g := range goals {
+			state := "en cours"
+			if g.Done {
+				state = "atteint"
+			}
+			fmt.Fprintf(&b, "- %s (%s)", g.Title, state)
+			if g.TargetHours > 0 {
+				fmt.Fprintf(&b, ", %d h visées", g.TargetHours)
+			}
+			b.WriteString("\n")
+		}
+	}
+	b.WriteString("\nSources (notes du joueur, puis sources choisies) :\n")
+	labels := map[string]string{"note": "note du joueur", "guide": "guide Steam", "youtube": "vidéo YouTube"}
 	for i, s := range sources {
 		fmt.Fprintf(&b, "\n[%d] (%s) %s", i+1, labels[s.Kind], s.Title)
 		if s.Author != "" && s.Kind != "note" {
@@ -540,16 +555,28 @@ func (m *Module) Routes(add func(string, http.HandlerFunc)) {
 			httpx.Error(w, http.StatusBadRequest, "une question (500 caractères max) et 12 sources au plus")
 			return
 		}
-		// Les notes sont relues en base : l'IA reçoit le build complet, pas un extrait.
+		// Les notes du joueur sur ce jeu sont toutes ajoutées d'office, en entier et en tête
+		// (relues en base) : plus besoin de les cocher. Les sources web cochées suivent.
+		sources := []Source{}
 		notes, _ := m.store.Notes(r.Context())
-		for i, s := range in.Sources {
-			in.Sources[i].Description = clip(s.Description, 1500)
-			if s.Kind == "note" {
-				for _, n := range notes {
-					if n.ID == s.ID {
-						in.Sources[i].Description = clip(n.Content, 6000)
-					}
-				}
+		for _, n := range notes {
+			if n.AppID == in.AppID {
+				sources = append(sources, Source{Kind: "note", ID: n.ID, Title: n.Title, Author: "moi", Description: clip(n.Content, 6000), Published: n.UpdatedAt.Format(time.RFC3339)})
+			}
+		}
+		for _, s := range in.Sources {
+			if s.Kind != "note" {
+				s.Description = clip(s.Description, 1500)
+				sources = append(sources, s)
+			}
+		}
+		in.Sources = sources
+		// Les objectifs du joueur sur ce jeu orientent le tuto (« battre Malenia »…).
+		goals := []Goal{}
+		all, _ := m.store.Goals(r.Context())
+		for _, g := range all {
+			if g.AppID == in.AppID {
+				goals = append(goals, g)
 			}
 		}
 		m.mu.Lock()
@@ -559,7 +586,7 @@ func (m *Module) Routes(add func(string, http.HandlerFunc)) {
 		if game == "" {
 			game = m.gameName(in.AppID)
 		}
-		text, err := ai.Generate(r.Context(), tutorSystem, TutorialPrompt(game, m.playtime(in.AppID), in.Question, in.Sources))
+		text, err := ai.Generate(r.Context(), tutorSystem, TutorialPrompt(game, m.playtime(in.AppID), in.Question, goals, in.Sources))
 		if err != nil {
 			httpx.Error(w, http.StatusBadGateway, err.Error())
 			return
@@ -614,9 +641,7 @@ func (m *Module) Routes(add func(string, http.HandlerFunc)) {
 			return
 		}
 		n.Title, n.Content = strings.TrimSpace(n.Title), strings.TrimSpace(n.Content)
-		if n.Kind != "build" {
-			n.Kind = "note"
-		}
+		n.Kind = "note" // une seule catégorie depuis la v0.8.1 (avant : « build » ou « note »)
 		if n.Title == "" || len(n.Title) > 140 || len(n.Content) > 20000 {
 			httpx.Error(w, http.StatusBadRequest, "titre obligatoire, texte de 20 000 caractères max")
 			return

@@ -356,7 +356,7 @@ export interface Game {
   headerUrl: string
 }
 export interface Goal { id: string; appId: number; title: string; targetHours: number; done: boolean; doneAt: string | null; createdAt: string }
-export interface GameNote { id: string; appId: number; kind: 'build' | 'note'; title: string; content: string; updatedAt: string }
+export interface GameNote { id: string; appId: number; kind: 'note'; title: string; content: string; updatedAt: string }
 export interface ResearchSource {
   kind: 'youtube' | 'guide' | 'note'
   id: string

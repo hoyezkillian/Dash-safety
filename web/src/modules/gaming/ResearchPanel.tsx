@@ -1,37 +1,45 @@
 import { useState, type FormEvent } from 'react'
 import { Card } from '../../components/ui'
 import { generateTutorial, searchTutorials } from '../../core/api'
-import type { Game, ResearchSource, SearchResult, Tutorial } from '../../core/types'
+import type { Game, Goal, ResearchSource, SearchResult, Tutorial } from '../../core/types'
 import { compact } from './format'
 
-const kindLabel = { note: 'mon build', youtube: 'YouTube', guide: 'guide Steam' } as const
+const kindLabel = { note: 'ma note', youtube: 'YouTube', guide: 'guide Steam' } as const
 
 /**
- * Recherche de tutos sur un jeu : mes builds/notes, vidéos YouTube les plus aimées,
- * guides Steam les mieux notés. On coche des sources, puis l'IA branchée écrit un tuto.
+ * Recherche de tutos sur un jeu : vidéos YouTube les plus aimées et guides Steam les mieux
+ * notés, à cocher. L'IA reçoit en plus, d'office, toutes mes notes et mes objectifs sur ce jeu.
  */
-export function ResearchPanel({ game, aiReady, onTutorial }: { game: Game; aiReady: boolean; onTutorial: (t: Tutorial) => void }) {
+export function ResearchPanel({ game, goals, notes, aiReady, onTutorial }: { game: Game; goals: Goal[]; notes: number; aiReady: boolean; onTutorial: (t: Tutorial) => void }) {
   const [query, setQuery] = useState('')
   const [res, setRes] = useState<SearchResult | null>(null)
   const [picked, setPicked] = useState<Record<string, ResearchSource>>({})
   const [busy, setBusy] = useState<'search' | 'ai' | null>(null)
   const [err, setErr] = useState<string | null>(null)
 
-  const search = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!query.trim()) return
+  const open = goals.filter((g) => !g.done)
+
+  const run = async (q: string) => {
+    if (!q) return
     setBusy('search')
     setErr(null)
     try {
-      const r = await searchTutorials(game.appId, game.name, query.trim())
-      setRes(r)
-      // mes builds sont cochés d'office : c'est souvent ce qu'on veut donner à l'IA
-      setPicked(Object.fromEntries(r.notes.map((n) => [`${n.kind}:${n.id}`, n])))
+      setRes(await searchTutorials(game.appId, game.name, q))
+      setPicked({})
     } catch (e) {
       setErr((e as Error).message)
     } finally {
       setBusy(null)
     }
+  }
+  const search = (e: FormEvent) => {
+    e.preventDefault()
+    run(query.trim())
+  }
+  // Un clic sur un objectif lance la recherche dessus : pas besoin de retaper « battre Malenia ».
+  const searchGoal = (title: string) => {
+    setQuery(title)
+    run(title)
   }
 
   const generate = async () => {
@@ -92,18 +100,23 @@ export function ResearchPanel({ game, aiReady, onTutorial }: { game: Game; aiRea
         <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={game.appId === 1245620 ? 'ex. comment vaincre facilement Malenia' : 'boss, quête, build, succès…'} maxLength={300} aria-label="Recherche" />
         <button type="submit" className="button button-primary button-sm" disabled={busy !== null || !query.trim()}>{busy === 'search' ? 'Recherche…' : 'Chercher'}</button>
       </form>
+      {open.length > 0 && (
+        <p className="goal-chips small">
+          <span className="muted">Tes objectifs :</span>
+          {open.map((g) => <button key={g.id} type="button" className="kbd" disabled={busy !== null} onClick={() => searchGoal(g.title)}>{g.title}</button>)}
+        </p>
+      )}
       {err && <p className="small accent-text-warn" role="status">{err}</p>}
       {res && (
         <>
           {res.warnings.map((w) => <p key={w} className="muted small">{w}</p>)}
-          {group('Mes builds et notes', res.notes, 'Aucun build enregistré pour ce jeu : ajoute-le dans la fiche du jeu.')}
           {group('Vidéos YouTube les plus aimées', res.youtube, 'Aucune vidéo ici.', res.links.youtube)}
           {group('Guides Steam les mieux notés', res.guides, 'Aucun guide ici.', res.links.guides)}
           <div className="generate-row">
             <button type="button" className="button button-primary" disabled={busy !== null || !aiReady} onClick={generate}>
-              {busy === 'ai' ? 'Ton IA écrit le tuto…' : `Générer un tuto avec ${count} source${count > 1 ? 's' : ''}`}
+              {busy === 'ai' ? 'Ton IA écrit le tuto…' : count > 0 ? `Générer un tuto avec ${count} source${count > 1 ? 's' : ''} en plus` : 'Générer un tuto'}
             </button>
-            <span className="muted small">{aiReady ? 'L’IA reçoit ta question, tes builds et les titres et descriptions des sources cochées.' : 'Branche ton IA dans les réglages pour générer un tuto.'}</span>
+            <span className="muted small">{aiReady ? `L’IA reçoit ta question, tes ${notes} note${notes > 1 ? 's' : ''} et ${goals.length} objectif${goals.length > 1 ? 's' : ''} sur ce jeu, et les titres et descriptions des sources cochées.` : 'Branche ton IA dans les réglages pour générer un tuto.'}</span>
           </div>
         </>
       )}

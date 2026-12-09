@@ -1,16 +1,27 @@
 import { useState } from 'react'
-import { applyUpdate, useUpdate } from '../core/api'
+import { applyUpdate, isLive, useUpdate } from '../core/api'
 
-// Bouton « Mettre à jour » de la barre latérale : visible seulement quand une release
-// plus récente existe sur GitHub. L'agent télécharge, remplace son .exe et redémarre.
+// Bas de la barre latérale, juste au-dessus du trait : la version de Dash-safety, toujours
+// visible, et le bouton « Mettre à jour » quand une release plus récente existe sur GitHub.
+// L'agent télécharge alors le nouveau .exe, le met à la place de l'ancien et redémarre.
 export function UpdateButton() {
   const { data } = useUpdate()
   const [state, setState] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' })
-  if (!data || !data.supported) return null
+
+  // Site de démo : pas d'agent, on affiche la dernière version publiée au moment du build.
+  if (!isLive) {
+    return __APP_VERSION__ ? <p className="side-version">Dash-safety {__APP_VERSION__} · démo</p> : null
+  }
+  if (!data) return null
   const info = data
-  // À jour : une simple ligne, pour que la version soit toujours visible.
+
   if (!data.available) {
-    return <p className="side-version muted small">{data.current} · à jour</p>
+    const status = !data.supported ? 'développement' : data.error ? 'vérification impossible' : 'à jour'
+    return (
+      <p className="side-version" title={data.error || undefined}>
+        Dash-safety {data.current} · {status}
+      </p>
+    )
   }
 
   async function onClick() {

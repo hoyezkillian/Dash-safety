@@ -108,7 +108,7 @@ function StepContent({ step, status, twitch, gaming }: {
             <li><b>Sécurité</b> : connexions, ports ouverts, antivirus, pare-feu et journal Windows, avec un score de risque.</li>
             <li><b>Home Manager</b> : processeur, mémoire, disques, programmes gourmands et sauvegardes planifiées.</li>
             <li><b>Stream</b> : ta chaîne Twitch, tes lives, ton planning et tes idées.</li>
-            <li><b>Gaming</b> : ta bibliothèque Steam, tes objectifs, tes builds et des tutos écrits par ton IA.</li>
+            <li><b>Gaming</b> : ta bibliothèque Steam, tes objectifs, tes notes et des tutos écrits par ton IA à partir des deux.</li>
           </ul>
           <p className="muted small">Tout reste sur cette machine. Les clés et mots de passe que tu colles ici sont rangés dans ton dossier personnel et ne reviennent jamais dans la page.</p>
         </Card>
