@@ -9,6 +9,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -54,7 +55,10 @@ type Config struct {
 	Launcher       http.Handler   // fenêtre de choix, servie sur "/launcher" (optionnel)
 	Security       SecuritySource // module Sécurité (optionnel)
 	// Launch ouvre le dashboard en mode "app" ou "web" (optionnel, appelé par la fenêtre de choix)
-	Launch  func(mode string) error
+	Launch func(mode string) error
+	// OpenURL ouvre un lien externe dans le navigateur par défaut du PC (POST /api/open).
+	// Optionnel : absent en mode mot de passe, où la page peut être sur un autre appareil.
+	OpenURL func(url string) error
 	History HistorySource // historique SQLite (optionnel)
 	Alerts  AlertSettings // réglages des alertes Discord (optionnel)
 	// Elevate relance l'agent en administrateur (POST /api/elevate). Optionnel.
@@ -227,6 +231,30 @@ func NewHandler(src Source, cfg Config) http.Handler {
 		}))
 	}
 
+	if cfg.OpenURL != nil {
+		// La fenêtre « Application » (Edge --app) ouvrirait les liens dans Edge : la page
+		// demande à l'agent de les passer au navigateur par défaut. Seulement depuis ce PC.
+		mux.Handle("POST /api/open", guard(func(w http.ResponseWriter, r *http.Request) {
+			var in struct {
+				URL string `json:"url"`
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, 4096)
+			if err := json.NewDecoder(r.Body).Decode(&in); err != nil || !ExternalURL(in.URL) {
+				http.Error(w, `{"error":"http(s) link expected"}`, http.StatusBadRequest)
+				return
+			}
+			if !isLoopback(r.RemoteAddr) {
+				http.Error(w, `{"error":"only from this computer"}`, http.StatusForbidden)
+				return
+			}
+			if err := cfg.OpenURL(in.URL); err != nil {
+				http.Error(w, `{"error":"open failed"}`, http.StatusInternalServerError)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+		}))
+	}
+
 	if cfg.Elevate != nil {
 		mux.Handle("POST /api/elevate", guard(func(w http.ResponseWriter, r *http.Request) {
 			switch err := cfg.Elevate(); {
@@ -314,4 +342,23 @@ func writeJSON(w http.ResponseWriter, v any) {
 	if err := json.NewEncoder(w).Encode(v); err != nil {
 		log.Printf("encode json: %v", err)
 	}
+}
+
+// ExternalURL : un lien web absolu (http ou https, avec un hôte), rien d'autre. Évite qu'un
+// appel à /api/open lance un fichier local ou un protocole comme ms-settings: ou file:.
+func ExternalURL(raw string) bool {
+	if len(raw) > 2048 {
+		return false
+	}
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != "" && u.User == nil
+}
+
+func isLoopback(remoteAddr string) bool {
+	host, _, err := net.SplitHostPort(remoteAddr)
+	if err != nil {
+		host = remoteAddr
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

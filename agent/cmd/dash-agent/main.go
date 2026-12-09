@@ -228,6 +228,13 @@ func main() {
 		uiToken, launcherUI = "", nil
 	}
 
+	// Liens externes vers le navigateur par défaut, sauf en mode mot de passe (la page peut
+	// alors être sur un téléphone : ouvrir un onglet sur le PC n'aurait pas de sens).
+	var openURL func(string) error
+	if !passwordMode {
+		openURL = launcher.OpenBrowser
+	}
+
 	srv := &http.Server{
 		Handler: api.NewHandler(collector, api.Config{
 			Token:          token,
@@ -243,6 +250,7 @@ func main() {
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},
+			OpenURL: openURL,
 			Elevate: func() error {
 				// Avec DASH_TOKEN, la copie admin (lancée par Windows, sans nos variables
 				// d'environnement) n'aurait pas le même jeton : on ne propose pas la relance.
