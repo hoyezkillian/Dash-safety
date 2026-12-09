@@ -408,14 +408,16 @@ func isLoopback(addr string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-// startUI ouvre le dashboard dans le navigateur par défaut (Chrome, Firefox, Edge…), comme
-// un site normal : onglets, favoris, gestionnaire de mots de passe de l'utilisateur.
-// DASH_OPEN=app garde l'ancienne fenêtre d'application (Edge/Chrome --app) pour qui la veut.
+// startUI ouvre la fenêtre de choix « Application / Navigateur ».
+// Sans navigateur Chromium (Chrome, Edge…), ou avec DASH_OPEN, on ouvre directement le dashboard.
 func startUI(url string) {
 	var err error
-	if os.Getenv("DASH_OPEN") == "app" {
-		err = launcher.Open(launcher.ModeApp, url)
-	} else {
+	switch mode := os.Getenv("DASH_OPEN"); {
+	case mode == "app" || mode == "web":
+		err = launcher.Open(launcher.Mode(mode), url)
+	case launcher.CanOpenApp():
+		err = launcher.OpenAppWindow(url+"/launcher", 980, 640)
+	default:
 		err = launcher.OpenBrowser(url)
 	}
 	if err != nil {

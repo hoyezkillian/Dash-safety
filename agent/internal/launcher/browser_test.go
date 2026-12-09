@@ -16,3 +16,17 @@ func TestAppArgs(t *testing.T) {
 		t.Error("pas de --user-data-dir sans dossier")
 	}
 }
+
+func TestCommandExe(t *testing.T) {
+	for cmd, want := range map[string]string{
+		`"C:\Program Files\Google\Chrome\Application\chrome.exe" --single-argument %1`:        `C:\Program Files\Google\Chrome\Application\chrome.exe`,
+		`"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --single-argument %1`: `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`,
+		`"C:\Program Files\Mozilla Firefox\firefox.exe" -osint -url "%1"`:                     "",
+		`C:\Users\x\AppData\Local\BraveSoftware\Brave-Browser\Application\brave.exe -- "%1"`:  `C:\Users\x\AppData\Local\BraveSoftware\Brave-Browser\Application\brave.exe`,
+		"": "",
+	} {
+		if got := commandExe(cmd); got != want {
+			t.Errorf("commandExe(%q) = %q, attendu %q", cmd, got, want)
+		}
+	}
+}

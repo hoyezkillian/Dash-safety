@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 )
 
 // Mode : comment ouvrir le dashboard.
@@ -21,8 +22,13 @@ const (
 	ModeWeb Mode = "web" // onglet dans le navigateur par défaut
 )
 
-// chromiumPath cherche Edge ou Chrome. Renvoie "" si aucun n'est trouvé.
+// chromiumPath choisit le navigateur de la fenêtre « Application » : le navigateur par
+// défaut s'il sait faire --app (Chrome, Edge, Brave, Vivaldi), sinon Edge ou Chrome.
+// Renvoie "" si aucun n'est trouvé.
 func chromiumPath() string {
+	if p := defaultChromium(); p != "" {
+		return p
+	}
 	var candidates []string
 	switch runtime.GOOS {
 	case "windows":
@@ -92,6 +98,27 @@ func profileDir() string {
 		return ""
 	}
 	return p
+}
+
+// commandExe extrait le programme d'une commande du registre, par exemple
+// "C:\Program Files\Google\Chrome\Application\chrome.exe" --single-argument %1,
+// et le garde seulement si c'est un navigateur Chromium (qui comprend --app).
+func commandExe(cmd string) string {
+	cmd = strings.TrimSpace(cmd)
+	var exe string
+	if strings.HasPrefix(cmd, `"`) {
+		if end := strings.Index(cmd[1:], `"`); end >= 0 {
+			exe = cmd[1 : end+1]
+		}
+	} else if i := strings.Index(strings.ToLower(cmd), ".exe"); i >= 0 {
+		exe = cmd[:i+4]
+	}
+	base := strings.ToLower(exe[strings.LastIndexAny(exe, `\/`)+1:])
+	switch base {
+	case "chrome.exe", "msedge.exe", "brave.exe", "vivaldi.exe":
+		return exe
+	}
+	return ""
 }
 
 // OpenBrowser ouvre url dans le navigateur par défaut.

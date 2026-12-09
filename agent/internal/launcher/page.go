@@ -29,9 +29,12 @@ const pageHTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dash-safety</title>
+<title>Lancement · Dash-safety</title>
 <link rel="icon" href="/favicon.svg">
-<script>/*CONFIG*/document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem('theme')}catch{}})()||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')</script>
+<meta name="theme-color" content="#0b0b0a">
+<script>/*CONFIG*/document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem('theme')}catch{}})()||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')
+// barre de titre de la fenêtre (Chrome/Edge --app) dans la couleur du fond, comme l'outil
+document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme==='light'?'#f4f3ee':'#0b0b0a'</script>
 <style>
 :root{color-scheme:dark;--bg:#0b0b0a;--panel:#121211;--panel-2:#191918;--fg:#ecebe4;--dim:#8f8f88;--rule:#262624;--green:#c8f56c;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"JetBrains Mono",Consolas,monospace}
 :root[data-theme=light]{color-scheme:light;--bg:#f4f3ee;--panel:#fbfaf6;--panel-2:#ebe9e2;--fg:#151514;--dim:#64645e;--rule:#dad9d1;--green:#3d6b00}
