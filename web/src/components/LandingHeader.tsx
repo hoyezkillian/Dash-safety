@@ -1,6 +1,7 @@
 // En-tête du site public : liens d'ancre + boutons « Tester » et « Ouvrir la démo », comme Hermes.
 import { IconGithub, IconMoon, IconSun } from './icons'
 import { useTheme } from './theme'
+import { logoUrl } from './logo'
 
 export function LandingHeader() {
   const [theme, toggle] = useTheme()
@@ -12,7 +13,7 @@ export function LandingHeader() {
     <header className="site-header">
       <div className="wrap header-inner">
         <a className="brand" href="#/">
-          <span className="brand-mark" aria-hidden>DS</span>Dash-safety
+          <img className="brand-mark" src={logoUrl} alt="" />Dash-safety
         </a>
         <nav className="site-nav" aria-label="Sur cette page">
           <a href="#fonctionnalites" onClick={go('fonctionnalites')}>Fonctionnalités</a>

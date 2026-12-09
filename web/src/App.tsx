@@ -10,7 +10,7 @@ import { SecurityPage } from './modules/security/SecurityPage'
 import { GamingPage } from './modules/gaming/GamingPage'
 import { StreamPage } from './modules/stream/StreamPage'
 import { SetupPage } from './modules/setup/SetupPage'
-import { setupSeen } from './modules/setup/steps'
+import { WelcomeDialog } from './modules/setup/WelcomeDialog'
 import { TitleBar } from './components/TitleBar'
 
 export type Route = 'landing' | 'overview' | 'security' | 'home' | 'stream' | 'gaming' | 'setup'
@@ -21,9 +21,7 @@ const routes: Route[] = ['overview', 'security', 'home', 'stream', 'gaming', 'se
 function readRoute(): Route {
   const r = window.location.hash.replace('#/', '') as Route
   if (routes.includes(r)) return r
-  if (!isLive) return 'landing'
-  // Tout premier lancement de l'application : l'assistant s'ouvre une fois.
-  return setupSeen() ? 'overview' : 'setup'
+  return isLive ? 'overview' : 'landing'
 }
 
 export default function App() {
@@ -95,6 +93,7 @@ function Dashboard() {
           {route === 'setup' && <SetupPage />}
         </div>
       </main>
+      {isLive && route !== 'setup' && <WelcomeDialog />}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDone, markSetupSeen, progress, setupSeen, type SetupStatus } from './steps'
+import { closeWelcome, isDone, markSetupSeen, progress, setupSeen, shouldShowWelcome, type SetupStatus } from './steps'
 
 const base: SetupStatus = { admin: false, adminSupported: true, discord: false, twitch: false, steam: true, ai: false }
 
@@ -25,5 +25,23 @@ describe('assistant de premier lancement', () => {
     expect(setupSeen(storage)).toBe(false)
     markSetupSeen(storage)
     expect(setupSeen(storage)).toBe(true)
+  })
+})
+
+describe('fenêtre de bienvenue', () => {
+  const store = () => {
+    const m = new Map<string, string>()
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
+  }
+  it('revient à chaque démarrage tant que « ne plus afficher » n’est pas coché', () => {
+    const local = store()
+    let session = store()
+    expect(shouldShowWelcome(local, session)).toBe(true)
+    closeWelcome(false, local, session)
+    expect(shouldShowWelcome(local, session)).toBe(false) // même fenêtre
+    session = store() // nouveau démarrage
+    expect(shouldShowWelcome(local, session)).toBe(true)
+    closeWelcome(true, local, session)
+    expect(shouldShowWelcome(local, store())).toBe(false)
   })
 })

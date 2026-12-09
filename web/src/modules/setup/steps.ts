@@ -51,3 +51,33 @@ export function markSetupSeen(storage: Pick<Storage, 'setItem'> = localStorage) 
     /* rien à faire */
   }
 }
+
+// Fenêtre de bienvenue : elle s'affiche à chaque démarrage de l'appli (une fois par fenêtre),
+// jusqu'à ce qu'on coche « Ne plus afficher au démarrage ».
+const HIDE = 'dash.welcome.hidden'
+const SHOWN = 'dash.welcome.shown'
+
+export function shouldShowWelcome(
+  local: Pick<Storage, 'getItem'> = localStorage,
+  session: Pick<Storage, 'getItem'> = sessionStorage,
+): boolean {
+  try {
+    return local.getItem(HIDE) !== '1' && session.getItem(SHOWN) !== '1'
+  } catch {
+    return false
+  }
+}
+
+export function closeWelcome(
+  hideForever: boolean,
+  local: Pick<Storage, 'setItem' | 'removeItem'> = localStorage,
+  session: Pick<Storage, 'setItem'> = sessionStorage,
+) {
+  try {
+    session.setItem(SHOWN, '1')
+    if (hideForever) local.setItem(HIDE, '1')
+    else local.removeItem(HIDE)
+  } catch {
+    /* stockage bloqué : rien à retenir */
+  }
+}

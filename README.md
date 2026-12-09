@@ -14,7 +14,7 @@ Tout-en-un et auto-hébergé : sécurité, gestion de serveur (Home Manager), Tw
 ## Utiliser Dash-safety (sans rien installer)
 
 1. Va sur la page [**Releases**](https://github.com/hoyezkillian/Dash-safety/releases/latest).
-2. Télécharge le fichier de ton système (Windows : `dash-safety-windows-amd64.exe`).
+2. Télécharge le fichier de ton système (Windows : `Dash-safety.exe`).
 3. Double-clique dessus : une petite fenêtre te demande comment l'ouvrir.
    - **Application** : le dashboard s'ouvre dans sa propre fenêtre, comme un logiciel (avec ton navigateur par défaut s'il s'agit de Chrome, Edge ou Brave, dans un profil à part, sans ton compte).
    - **Navigateur** : il s'ouvre dans un onglet de ton navigateur habituel.

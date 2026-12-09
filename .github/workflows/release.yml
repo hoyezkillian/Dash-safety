@@ -40,12 +40,15 @@ jobs:
           TAG: ${{ inputs.version || github.ref_name }}
         run: |
           # --target crée le tag sur ce commit s'il n'existe pas encore
+          # Même binaire sous un nom plus lisible pour les nouveaux utilisateurs Windows.
+          # L'ancien nom reste : c'est celui que cherche la mise à jour intégrée.
+          cp dist/dash-safety-windows-amd64.exe dist/Dash-safety.exe
           gh release create "$TAG" dist/* \
             --target "$GITHUB_SHA" \
             --title "Dash-safety $TAG" \
             --notes "Télécharge le fichier de ton système, puis double-clique dessus : le dashboard s'ouvre dans ton navigateur.
 
-          - **Windows** : dash-safety-windows-amd64.exe
+          - **Windows** : Dash-safety.exe
           - **Linux** (PC, serveur) : dash-safety-linux-amd64
           - **Raspberry Pi / ARM** : dash-safety-linux-arm64
           - **Mac (Apple Silicon)** : dash-safety-darwin-arm64"

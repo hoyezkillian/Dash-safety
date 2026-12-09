@@ -6,6 +6,7 @@ import { IconGamepad, IconGrid, IconHome, IconLock, IconMoon, IconServer, IconSh
 import { useTheme } from './theme'
 import { InstallButton } from './InstallButton'
 import { UpdateButton } from './UpdateButton'
+import { logoUrl } from './logo'
 
 const items: { route: Route; label: string; icon: ReactNode; soon?: boolean }[] = [
   { route: 'overview', label: 'Vue d’ensemble', icon: <IconGrid /> },
@@ -20,7 +21,7 @@ export function Sidebar({ current }: { current: Route }) {
   return (
     <aside className="sidebar">
       <a className="side-brand" href={isLive ? '#/overview' : '#/'}>
-        <span className="brand-mark" aria-hidden>DS</span>
+        <img className="brand-mark" src={logoUrl} alt="" />
         <span>Dash-safety</span>
       </a>
       <nav aria-label="Modules">

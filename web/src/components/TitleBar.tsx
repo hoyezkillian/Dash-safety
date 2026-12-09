@@ -3,11 +3,12 @@
 // réduire/agrandir/fermer : c'est la page qui dessine le reste de la barre, aux couleurs
 // de l'outil. Dans un onglet normal, cette barre est masquée (voir index.css).
 import { isLive } from '../core/api'
+import { logoUrl } from './logo'
 
 export function TitleBar({ page }: { page: string }) {
   return (
     <header className="titlebar" aria-hidden>
-      <span className="brand-mark">DS</span>
+      <img className="brand-mark" src={logoUrl} alt="" />
       <span className="titlebar-name">Dash-safety</span>
       <span className="titlebar-page">/ {page}</span>
       <span className="titlebar-status">

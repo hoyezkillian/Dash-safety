@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { AsciiBackdrop } from '../../components/AsciiBackdrop'
 import { login } from '../../core/api'
 import { lockArt } from '../security/lockArt'
+import { logoUrl } from '../../components/logo'
 
 // Écran de connexion (mode mot de passe, quand le dashboard est ouvert depuis le réseau).
 // Le mot de passe part une seule fois vers l'agent, qui répond par un cookie de session.
@@ -31,7 +32,7 @@ export function LoginPage({ onDone }: { onDone: () => void }) {
     <main className="login" id="contenu">
       <AsciiBackdrop art={lockArt} />
       <form className="login-card" onSubmit={submit}>
-        <span className="brand-mark" aria-hidden>DS</span>
+        <img className="brand-mark" src={logoUrl} alt="" />
         <h1>Dash-safety</h1>
         <p className="muted small">Accès protégé. Entre le mot de passe défini avec <span className="mono">dash-agent -set-password</span>.</p>
         <label className="sr-only" htmlFor="pw">Mot de passe</label>

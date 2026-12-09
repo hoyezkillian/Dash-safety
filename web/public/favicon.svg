@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#0b0b0a" stroke="#c8f56c" stroke-width="1.5"/><text x="16" y="20.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="600" fill="#c8f56c">DS</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#121211"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="55.5" fill="none" stroke="#2e2e2b" stroke-width="1"/>
+  <path d="M128 40 58 66v52c0 44 29 80 70 94 41-14 70-50 70-94V66l-70-26Z" fill="none" stroke="#ecebe4" stroke-width="12" stroke-linejoin="round"/>
+  <text x="128" y="146" text-anchor="middle" font-family="DejaVu Sans Mono, Consolas, monospace" font-weight="700" font-size="58" fill="#ecebe4">DS</text>
+  <circle cx="196" cy="196" r="18" fill="#c8f56c" stroke="#121211" stroke-width="8"/>
+</svg>
