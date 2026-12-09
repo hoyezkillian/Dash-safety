@@ -48,6 +48,7 @@ import (
 	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
 	"github.com/hoyezkillian/dash-safety/agent/internal/api"
 	"github.com/hoyezkillian/dash-safety/agent/internal/auth"
+	"github.com/hoyezkillian/dash-safety/agent/internal/console"
 	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
 	"github.com/hoyezkillian/dash-safety/agent/internal/gaming"
 	"github.com/hoyezkillian/dash-safety/agent/internal/history"
@@ -55,6 +56,7 @@ import (
 	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
+	"github.com/hoyezkillian/dash-safety/agent/internal/tray"
 	"github.com/hoyezkillian/dash-safety/agent/internal/twitch"
 	"github.com/hoyezkillian/dash-safety/agent/internal/update"
 	"github.com/hoyezkillian/dash-safety/agent/internal/webui"
@@ -72,6 +74,9 @@ func main() {
 	restart := flag.Bool("restart", false, "relance (en admin) : attendre que le port se libère")
 	setPassword := flag.Bool("set-password", false, "définir le mot de passe de connexion, puis quitter")
 	flag.Parse()
+	// Sous Windows, pas de fenêtre noire : on écrit dans le terminal s'il y en a un
+	// (lancement depuis PowerShell), et -set-password en ouvre un pour poser sa question.
+	console.Attach(*setPassword)
 	addr, tokenFile := *addrFlag, *tokenFlag
 	origins := strings.Split(envOr("DASH_ALLOWED_ORIGINS", "http://localhost:5173"), ",")
 	dataDir := envOr("DASH_DATA_DIR", filepath.Dir(tokenFile))
@@ -114,7 +119,11 @@ func main() {
 	if err != nil {
 		if isLoopback(addr) && !*restart {
 			fmt.Println("Dash-safety semble déjà lancé : ouverture du dashboard.")
-			_ = launcher.OpenBrowser("http://" + addr)
+			if passwordMode {
+				_ = launcher.OpenBrowser("http://" + addr)
+			} else {
+				startUI("http://" + addr)
+			}
 			return
 		}
 		fail("impossible d'écouter sur %s : %v", addr, err)
@@ -211,7 +220,6 @@ func main() {
 	}()
 	updateMod := &update.Module{Version: version, Restart: func(exe string) error {
 		cmd := exec.Command(exe, "-restart", "-addr", addr, "-token-file", tokenFile)
-		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		if err := cmd.Start(); err != nil {
 			return err
 		}
@@ -281,8 +289,30 @@ func main() {
 	fmt.Println()
 	fmt.Println("  Dash-safety est lancé.")
 	fmt.Printf("  Dashboard : %s\n", url)
-	fmt.Println("  Laisse cette fenêtre ouverte. Ferme-la (ou Ctrl + C) pour arrêter.")
+	fmt.Println("  Pour l'arrêter : clic droit sur son icône près de l'horloge > Quitter (ou Ctrl + C ici).")
 	fmt.Println()
+
+	// Icône près de l'horloge Windows : clic = rouvrir le dashboard, clic droit = Quitter.
+	notice := "Dash-safety tourne en arrière-plan. Retrouve-le ici, près de l'horloge : clic pour l'ouvrir, clic droit pour le quitter."
+	if *restart {
+		notice = "" // relance (admin, mise à jour) : l'utilisateur sait déjà où il est
+	}
+	trayDone := make(chan struct{})
+	go func() {
+		defer close(trayDone)
+		tray.Run(ctx, tray.Options{
+			Tooltip: "Dash-safety " + version,
+			Notice:  notice,
+			OnOpen: func() {
+				if passwordMode {
+					_ = launcher.OpenBrowser(url)
+				} else {
+					startUI(url)
+				}
+			},
+			OnQuit: stop,
+		})
+	}()
 
 	// Lors d'une relance, la page déjà ouverte se reconnecte : pas de nouvelle fenêtre.
 	if os.Getenv("DASH_NO_BROWSER") != "1" && !*restart && !passwordMode {
@@ -294,6 +324,11 @@ func main() {
 
 	if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		fail("%v", err)
+	}
+	// Laisser l'icône se retirer de la zone de notification avant de quitter.
+	select {
+	case <-trayDone:
+	case <-time.After(2 * time.Second):
 	}
 }
 
@@ -428,7 +463,9 @@ func startUI(url string) {
 // fail affiche l'erreur et attend Entrée : en double-clic, la fenêtre ne se ferme pas avant qu'on ait pu lire.
 func fail(format string, args ...any) {
 	log.Printf(format, args...)
-	if runtime.GOOS == "windows" {
+	// Sans terminal (double-clic sur le .exe), l'erreur s'affiche dans une boîte de dialogue.
+	console.Alert("Dash-safety", fmt.Sprintf(format, args...))
+	if runtime.GOOS == "windows" && term.IsTerminal(int(os.Stdin.Fd())) {
 		fmt.Println("Appuie sur Entrée pour fermer.")
 		_, _ = fmt.Scanln()
 	}

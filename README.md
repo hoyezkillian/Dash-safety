@@ -20,7 +20,7 @@ Tout-en-un et auto-hébergé : sécurité, gestion de serveur (Home Manager), Tw
    - **Navigateur** : il s'ouvre dans un onglet de ton navigateur habituel.
 4. Option, avec Chrome ou Edge : « Installer l'appli » en bas du menu en fait une appli installée, avec son icône dans la barre des tâches et une barre de titre Windows dessinée aux couleurs de l'outil.
 
-Laisse la petite fenêtre ouverte tant que tu utilises le dashboard. Windows peut afficher « Windows a protégé votre ordinateur » la première fois (le fichier n'est pas signé) : clique sur *Informations complémentaires* puis *Exécuter quand même*.
+Dash-safety tourne ensuite en arrière-plan, sans fenêtre noire : son icône (un bouclier « DS ») apparaît près de l'horloge Windows. Clic dessus pour rouvrir le dashboard, clic droit > Quitter pour l'arrêter. Windows peut afficher « Windows a protégé votre ordinateur » la première fois (le fichier n'est pas signé) : clique sur *Informations complémentaires* puis *Exécuter quand même*.
 
 Démo en ligne (données fictives) : https://hoyezkillian.github.io/Dash-safety/
 
