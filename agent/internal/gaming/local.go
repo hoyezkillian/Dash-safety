@@ -37,6 +37,8 @@ type Game struct {
 	Playtime2Weeks  int        `json:"playtime2WeeksMinutes"`
 	LastPlayed      *time.Time `json:"lastPlayed"`
 	HeaderURL       string     `json:"headerUrl"`
+
+	installDir string // dossier du jeu sur le disque, pour reconnaître son processus
 }
 
 // LocalSteam : ce qu'on a trouvé sur le disque.
@@ -135,6 +137,9 @@ func ReadLocal(root, steamID string) LocalSteam {
 			size, _ := strconv.ParseInt(st.Str("SizeOnDisk"), 10, 64)
 			g := ls.game(id)
 			g.Name, g.Installed, g.SizeBytes = st.Str("name"), true, size
+			if dir := st.Str("installdir"); dir != "" {
+				g.installDir = filepath.Join(lib, "steamapps", "common", dir)
+			}
 		}
 	}
 

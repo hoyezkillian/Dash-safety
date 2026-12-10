@@ -212,6 +212,15 @@ func main() {
 		log.Printf("gaming : %v", err)
 	}
 	go gamingMod.Run(ctx)
+	// Sessions de jeu : détectées toutes seules, avec la charge du PC pendant la partie.
+	go gamingMod.TrackSessions(ctx, func() (float64, float64) {
+		mt := collector.Metrics()
+		ram := 0.0
+		if mt.RAMTotalGB > 0 {
+			ram = mt.RAMUsedGB / mt.RAMTotalGB * 100
+		}
+		return mt.CPUPercent, ram
+	})
 
 	// Mise à jour depuis l'interface : la nouvelle version reprend le port, le jeton et les droits.
 	go func() {

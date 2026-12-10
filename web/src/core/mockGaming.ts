@@ -1,5 +1,6 @@
 // Données fictives du Gaming Tracker (site de démo) : bibliothèque, build Elden Ring, recherche et tuto d'exemple.
-import type { GamingOverview, SearchResult, Tutorial } from './types'
+import { weekStats } from '../modules/gaming/sessions'
+import type { GameSession, GamingOverview, SearchResult, Tutorial } from './types'
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
 const header = (id: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/header.jpg`
@@ -27,6 +28,21 @@ Armure
 Fiole : Fiole de salut miraculeux
 Avant un boss : Serment doré + Flamme renforce-moi, puis on enchaîne pour déclencher le saignement.`
 
+// Parties de la démo : une en cours, les autres ces derniers jours.
+const session = (appId: number, name: string, startH: number, minutes: number, cpu: number, gpu: number, temp: number, live = false): GameSession => ({
+  id: `s${appId}-${startH}`, appId, name, start: ago(startH), end: live ? ago(0) : ago(startH - minutes / 60), minutes, live,
+  cpuAvg: cpu, cpuMax: Math.min(100, cpu + 22), ramMax: 58, gpuAvg: gpu, gpuMax: Math.min(100, gpu + 6), gpuTempMax: temp,
+})
+const sessions = [
+  session(1245620, 'ELDEN RING', 1.2, 72, 38, 91, 71, true),
+  session(1245620, 'ELDEN RING', 20, 134, 41, 93, 73),
+  session(1145350, 'Hades II', 46, 48, 22, 54, 62),
+  session(1245620, 'ELDEN RING', 70, 95, 40, 92, 72),
+  session(1966720, 'Lethal Company', 98, 186, 31, 67, 66),
+  session(1145350, 'Hades II', 140, 64, 23, 55, 61),
+  session(1245620, 'ELDEN RING', 190, 121, 42, 92, 74),
+]
+
 export const gamingOverview: GamingOverview = {
   steam: {
     found: true, path: 'C:\\Program Files (x86)\\Steam',
@@ -52,6 +68,9 @@ export const gamingOverview: GamingOverview = {
   ],
   notes: [{ id: 'n1', appId: 1245620, kind: 'note', title: 'Build saignement Mid game / NG+', content: eldenBuild, updatedAt: ago(48) }],
   tutorials: [],
+  sessions,
+  current: sessions[0],
+  sessionStats: weekStats(sessions, new Date()),
   error: '',
   updatedAt: ago(0),
 }

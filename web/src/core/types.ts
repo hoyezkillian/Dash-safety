@@ -376,6 +376,26 @@ export interface Achievement { apiName: string; name: string; description: strin
 export type AiKind = '' | 'anthropic' | 'openai'
 export interface GamingSettings { steamKey: boolean; steamId: string; youtubeKey: boolean; aiKind: AiKind; aiBaseUrl: string; aiModel: string; aiKeySet: boolean; aiReady: boolean }
 
+/** Partie détectée toute seule (agent/internal/gaming/sessions.go) */
+export interface GameSession {
+  id: string
+  appId: number
+  name: string
+  start: string
+  end: string
+  minutes: number
+  live: boolean
+  cpuAvg: number
+  cpuMax: number
+  /** en % */
+  ramMax: number
+  /** null sans carte NVIDIA */
+  gpuAvg: number | null
+  gpuMax: number | null
+  gpuTempMax: number | null
+}
+export interface SessionStats { weekMinutes: number; weekSessions: number; topGame: string; daysMinutes: number[] }
+
 export interface GamingOverview {
   steam: {
     found: boolean
@@ -392,6 +412,9 @@ export interface GamingOverview {
   goals: Goal[]
   notes: GameNote[]
   tutorials: Tutorial[]
+  sessions: GameSession[]
+  current: GameSession | null
+  sessionStats: SessionStats
   error: string
   updatedAt: string | null
 }

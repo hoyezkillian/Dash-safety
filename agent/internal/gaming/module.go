@@ -68,8 +68,12 @@ type Overview struct {
 	Goals     []Goal         `json:"goals"`
 	Notes     []Note         `json:"notes"`
 	Tutorials []Tutorial     `json:"tutorials"`
-	Error     string         `json:"error"`
-	UpdatedAt *time.Time     `json:"updatedAt"`
+	// Sessions de jeu détectées (30 derniers jours), partie en cours en tête
+	Sessions     []Session    `json:"sessions"`
+	Current      *Session     `json:"current"`
+	SessionStats SessionStats `json:"sessionStats"`
+	Error        string       `json:"error"`
+	UpdatedAt    *time.Time   `json:"updatedAt"`
 }
 
 type Module struct {
@@ -84,6 +88,7 @@ type Module struct {
 	lastErr string
 	updated *time.Time
 	wake    chan struct{}
+	current *Session // partie en cours (sessions.go)
 }
 
 func New(settingsPath, dbPath string) (*Module, error) {
@@ -252,7 +257,7 @@ func (m *Module) public() PublicSettings {
 
 func (m *Module) Overview(ctx context.Context) Overview {
 	m.mu.Lock()
-	ov := Overview{Steam: m.steam, Settings: m.public(), Library: m.library, Error: m.lastErr, UpdatedAt: m.updated}
+	ov := Overview{Steam: m.steam, Settings: m.public(), Library: m.library, Error: m.lastErr, UpdatedAt: m.updated, Current: m.current}
 	m.mu.Unlock()
 	if ov.Library == nil {
 		ov.Library = []Game{}
@@ -261,8 +266,14 @@ func (m *Module) Overview(ctx context.Context) Overview {
 		ov.Steam.Users = []SteamUser{}
 	}
 	ov.Stats = ComputeStats(ov.Library, time.Now())
-	ov.Goals, ov.Notes, ov.Tutorials = []Goal{}, []Note{}, []Tutorial{}
+	ov.Goals, ov.Notes, ov.Tutorials, ov.Sessions = []Goal{}, []Note{}, []Tutorial{}, []Session{}
 	if m.store != nil {
+		now := time.Now()
+		if s, err := m.store.Sessions(ctx, now.AddDate(0, 0, -30), 200); err == nil {
+			ov.Sessions = s
+		}
+		ov.Sessions = mergeCurrent(ov.Sessions, ov.Current)
+		ov.SessionStats = ComputeSessionStats(ov.Sessions, now)
 		if g, err := m.store.Goals(ctx); err == nil {
 			ov.Goals = g
 		}

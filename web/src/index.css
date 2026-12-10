@@ -508,3 +508,17 @@ select.input { font-family: var(--sans); }
 .welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .welcome-actions { justify-content: flex-end; }
 .welcome-actions .check { flex: 1 1 100%; margin-bottom: 4px; color: var(--dim); }
+
+/* Gaming : sessions de jeu détectées */
+.session-now { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; width: 100%; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel-2); text-align: left; }
+.session-week { display: grid; grid-template-columns: minmax(0, 320px) 1fr; gap: 8px 24px; align-items: end; margin-bottom: 8px; }
+.week-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 72px; }
+.week-bar { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 18px; }
+.week-fill { display: block; min-height: 2px; border-radius: 4px 4px 2px 2px; background: var(--accent); opacity: .55; }
+.week-bar.is-today .week-fill { opacity: 1; }
+.week-day { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 10.5px; color: var(--dim); }
+.week-bar.is-today .week-day { color: var(--fg); }
+.session-list { margin: 0 -6px; }
+.session-list .rowbtn { padding: 0; }
+.session-list .item-top > .mono { white-space: nowrap; }
+@media (max-width: 720px) { .session-week { grid-template-columns: 1fr; } }

@@ -12,6 +12,7 @@ import { hoursOf } from './format'
 import { GamePanel } from './GamePanel'
 import { GamingSettingsCard } from './GamingSettingsCard'
 import { ResearchPanel } from './ResearchPanel'
+import { SessionsCard } from './SessionsCard'
 
 export function GamingPage() {
   const { data: gm, error, reload } = useGaming()
@@ -85,6 +86,8 @@ export function GamingPage() {
           ))}
         </div>
       )}
+
+      <SessionsCard sessions={gm.sessions} current={gm.current} stats={gm.sessionStats} onSelect={setSelectedId} />
 
       <div className="grid-gaming mt">
         <Card title="Bibliothèque" flush action={<input className="input input-sm" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filtrer…" aria-label="Filtrer les jeux" />}>
