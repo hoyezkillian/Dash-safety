@@ -1,12 +1,16 @@
 import { useState } from 'react'
-import { applyUpdate, isLive, useUpdate } from '../core/api'
+import { applyUpdate, checkUpdateNow, isLive, useUpdate } from '../core/api'
+import type { UpdateInfo } from '../core/types'
 
 // Bas de la barre latérale, juste au-dessus du trait : la version de Dash-safety, toujours
 // visible, et le bouton « Mettre à jour » quand une release plus récente existe sur GitHub.
 // L'agent télécharge alors le nouveau .exe, le met à la place de l'ancien et redémarre.
 export function UpdateButton() {
-  const { data } = useUpdate()
+  const { data: polled } = useUpdate()
+  const [checked, setChecked] = useState<UpdateInfo | null>(null)
+  const [checking, setChecking] = useState(false)
   const [state, setState] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' })
+  const data = checked ?? polled
 
   // Site de démo : pas d'agent, on affiche la dernière version publiée au moment du build.
   if (!isLive) {
@@ -15,11 +19,25 @@ export function UpdateButton() {
   if (!data) return null
   const info = data
 
+  async function verify() {
+    setChecking(true)
+    try {
+      setChecked(await checkUpdateNow())
+    } catch {
+      /* l'agent ne répond pas : on garde l'affichage actuel */
+    } finally {
+      setChecking(false)
+    }
+  }
+
   if (!data.available) {
-    const status = !data.supported ? 'développement' : data.error ? 'vérification impossible' : 'à jour'
+    const status = !data.supported ? 'développement' : checking ? 'vérification…' : data.error ? 'vérification impossible' : 'à jour'
     return (
       <p className="side-version" title={data.error || undefined}>
         Dash-safety {data.current} · {status}
+        {data.supported && (
+          <button type="button" className="side-check" onClick={verify} disabled={checking} title="Vérifier s’il existe une nouvelle version" aria-label="Vérifier les mises à jour">↻</button>
+        )}
       </p>
     )
   }

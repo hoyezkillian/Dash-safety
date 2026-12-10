@@ -119,6 +119,9 @@ async function isElevated() {
 /** Version installée et dernière release GitHub (null en démo) */
 export const useUpdate = () => usePolled<UpdateInfo | null>('/api/update', null, 3_600_000)
 
+/** Relit tout de suite la dernière release sur GitHub (bouton « Vérifier »). */
+export const checkUpdateNow = () => fetchJSON<UpdateInfo>('/api/update?fresh=1')
+
 /** Installe la dernière version : l'agent redémarre, puis la page se recharge sur la nouvelle. */
 export async function applyUpdate(from: string) {
   await send('POST', '/api/update')

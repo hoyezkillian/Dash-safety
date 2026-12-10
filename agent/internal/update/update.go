@@ -112,7 +112,8 @@ func parse(v string) []int {
 
 func (m *Module) Routes(add func(string, http.HandlerFunc)) {
 	add("GET /api/update", func(w http.ResponseWriter, r *http.Request) {
-		httpx.JSON(w, m.Check(r.Context()))
+		// ?fresh=1 : bouton « Vérifier » de la page, sans attendre la relecture horaire
+		httpx.JSON(w, m.check(r.Context(), r.URL.Query().Get("fresh") == "1"))
 	})
 	add("POST /api/update", func(w http.ResponseWriter, r *http.Request) {
 		if err := m.Apply(r.Context()); err != nil {
@@ -125,12 +126,14 @@ func (m *Module) Routes(add func(string, http.HandlerFunc)) {
 }
 
 // Check interroge GitHub au plus une fois par heure.
-func (m *Module) Check(ctx context.Context) Info {
+func (m *Module) Check(ctx context.Context) Info { return m.check(ctx, false) }
+
+func (m *Module) check(ctx context.Context, fresh bool) Info {
 	info := Info{Current: m.Version, Supported: m.supported()}
 	if !info.Supported {
 		return info
 	}
-	rel, err := m.latest(ctx, false)
+	rel, err := m.latest(ctx, fresh)
 	if err != nil {
 		info.Error = "GitHub injoignable : " + err.Error()
 		return info
@@ -149,7 +152,8 @@ func (m *Module) supported() bool {
 func (m *Module) latest(ctx context.Context, fresh bool) (release, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if !fresh && time.Since(m.checked) < time.Hour {
+	// GitHub limite les appels sans compte (60 par heure) : même « fresh », pas plus d'un par 30 s.
+	if since := time.Since(m.checked); since < 30*time.Second || (!fresh && since < time.Hour) {
 		return m.last, m.lastErr
 	}
 	m.checked = time.Now()

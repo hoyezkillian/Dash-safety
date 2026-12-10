@@ -474,6 +474,9 @@ select.input { font-family: var(--sans); }
 .shot span { color: var(--dim); font-size: 13.5px; }
 @media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }
 .side-version { margin: 0 10px 10px; color: var(--dim); font: 11px var(--mono); }
+.side-check { margin-left: 6px; padding: 0 4px; border: 1px solid var(--rule); border-radius: 6px; background: none; color: var(--dim); font: 12px var(--mono); line-height: 16px; cursor: pointer; }
+.side-check:hover { color: var(--fg); border-color: var(--dim); }
+.side-check:disabled { opacity: .5; cursor: wait; }
 
 /* ---------- Barre de titre de l'appli installée (window-controls-overlay) ----------
    Windows garde ses boutons à droite ; titlebar-area-* donne la place libre pour la nôtre. */
