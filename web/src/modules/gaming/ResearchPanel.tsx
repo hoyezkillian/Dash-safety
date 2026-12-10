@@ -116,7 +116,7 @@ export function ResearchPanel({ game, goals, notes, aiReady, onTutorial }: { gam
             <button type="button" className="button button-primary" disabled={busy !== null || !aiReady} onClick={generate}>
               {busy === 'ai' ? 'Ton IA écrit le tuto…' : count > 0 ? `Générer un tuto avec ${count} source${count > 1 ? 's' : ''} en plus` : 'Générer un tuto'}
             </button>
-            <span className="muted small">{aiReady ? `L’IA reçoit ta question, tes ${notes} note${notes > 1 ? 's' : ''} et ${goals.length} objectif${goals.length > 1 ? 's' : ''} sur ce jeu, et les titres et descriptions des sources cochées.` : 'Branche ton IA dans les réglages pour générer un tuto.'}</span>
+            <span className="muted small">{aiReady ? `L’IA reçoit ta question, tes ${notes} note${notes > 1 ? 's' : ''} et ${goals.length} objectif${goals.length > 1 ? 's' : ''} sur ce jeu, et les titres et descriptions des sources cochées.` : 'Installe Ollama (gratuit, ollama.com) : il est détecté tout seul. Ou règle une autre IA dans les réglages.'}</span>
           </div>
         </>
       )}

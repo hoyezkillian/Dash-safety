@@ -376,8 +376,10 @@ export interface ResearchSource {
 export interface Tutorial { id: string; appId: number; question: string; content: string; sources: ResearchSource[]; model: string; createdAt: string }
 export interface SearchResult { query: string; game: string; notes: ResearchSource[]; youtube: ResearchSource[]; guides: ResearchSource[]; links: { youtube: string; guides?: string }; warnings: string[] }
 export interface Achievement { apiName: string; name: string; description: string; achieved: boolean; unlockedAt: string | null; iconUrl: string }
-export type AiKind = '' | 'anthropic' | 'openai'
-export interface GamingSettings { steamKey: boolean; steamId: string; youtubeKey: boolean; aiKind: AiKind; aiBaseUrl: string; aiModel: string; aiKeySet: boolean; aiReady: boolean }
+/** '' = automatique (Ollama s'il tourne sur ce PC), 'off' = aucune IA */
+export type AiKind = '' | 'anthropic' | 'openai' | 'off'
+export interface OllamaStatus { running: boolean; models: string[]; model: string; pulling: string; progress: number; error: string }
+export interface GamingSettings { steamKey: boolean; steamId: string; youtubeKey: boolean; aiKind: AiKind; aiBaseUrl: string; aiModel: string; aiKeySet: boolean; aiReady: boolean; aiModelUsed: string; ollama: OllamaStatus }
 
 /** Partie détectée toute seule (agent/internal/gaming/sessions.go) */
 export interface GameSession {

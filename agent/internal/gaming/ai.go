@@ -22,7 +22,7 @@ import (
 // La clé reste dans gaming.json sur ta machine et n'est jamais renvoyée à la page.
 
 type AISettings struct {
-	Kind    string `json:"kind"`    // "anthropic", "openai" ou "" (aucune)
+	Kind    string `json:"kind"`    // "" (automatique : Ollama s'il tourne), "anthropic", "openai" ou "off"
 	BaseURL string `json:"baseUrl"` // pour "openai"
 	APIKey  string `json:"apiKey"`
 	Model   string `json:"model"`
@@ -51,7 +51,7 @@ func (a AISettings) Generate(ctx context.Context, system, prompt string) (string
 	case "openai":
 		return a.openAI(ctx, system, prompt)
 	}
-	return "", errors.New("aucune IA branchée : règle-la dans les paramètres du Gaming Tracker")
+	return "", errors.New("aucune IA trouvée : installe Ollama (ollama.com) ou règle une IA dans les paramètres du Gaming Tracker")
 }
 
 func (a AISettings) claude(ctx context.Context, system, prompt string) (string, error) {
@@ -121,7 +121,13 @@ func (a AISettings) openAI(ctx context.Context, system, prompt string) (string, 
 		return "", fmt.Errorf("IA injoignable à %s (est-elle lancée ?)", a.BaseURL)
 	}
 	defer res.Body.Close()
-	if res.StatusCode != 200 {
+	switch res.StatusCode {
+	case 200:
+	case 404:
+		return "", fmt.Errorf("modèle « %s » introuvable sur %s : vérifie son nom (dans PowerShell : ollama list) ou passe l'IA en « Automatique »", a.Model, a.BaseURL)
+	case 401, 403:
+		return "", errors.New("clé de l'IA refusée")
+	default:
 		return "", fmt.Errorf("l'IA a répondu %d (clé, modèle ou adresse à vérifier)", res.StatusCode)
 	}
 	var r struct {
@@ -139,9 +145,7 @@ func (a AISettings) openAI(ctx context.Context, system, prompt string) (string, 
 
 // AI : l'IA réglée, pour les autres modules (brief du matin). ok = false sans IA.
 func (m *Module) AI() (a AISettings, model string, ok bool) {
-	m.mu.Lock()
-	a = m.s.AI
-	m.mu.Unlock()
+	a = m.effectiveAI(context.Background())
 	model = a.Model
 	if model == "" && a.Kind == "anthropic" {
 		model = DefaultClaudeModel

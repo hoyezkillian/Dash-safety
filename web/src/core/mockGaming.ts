@@ -50,7 +50,8 @@ export const gamingOverview: GamingOverview = {
     users: [{ steamId: '76561198000000001', personaName: 'Keywoz', accountName: 'keywoz', mostRecent: true }],
     steamId: '76561198000000001', profile: null, source: 'local',
   },
-  settings: { steamKey: false, steamId: '', youtubeKey: false, aiKind: 'anthropic', aiBaseUrl: '', aiModel: '', aiKeySet: true, aiReady: true },
+  settings: { steamKey: false, steamId: '', youtubeKey: false, aiKind: '', aiBaseUrl: '', aiModel: '', aiKeySet: false, aiReady: true, aiModelUsed: 'qwen2.5:7b',
+    ollama: { running: true, models: ['qwen2.5:7b'], model: 'qwen2.5:7b', pulling: '', progress: 0, error: '' } },
   library: [
     game(1245620, 'ELDEN RING', 186, 20, true, 9),
     game(1145350, 'Hades II', 54, 70, true, 4),

@@ -563,3 +563,6 @@ select.input { font-family: var(--sans); }
 .notice.accent-ok, .notice.accent-warning, .notice.accent-critical { padding: 10px 12px; border-left: 2px solid; border-radius: 6px; background: var(--panel-2); }
 .live-prepare .row-buttons { flex-wrap: wrap; align-items: center; }
 .live-prepare .row-buttons .button { white-space: nowrap; }
+.auto-ai { display: grid; gap: 8px; justify-items: start; }
+.auto-ai p { margin: 0; }
+.auto-ai .meter { width: 100%; max-width: 360px; }

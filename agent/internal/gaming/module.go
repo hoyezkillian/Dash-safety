@@ -32,14 +32,16 @@ type Settings struct {
 
 // PublicSettings : ce que la page a le droit de voir.
 type PublicSettings struct {
-	SteamKey   bool   `json:"steamKey"`
-	SteamID    string `json:"steamId"`
-	YouTubeKey bool   `json:"youtubeKey"`
-	AIKind     string `json:"aiKind"`
-	AIBaseURL  string `json:"aiBaseUrl"`
-	AIModel    string `json:"aiModel"`
-	AIKeySet   bool   `json:"aiKeySet"`
-	AIReady    bool   `json:"aiReady"`
+	SteamKey    bool         `json:"steamKey"`
+	SteamID     string       `json:"steamId"`
+	YouTubeKey  bool         `json:"youtubeKey"`
+	AIKind      string       `json:"aiKind"`
+	AIBaseURL   string       `json:"aiBaseUrl"`
+	AIModel     string       `json:"aiModel"`
+	AIKeySet    bool         `json:"aiKeySet"`
+	AIReady     bool         `json:"aiReady"`
+	AIModelUsed string       `json:"aiModelUsed"` // modèle réellement utilisé (en automatique : celui d'Ollama)
+	Ollama      OllamaStatus `json:"ollama"`
 }
 
 type Stats struct {
@@ -91,10 +93,11 @@ type Module struct {
 	wake    chan struct{}
 	current *Session    // partie en cours (sessions.go)
 	fps     *fpsMonitor // FPS des parties (fps.go)
+	ollama  *ollama     // IA automatique (ollama.go)
 }
 
 func New(settingsPath, dbPath string) (*Module, error) {
-	m := &Module{path: settingsPath, web: NewWeb(), wake: make(chan struct{}, 1), fps: newFPSMonitor(filepath.Join(filepath.Dir(settingsPath), "tools"))}
+	m := &Module{path: settingsPath, web: NewWeb(), wake: make(chan struct{}, 1), fps: newFPSMonitor(filepath.Join(filepath.Dir(settingsPath), "tools")), ollama: newOllama()}
 	if b, err := os.ReadFile(settingsPath); err == nil {
 		if err := json.Unmarshal(b, &m.s); err != nil {
 			log.Printf("gaming.json : %v", err)
@@ -257,10 +260,22 @@ func (m *Module) public() PublicSettings {
 	}
 }
 
+// fillAI ajoute l'état de l'IA automatique (Ollama) et le modèle réellement utilisé.
+func (m *Module) fillAI(ctx context.Context, p *PublicSettings) {
+	p.Ollama = m.ollama.Status(ctx)
+	eff := m.effectiveAI(ctx)
+	p.AIReady = eff.Ready()
+	p.AIModelUsed = eff.Model
+	if p.AIModelUsed == "" && eff.Kind == "anthropic" {
+		p.AIModelUsed = DefaultClaudeModel
+	}
+}
+
 func (m *Module) Overview(ctx context.Context) Overview {
 	m.mu.Lock()
 	ov := Overview{Steam: m.steam, Settings: m.public(), Library: m.library, Error: m.lastErr, UpdatedAt: m.updated, Current: m.current}
 	m.mu.Unlock()
+	m.fillAI(ctx, &ov.Settings)
 	if ov.Library == nil {
 		ov.Library = []Game{}
 	}
@@ -438,11 +453,47 @@ func TutorialPrompt(game string, playMinutes int, question string, goals []Goal,
 	return b.String()
 }
 
+var modelRe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,79}$`)
+
 var steamIDRe = regexp.MustCompile(`^7656119\d{10}$`)
 
 func (m *Module) Routes(add func(string, http.HandlerFunc)) {
 	add("GET /api/gaming", func(w http.ResponseWriter, r *http.Request) {
 		httpx.JSON(w, m.Overview(r.Context()))
+	})
+
+	// IA automatique : état d'Ollama (relu souvent pendant un téléchargement).
+	add("GET /api/gaming/ai", func(w http.ResponseWriter, r *http.Request) {
+		m.mu.Lock()
+		p := m.public()
+		m.mu.Unlock()
+		m.fillAI(r.Context(), &p)
+		httpx.JSON(w, p)
+	})
+	add("POST /api/gaming/ai/pull", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Model string `json:"model"`
+		}
+		if !httpx.Decode(w, r, 512, &in) {
+			return
+		}
+		model := strings.TrimSpace(in.Model)
+		if model == "" {
+			model = RecommendedModel
+		}
+		if !modelRe.MatchString(model) {
+			httpx.Error(w, http.StatusBadRequest, "nom de modèle invalide")
+			return
+		}
+		if !m.ollama.Status(r.Context()).Running {
+			httpx.Error(w, http.StatusConflict, "Ollama n'est pas lancé : installe-le depuis ollama.com, puis réessaie")
+			return
+		}
+		if err := m.ollama.Pull(model); err != nil {
+			httpx.Error(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
 	})
 
 	add("PUT /api/gaming/settings", func(w http.ResponseWriter, r *http.Request) {
@@ -479,10 +530,10 @@ func (m *Module) Routes(add func(string, http.HandlerFunc)) {
 		}
 		if in.AI != nil {
 			switch in.AI.Kind {
-			case "", "anthropic", "openai":
+			case "", "anthropic", "openai", "off":
 			default:
 				m.mu.Unlock()
-				httpx.Error(w, http.StatusBadRequest, "type d'IA : anthropic ou openai")
+				httpx.Error(w, http.StatusBadRequest, "type d'IA : automatique, anthropic, openai ou off")
 				return
 			}
 			base := strings.TrimSpace(in.AI.BaseURL)
@@ -594,8 +645,8 @@ func (m *Module) Routes(add func(string, http.HandlerFunc)) {
 			}
 		}
 		m.mu.Lock()
-		ai := m.s.AI
 		m.mu.Unlock()
+		ai := m.effectiveAI(r.Context())
 		game := in.Game
 		if game == "" {
 			game = m.gameName(in.AppID)

@@ -3,9 +3,9 @@ import { Card } from '../../components/ui'
 import { useAction } from '../../components/useAction'
 import { saveGamingSettings } from '../../core/api'
 import type { AiKind, GamingSettings } from '../../core/types'
+import { AutoAI } from './AutoAI'
 
 const presets: Record<string, { baseUrl: string; model: string }> = {
-  ollama: { baseUrl: 'http://localhost:11434/v1', model: 'llama3.1' },
   lmstudio: { baseUrl: 'http://localhost:1234/v1', model: '' },
   openai: { baseUrl: 'https://api.openai.com/v1', model: '' },
   mistral: { baseUrl: 'https://api.mistral.ai/v1', model: 'mistral-large-latest' },
@@ -56,10 +56,12 @@ export function GamingSettingsCard({ s, onSaved }: { s: GamingSettings; onSaved:
         <fieldset>
           <legend>Ton IA</legend>
           <div className="segmented" role="group" aria-label="Type d’IA">
-            {([['', 'Aucune'], ['anthropic', 'Claude'], ['openai', 'Compatible OpenAI']] as [AiKind, string][]).map(([k, label]) => (
+            {([['', 'Automatique'], ['anthropic', 'Claude'], ['openai', 'Autre IA'], ['off', 'Aucune']] as [AiKind, string][]).map(([k, label]) => (
               <button key={k} type="button" className={ai.kind === k ? 'is-active' : ''} aria-pressed={ai.kind === k} onClick={() => setAi({ ...ai, kind: k })}>{label}</button>
             ))}
           </div>
+          {ai.kind === '' && <AutoAI initial={s.ollama} />}
+          {ai.kind === 'off' && <p className="muted small">Pas d’IA : le brief du matin reste une liste simple, et les tutos ne sont pas générés.</p>}
           {ai.kind === 'openai' && (
             <>
               <p className="muted small">
@@ -69,7 +71,7 @@ export function GamingSettingsCard({ s, onSaved }: { s: GamingSettings; onSaved:
               <label>Adresse<input className="input" value={ai.baseUrl} onChange={(e) => setAi({ ...ai, baseUrl: e.target.value })} placeholder="http://localhost:11434/v1" /></label>
             </>
           )}
-          {ai.kind !== '' && (
+          {(ai.kind === 'anthropic' || ai.kind === 'openai') && (
             <>
               <label>Modèle<input className="input" value={ai.model} onChange={(e) => setAi({ ...ai, model: e.target.value })} placeholder={ai.kind === 'anthropic' ? 'claude-opus-5-5 (par défaut)' : 'llama3.1, gpt-…, mistral-large-latest'} /></label>
               <label>Clé API {s.aiKeySet && ai.kind === s.aiKind && <span className="muted">réglée</span>}

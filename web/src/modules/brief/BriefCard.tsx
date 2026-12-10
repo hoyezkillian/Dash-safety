@@ -61,7 +61,7 @@ function BriefBody({ brief, showList, setShowList, aiReady }: { brief: Brief; sh
         </>
       ) : list}
       {brief.aiError && <p className="muted small">L’IA n’a pas pu écrire le brief ({brief.aiError}) : voici la version simple.</p>}
-      {!aiReady && !brief.aiText && <p className="muted small">Branche une IA dans les <a href="#/gaming">réglages du Gaming Tracker</a> : elle rédigera ton brief chaque matin.</p>}
+      {!aiReady && !brief.aiText && <p className="muted small">Installe <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a> (gratuit) : l’outil le trouve tout seul et ton brief sera rédigé chaque matin. Réglages dans le <a href="#/gaming">Gaming Tracker</a>.</p>}
       {brief.model && <p className="muted small">écrit par {brief.model}</p>}
     </>
   )

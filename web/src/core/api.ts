@@ -383,6 +383,9 @@ export const searchCategories = (q: string) =>
 
 export const useBrief = () => usePolled<BriefOverview>('/api/brief', briefOverview, 300_000)
 
+export const getAIStatus = () => fetchJSON<GamingSettings>('/api/gaming/ai')
+export const pullModel = (model = '') => send('POST', '/api/gaming/ai/pull', { model })
+
 export const useGaming = (intervalMs = 60_000) => usePolled<GamingOverview>('/api/gaming', gamingOverview, intervalMs)
 
 /** Réglages : un champ absent reste inchangé ; '' retire une clé */

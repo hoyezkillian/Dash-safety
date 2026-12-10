@@ -121,7 +121,7 @@ export function GamingPage() {
 
       {game && <div className="mt"><ResearchPanel key={game.appId} game={game} goals={gm.goals.filter((g) => g.appId === game.appId)} notes={gm.notes.filter((n) => n.appId === game.appId).length} aiReady={gm.settings.aiReady} onTutorial={onTutorial} /></div>}
 
-      <Card title="Tutos générés" className="mt" flush action={<span className="muted small">{gm.settings.aiReady ? `IA : ${gm.settings.aiKind === 'anthropic' ? 'Claude' : gm.settings.aiModel || 'compatible OpenAI'}` : 'aucune IA branchée'}</span>}>
+      <Card title="Tutos générés" className="mt" flush action={<span className="muted small">{gm.settings.aiReady ? `IA : ${gm.settings.aiModelUsed || 'compatible OpenAI'}` : 'aucune IA branchée'}</span>}>
         {tutorials.length === 0 ? <p className="empty muted">Cherche un sujet sur un jeu, coche des sources, puis demande un tuto : il sera gardé ici.</p> : (
           <ul className="items">
             {tutorials.map((t) => {
