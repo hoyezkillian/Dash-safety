@@ -427,3 +427,21 @@ export interface GamingOverview {
   error: string
   updatedAt: string | null
 }
+
+// ── Brief du matin (GET /api/brief, agent/internal/brief) ──
+
+export interface BriefItem { module: 'security' | 'home' | 'stream' | 'gaming'; level: Status; text: string; href: string }
+export interface Brief {
+  /** AAAA-MM-JJ, heure locale de l'agent */
+  date: string
+  generatedAt: string
+  greeting: string
+  headline: string
+  items: BriefItem[]
+  /** Markdown écrit par l'IA, vide sans IA */
+  aiText: string
+  model: string
+  aiError: string
+}
+export interface BriefSettings { hour: number; discord: boolean; discordHint: string; aiReady: boolean; discordError: string }
+export interface BriefOverview { brief: Brief | null; settings: BriefSettings; busy: boolean }

@@ -522,3 +522,12 @@ select.input { font-family: var(--sans); }
 .session-list .rowbtn { padding: 0; }
 .session-list .item-top > .mono { white-space: nowrap; }
 @media (max-width: 720px) { .session-week { grid-template-columns: 1fr; } }
+
+/* Brief du matin (accueil) */
+.brief-hello { margin: 0 0 10px; font-size: 17px; }
+.brief-ai { margin-bottom: 6px; }
+.brief-ai p:first-child { margin-top: 0; }
+.brief-items { margin: 8px -6px 0; }
+.brief-items a { color: inherit; text-decoration: none; }
+.brief-items a:hover { text-decoration: underline; }
+.brief-settings { margin: -4px -18px 14px; border-top: 0; }

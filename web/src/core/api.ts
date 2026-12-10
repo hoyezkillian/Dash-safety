@@ -11,8 +11,9 @@
 import { useEffect, useState } from 'react'
 import { hardware as mockHardware, homeOverview, machines as mockMachines, securityEvents, securityReports, tickMetrics } from './mock'
 import { demoSearch, demoTutorial, gamingOverview } from './mockGaming'
+import { briefOverview } from './mockBrief'
 import { twitchOverview } from './mockTwitch'
-import type { Achievement, AiKind, AlertSettings, GameNote, GamingOverview, GamingSettings, Goal, ResearchSource, SearchResult, Tutorial, BackupInput, BackupJob, Hardware, HomeOverview, IdeaStatus, StreamIdea, StreamPlan, TwitchOverview, UpdateInfo, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
+import type { Achievement, AiKind, AlertSettings, BriefOverview, GameNote, GamingOverview, GamingSettings, Goal, ResearchSource, SearchResult, Tutorial, BackupInput, BackupJob, Hardware, HomeOverview, IdeaStatus, StreamIdea, StreamPlan, TwitchOverview, UpdateInfo, Machine, Metrics, SecurityEvent, SecurityReport } from './types'
 
 declare global {
   interface Window {
@@ -374,6 +375,8 @@ export const setStreamIdeaStatus = (id: string, status: IdeaStatus) => send('PUT
 export const deleteStreamIdea = (id: string) => send('DELETE', `/api/twitch/ideas/${encodeURIComponent(id)}`)
 
 // ── Gaming Tracker ───────────────────────────────────────────
+
+export const useBrief = () => usePolled<BriefOverview>('/api/brief', briefOverview, 300_000)
 
 export const useGaming = (intervalMs = 60_000) => usePolled<GamingOverview>('/api/gaming', gamingOverview, intervalMs)
 

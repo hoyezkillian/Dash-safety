@@ -268,3 +268,18 @@ func (n *Notifier) send(ctx context.Context, hook string, m message) error {
 	}
 	return nil
 }
+
+// Post envoie un message simple (titre + texte) à un webhook Discord.
+// Sert aux autres modules (brief du matin, message « en live »).
+func Post(ctx context.Context, hook, title, description string, color int) error {
+	if !ValidWebhook(hook) {
+		return errors.New("webhook Discord invalide")
+	}
+	if r := []rune(description); len(r) > 4000 { // limite de Discord : 4096 caractères
+		description = string(r[:4000]) + "…"
+	}
+	n := &Notifier{client: &http.Client{Timeout: 10 * time.Second}}
+	return n.send(ctx, hook, message{Username: "Dash-safety", Embeds: []embed{{
+		Title: title, Description: description, Color: color, Timestamp: time.Now().UTC().Format(time.RFC3339),
+	}}})
+}

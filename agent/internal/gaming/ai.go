@@ -136,3 +136,15 @@ func (a AISettings) openAI(ctx context.Context, system, prompt string) (string, 
 	}
 	return r.Choices[0].Message.Content, nil
 }
+
+// AI : l'IA réglée, pour les autres modules (brief du matin). ok = false sans IA.
+func (m *Module) AI() (a AISettings, model string, ok bool) {
+	m.mu.Lock()
+	a = m.s.AI
+	m.mu.Unlock()
+	model = a.Model
+	if model == "" && a.Kind == "anthropic" {
+		model = DefaultClaudeModel
+	}
+	return a, model, a.Ready()
+}

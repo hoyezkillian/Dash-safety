@@ -46,6 +46,7 @@ import (
 	"time"
 
 	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
+	"github.com/hoyezkillian/dash-safety/agent/internal/brief"
 	"github.com/hoyezkillian/dash-safety/agent/internal/api"
 	"github.com/hoyezkillian/dash-safety/agent/internal/auth"
 	"github.com/hoyezkillian/dash-safety/agent/internal/console"
@@ -222,6 +223,12 @@ func main() {
 		return mt.CPUPercent, ram
 	})
 
+	// Brief du matin : le point sur tous les modules, chaque jour à l'heure choisie.
+	briefMod := brief.New(filepath.Join(dataDir, "brief.json"),
+		briefSources{collector: collector, sec: sec, store: store, home: homeMod, twitch: twitchMod, gaming: gamingMod}.gather,
+		briefAI(gamingMod))
+	go briefMod.Run(ctx)
+
 	// Mise à jour depuis l'interface : la nouvelle version reprend le port, le jeton et les droits.
 	go func() {
 		time.Sleep(time.Minute) // l'ancienne copie (.old) doit d'abord s'être arrêtée
@@ -263,7 +270,7 @@ func main() {
 			Security:       sec,
 			History:        hist,
 			Alerts:         notifier,
-			Modules:        []api.Module{homeMod, twitchMod, gamingMod, updateMod},
+			Modules:        []api.Module{homeMod, twitchMod, gamingMod, briefMod, updateMod},
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},

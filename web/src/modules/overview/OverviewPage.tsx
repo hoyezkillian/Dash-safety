@@ -4,6 +4,7 @@ import { AsciiBackdrop } from '../../components/AsciiBackdrop'
 import { Card, Meter, PageHero, Sparkline, StatusDot } from '../../components/ui'
 import { useHome, useSecurity, useSystem, useTwitch, useUpdate } from '../../core/api'
 import { formatUptime, pct } from '../../core/format'
+import { BriefCard } from '../brief/BriefCard'
 import { EventList } from '../security/EventList'
 import { findIssues } from '../security/issues'
 import { findAttention } from './attention'
@@ -40,6 +41,7 @@ export function OverviewPage() {
         }
       />
       <AgentError error={error} />
+      <BriefCard />
 
       <div className="machines">
         {machines.map((mc) => {
