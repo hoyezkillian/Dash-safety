@@ -329,6 +329,9 @@ export interface TwitchOverview {
   configured: boolean
   channel: string
   clientHint: string
+  /** compte connecté avec « Se connecter avec Twitch » (titre et catégorie modifiables) */
+  account: { login: string } | null
+  authError: string
   error: string
   updatedAt: string | null
   user: { login: string; displayName: string; description: string; profileImageUrl: string; broadcasterType: string; createdAt: string } | null

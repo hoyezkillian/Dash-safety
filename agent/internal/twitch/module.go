@@ -19,9 +19,10 @@ import (
 
 // Settings : rangé dans twitch.json (lisible par toi seul).
 type Settings struct {
-	ClientID     string `json:"clientId"`
-	ClientSecret string `json:"clientSecret"`
-	Channel      string `json:"channel"` // nom de la chaîne, ex. "keywoz"
+	ClientID     string    `json:"clientId"`
+	ClientSecret string    `json:"clientSecret"`
+	Channel      string    `json:"channel"`        // nom de la chaîne, ex. "keywoz"
+	User         *UserAuth `json:"user,omitempty"` // ton compte connecté (oauth.go)
 }
 
 // Overview : ce que renvoie GET /api/twitch.
@@ -29,6 +30,8 @@ type Overview struct {
 	Configured bool       `json:"configured"`
 	Channel    string     `json:"channel"`
 	ClientHint string     `json:"clientHint"` // fin de l'identifiant client, pour le reconnaître
+	Account    *Account   `json:"account"`    // compte connecté (« Se connecter avec Twitch »), null sinon
+	AuthError  string     `json:"authError"`  // dernier échec de connexion du compte
 	Error      string     `json:"error"`
 	UpdatedAt  *time.Time `json:"updatedAt"`
 
@@ -117,6 +120,8 @@ type Module struct {
 	wake    chan struct{}
 	userID  string
 	lastErr string
+	pending map[string]pendingAuth // connexions Twitch en cours (oauth.go)
+	authErr string
 }
 
 // New charge twitch.json et ouvre twitch.db.
@@ -300,6 +305,10 @@ func (m *Module) Overview(ctx context.Context) Overview {
 	if m.s.ClientID != "" {
 		ov.ClientHint = "…" + m.s.ClientID[max(0, len(m.s.ClientID)-4):]
 	}
+	if u := m.s.User; u != nil {
+		ov.Account = &Account{Login: u.Login}
+	}
+	ov.AuthError = m.authErr
 	m.mu.Unlock()
 	if ov.Vods == nil {
 		ov.Vods = []Video{}
@@ -329,6 +338,7 @@ func (m *Module) Overview(ctx context.Context) Overview {
 var channelRe = regexp.MustCompile(`^[a-zA-Z0-9_]{3,25}$`)
 
 func (m *Module) Routes(add func(string, http.HandlerFunc)) {
+	m.authRoutes(add)
 	add("GET /api/twitch", func(w http.ResponseWriter, r *http.Request) {
 		httpx.JSON(w, m.Overview(r.Context()))
 	})
@@ -344,7 +354,9 @@ func (m *Module) Routes(add func(string, http.HandlerFunc)) {
 		m.mu.Lock()
 		s := m.s
 		if in.ClientID != nil {
-			s.ClientID = strings.TrimSpace(*in.ClientID)
+			if id := strings.TrimSpace(*in.ClientID); id != s.ClientID {
+				s.ClientID, s.User = id, nil // le compte connecté dépend de l'appli
+			}
 		}
 		if in.ClientSecret != nil {
 			s.ClientSecret = strings.TrimSpace(*in.ClientSecret)

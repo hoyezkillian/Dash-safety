@@ -85,6 +85,12 @@ type Module interface {
 	Routes(add func(pattern string, h http.HandlerFunc))
 }
 
+// PublicModule : routes servies SANS le jeton (ex. retour de connexion Twitch, qui
+// arrive par une simple navigation). Chaque route doit se protéger elle-même.
+type PublicModule interface {
+	PublicRoutes(add func(pattern string, h http.HandlerFunc))
+}
+
 // NewHandler construit le routeur HTTP de l'agent.
 func NewHandler(src Source, cfg Config) http.Handler {
 	mux := http.NewServeMux()
@@ -208,6 +214,9 @@ func NewHandler(src Source, cfg Config) http.Handler {
 		m.Routes(func(pattern string, h http.HandlerFunc) {
 			mux.Handle(pattern, guard(h))
 		})
+		if p, ok := m.(PublicModule); ok {
+			p.PublicRoutes(func(pattern string, h http.HandlerFunc) { mux.HandleFunc(pattern, h) })
+		}
 	}
 
 	if cfg.UI != nil {

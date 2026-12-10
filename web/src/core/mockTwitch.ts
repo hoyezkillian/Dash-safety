@@ -9,6 +9,8 @@ export const twitchOverview: TwitchOverview = {
   configured: true,
   channel: 'keywoz',
   clientHint: '…demo',
+  account: { login: 'keywoz' },
+  authError: '',
   error: '',
   updatedAt: h(0),
   user: { login: 'keywoz', displayName: 'Keywoz', description: 'Souls-like, rogue-like et soirées chill. Live en français.', profileImageUrl: '', broadcasterType: 'affiliate', createdAt: '2021-03-14T18:00:00Z' },
