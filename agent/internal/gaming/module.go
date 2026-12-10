@@ -72,6 +72,7 @@ type Overview struct {
 	Sessions     []Session    `json:"sessions"`
 	Current      *Session     `json:"current"`
 	SessionStats SessionStats `json:"sessionStats"`
+	FPS          FPSStatus    `json:"fps"`
 	Error        string       `json:"error"`
 	UpdatedAt    *time.Time   `json:"updatedAt"`
 }
@@ -88,11 +89,12 @@ type Module struct {
 	lastErr string
 	updated *time.Time
 	wake    chan struct{}
-	current *Session // partie en cours (sessions.go)
+	current *Session    // partie en cours (sessions.go)
+	fps     *fpsMonitor // FPS des parties (fps.go)
 }
 
 func New(settingsPath, dbPath string) (*Module, error) {
-	m := &Module{path: settingsPath, web: NewWeb(), wake: make(chan struct{}, 1)}
+	m := &Module{path: settingsPath, web: NewWeb(), wake: make(chan struct{}, 1), fps: newFPSMonitor(filepath.Join(filepath.Dir(settingsPath), "tools"))}
 	if b, err := os.ReadFile(settingsPath); err == nil {
 		if err := json.Unmarshal(b, &m.s); err != nil {
 			log.Printf("gaming.json : %v", err)
@@ -274,6 +276,7 @@ func (m *Module) Overview(ctx context.Context) Overview {
 		}
 		ov.Sessions = mergeCurrent(ov.Sessions, ov.Current)
 		ov.SessionStats = ComputeSessionStats(ov.Sessions, now)
+		ov.FPS = m.fps.Status()
 		if g, err := m.store.Goals(ctx); err == nil {
 			ov.Goals = g
 		}

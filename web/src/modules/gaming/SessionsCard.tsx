@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { Card } from '../../components/ui'
-import type { GameSession, SessionStats } from '../../core/types'
+import type { FPSStatus, GameSession, SessionStats } from '../../core/types'
 import { duration, when } from './sessions'
 
 const days = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']
 
 /** Charge du PC pendant la partie, en une ligne. */
 function load(s: GameSession) {
-  const parts = [`CPU ${Math.round(s.cpuAvg)} % (max ${Math.round(s.cpuMax)})`]
+  const parts: string[] = []
+  if (s.fpsNow !== null) parts.push(`${Math.round(s.fpsNow)} FPS`)
+  else if (s.fpsAvg !== null) parts.push(`${Math.round(s.fpsAvg)} FPS moy.`)
+  if (s.fpsLow !== null) parts.push(`1 % low ${Math.round(s.fpsLow)}`)
+  parts.push(`CPU ${Math.round(s.cpuAvg)} % (max ${Math.round(s.cpuMax)})`)
   if (s.gpuAvg !== null) parts.push(`GPU ${Math.round(s.gpuAvg)} %`)
   if (s.gpuTempMax !== null) parts.push(`${Math.round(s.gpuTempMax)} °C max`)
   parts.push(`RAM ${Math.round(s.ramMax)} %`)
@@ -15,7 +19,15 @@ function load(s: GameSession) {
 }
 
 /** Parties détectées toutes seules par l'agent, avec la charge du PC pendant le jeu. */
-export function SessionsCard({ sessions, current, stats, onSelect }: {
+/** Pourquoi les FPS manquent, quand une partie tourne. */
+const fpsHint: Partial<Record<FPSStatus['state'], string>> = {
+  installing: 'Installation de PresentMon pour mesurer les FPS…',
+  needs_admin: 'Pour les FPS, relance Dash-safety en admin (bouton sur la page Sécurité).',
+  no_process: 'FPS : le programme du jeu est introuvable (jeu lancé hors du dossier Steam ?).',
+}
+
+export function SessionsCard({ sessions, current, stats, fps, onSelect }: {
+  fps: FPSStatus
   sessions: GameSession[]
   current: GameSession | null
   stats: SessionStats
@@ -40,6 +52,7 @@ export function SessionsCard({ sessions, current, stats, onSelect }: {
           <span className="muted small mono">{load(current)}</span>
         </button>
       )}
+      {current && (fpsHint[fps.state] || fps.state === 'error') && <p className="muted small">{fpsHint[fps.state] ?? `FPS indisponibles : ${fps.message}`}</p>}
       <div className="session-week">
         <div className="week-bars" role="img" aria-label={`Temps de jeu par jour : ${stats.daysMinutes.map((m, i) => `${days[i]} ${duration(m)}`).join(', ')}`}>
           {stats.daysMinutes.map((m, i) => (

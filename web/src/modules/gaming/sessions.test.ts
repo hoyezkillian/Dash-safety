@@ -4,7 +4,7 @@ import { duration, weekStart, weekStats } from './sessions'
 
 const s = (name: string, start: Date, minutes: number): GameSession => ({
   id: name + start.getTime(), appId: 1, name, start: start.toISOString(), end: start.toISOString(), minutes, live: false,
-  cpuAvg: 0, cpuMax: 0, ramMax: 0, gpuAvg: null, gpuMax: null, gpuTempMax: null,
+  cpuAvg: 0, cpuMax: 0, ramMax: 0, gpuAvg: null, gpuMax: null, gpuTempMax: null, fpsAvg: null, fpsLow: null, fpsNow: null,
 })
 
 describe('sessions de jeu', () => {

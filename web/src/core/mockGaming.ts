@@ -32,6 +32,7 @@ Avant un boss : Serment doré + Flamme renforce-moi, puis on enchaîne pour déc
 const session = (appId: number, name: string, startH: number, minutes: number, cpu: number, gpu: number, temp: number, live = false): GameSession => ({
   id: `s${appId}-${startH}`, appId, name, start: ago(startH), end: live ? ago(0) : ago(startH - minutes / 60), minutes, live,
   cpuAvg: cpu, cpuMax: Math.min(100, cpu + 22), ramMax: 58, gpuAvg: gpu, gpuMax: Math.min(100, gpu + 6), gpuTempMax: temp,
+  fpsAvg: gpu > 80 ? 58.7 : 142.3, fpsLow: gpu > 80 ? 41.2 : 96.5, fpsNow: live ? 59.9 : null,
 })
 const sessions = [
   session(1245620, 'ELDEN RING', 1.2, 72, 38, 91, 71, true),
@@ -71,6 +72,7 @@ export const gamingOverview: GamingOverview = {
   sessions,
   current: sessions[0],
   sessionStats: weekStats(sessions, new Date()),
+  fps: { state: 'running', message: '' },
   error: '',
   updatedAt: ago(0),
 }

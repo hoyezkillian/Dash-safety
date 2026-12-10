@@ -34,7 +34,12 @@ type Session struct {
 	GPUAvg     *float64 `json:"gpuAvg"`
 	GPUMax     *float64 `json:"gpuMax"`
 	GPUTempMax *float64 `json:"gpuTempMax"`
+	// null sans mesure des FPS (PresentMon : Windows, mode admin)
+	FPSAvg *float64 `json:"fpsAvg"`
+	FPSLow *float64 `json:"fpsLow"` // « 1 % low » : les saccades
+	FPSNow *float64 `json:"fpsNow"` // 20 dernières secondes (partie en cours)
 
+	frames              frameWindow
 	samples, gpuSamples int
 	cpuSum, gpuSum      float64
 }
@@ -44,6 +49,7 @@ type Sample struct {
 	CPU, RAM     float64 // en %
 	GPU, GPUTemp float64 // en % et en °C
 	HasGPU       bool
+	Frames       *frameWindow // images comptées par PresentMon depuis la mesure précédente
 }
 
 const (
@@ -81,6 +87,12 @@ func (t *tracker) step(now time.Time, appID int, name string, s Sample) (ended *
 		c.GPUMax = maxPtr(c.GPUMax, s.GPU)
 		c.GPUTempMax = maxPtr(c.GPUTempMax, s.GPUTemp)
 	}
+	c.FPSNow = nil
+	if s.Frames != nil && s.Frames.frames > 0 {
+		c.frames.merge(s.Frames)
+		now, avg, low := round1(s.Frames.fps()), round1(c.frames.fps()), round1(c.frames.low1())
+		c.FPSNow, c.FPSAvg, c.FPSLow = &now, &avg, &low
+	}
 	return ended
 }
 
@@ -90,7 +102,7 @@ func (t *tracker) close() *Session {
 	if c == nil {
 		return nil
 	}
-	c.Live = false
+	c.Live, c.FPSNow = false, nil
 	return c
 }
 
@@ -114,6 +126,7 @@ func (m *Module) TrackSessions(ctx context.Context, sample func() (cpu, ram floa
 	var t tracker
 	var lastFlush time.Time
 	gpu := newGPUReader()
+	fps := m.fps
 	save := func(ctx context.Context, s *Session) {
 		if s.End.Sub(s.Start) < minDuration {
 			m.store.DeleteSession(ctx, s.ID)
@@ -126,6 +139,7 @@ func (m *Module) TrackSessions(ctx context.Context, sample func() (cpu, ram floa
 	for {
 		select {
 		case <-ctx.Done():
+			fps.stop()
 			if s := t.close(); s != nil {
 				save(context.Background(), s) // ctx est annulé : on enregistre quand même la fin de partie
 			}
@@ -144,6 +158,12 @@ func (m *Module) TrackSessions(ctx context.Context, sample func() (cpu, ram floa
 		if appID != 0 {
 			s.CPU, s.RAM = sample()
 			s.GPU, s.GPUTemp, s.HasGPU = gpu.read(ctx)
+			fps.watch(ctx, gamePIDs(ctx, installDirOf(lib, appID)))
+			if w, ok := fps.take(); ok {
+				s.Frames = &w
+			}
+		} else if t.cur != nil {
+			fps.stop()
 		}
 		now := time.Now().UTC()
 		if ended := t.step(now, appID, m.nameOf(ctx, appID), s); ended != nil {
@@ -207,6 +227,34 @@ func gameFromProcesses(ctx context.Context, lib []Game) int {
 	return 0
 }
 
+func installDirOf(lib []Game, appID int) string {
+	for _, g := range lib {
+		if g.AppID == appID {
+			return g.installDir
+		}
+	}
+	return ""
+}
+
+// gamePIDs : processus lancés depuis le dossier du jeu (le jeu, son anti-triche…).
+func gamePIDs(ctx context.Context, dir string) []int32 {
+	if dir == "" {
+		return nil
+	}
+	dirs := map[string]int{strings.ToLower(filepath.Clean(dir)) + string(filepath.Separator): 1}
+	procs, err := process.ProcessesWithContext(ctx)
+	if err != nil {
+		return nil
+	}
+	var out []int32
+	for _, p := range procs {
+		if exe, err := p.ExeWithContext(ctx); err == nil && matchGameDir(exe, dirs) != 0 {
+			out = append(out, p.Pid)
+		}
+	}
+	return out
+}
+
 func matchGameDir(exe string, dirs map[string]int) int {
 	e := strings.ToLower(filepath.Clean(exe))
 	for d, id := range dirs {
@@ -222,17 +270,18 @@ func matchGameDir(exe string, dirs map[string]int) int {
 const sessionsSchema = `
 CREATE TABLE IF NOT EXISTS sessions (
 	id TEXT PRIMARY KEY, app_id INTEGER NOT NULL, name TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL,
-	cpu_avg REAL NOT NULL, cpu_max REAL NOT NULL, ram_max REAL NOT NULL, gpu_avg REAL, gpu_max REAL, gpu_temp_max REAL
+	cpu_avg REAL NOT NULL, cpu_max REAL NOT NULL, ram_max REAL NOT NULL, gpu_avg REAL, gpu_max REAL, gpu_temp_max REAL, fps_avg REAL, fps_low REAL
 );
 CREATE INDEX IF NOT EXISTS sessions_start ON sessions(start);
 `
 
 func (s *Store) SaveSession(ctx context.Context, x Session) error {
-	_, err := s.db.ExecContext(ctx, `INSERT INTO sessions (id, app_id, name, start, end, cpu_avg, cpu_max, ram_max, gpu_avg, gpu_max, gpu_temp_max)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	_, err := s.db.ExecContext(ctx, `INSERT INTO sessions (id, app_id, name, start, end, cpu_avg, cpu_max, ram_max, gpu_avg, gpu_max, gpu_temp_max, fps_avg, fps_low)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET end = excluded.end, cpu_avg = excluded.cpu_avg, cpu_max = excluded.cpu_max, ram_max = excluded.ram_max,
-		gpu_avg = excluded.gpu_avg, gpu_max = excluded.gpu_max, gpu_temp_max = excluded.gpu_temp_max`,
-		x.ID, x.AppID, x.Name, x.Start.Unix(), x.End.Unix(), x.CPUAvg, x.CPUMax, x.RAMMax, x.GPUAvg, x.GPUMax, x.GPUTempMax)
+		gpu_avg = excluded.gpu_avg, gpu_max = excluded.gpu_max, gpu_temp_max = excluded.gpu_temp_max,
+		fps_avg = excluded.fps_avg, fps_low = excluded.fps_low`,
+		x.ID, x.AppID, x.Name, x.Start.Unix(), x.End.Unix(), x.CPUAvg, x.CPUMax, x.RAMMax, x.GPUAvg, x.GPUMax, x.GPUTempMax, x.FPSAvg, x.FPSLow)
 	return err
 }
 
@@ -242,7 +291,7 @@ func (s *Store) DeleteSession(ctx context.Context, id string) {
 
 // Sessions renvoie les parties commencées depuis since, les plus récentes d'abord.
 func (s *Store) Sessions(ctx context.Context, since time.Time, limit int) ([]Session, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, app_id, name, start, end, cpu_avg, cpu_max, ram_max, gpu_avg, gpu_max, gpu_temp_max
+	rows, err := s.db.QueryContext(ctx, `SELECT id, app_id, name, start, end, cpu_avg, cpu_max, ram_max, gpu_avg, gpu_max, gpu_temp_max, fps_avg, fps_low
 		FROM sessions WHERE start >= ? ORDER BY start DESC LIMIT ?`, since.Unix(), limit)
 	if err != nil {
 		return nil, err
@@ -252,13 +301,14 @@ func (s *Store) Sessions(ctx context.Context, since time.Time, limit int) ([]Ses
 	for rows.Next() {
 		var x Session
 		var start, end int64
-		var ga, gm, gt sql.NullFloat64
-		if err := rows.Scan(&x.ID, &x.AppID, &x.Name, &start, &end, &x.CPUAvg, &x.CPUMax, &x.RAMMax, &ga, &gm, &gt); err != nil {
+		var ga, gm, gt, fa, fl sql.NullFloat64
+		if err := rows.Scan(&x.ID, &x.AppID, &x.Name, &start, &end, &x.CPUAvg, &x.CPUMax, &x.RAMMax, &ga, &gm, &gt, &fa, &fl); err != nil {
 			return nil, err
 		}
 		x.Start, x.End = time.Unix(start, 0).UTC(), time.Unix(end, 0).UTC()
 		x.Minutes = int(x.End.Sub(x.Start) / time.Minute)
 		x.GPUAvg, x.GPUMax, x.GPUTempMax = nullPtr(ga), nullPtr(gm), nullPtr(gt)
+		x.FPSAvg, x.FPSLow = nullPtr(fa), nullPtr(fl)
 		out = append(out, x)
 	}
 	return out, rows.Err()

@@ -393,7 +393,15 @@ export interface GameSession {
   gpuAvg: number | null
   gpuMax: number | null
   gpuTempMax: number | null
+  /** null sans mesure des FPS (PresentMon : Windows, mode admin) */
+  fpsAvg: number | null
+  /** « 1 % low » : les saccades */
+  fpsLow: number | null
+  /** 20 dernières secondes, partie en cours */
+  fpsNow: number | null
 }
+export type FPSState = '' | 'installing' | 'running' | 'needs_admin' | 'no_process' | 'error' | 'unsupported'
+export interface FPSStatus { state: FPSState; message: string }
 export interface SessionStats { weekMinutes: number; weekSessions: number; topGame: string; daysMinutes: number[] }
 
 export interface GamingOverview {
@@ -415,6 +423,7 @@ export interface GamingOverview {
   sessions: GameSession[]
   current: GameSession | null
   sessionStats: SessionStats
+  fps: FPSStatus
   error: string
   updatedAt: string | null
 }
