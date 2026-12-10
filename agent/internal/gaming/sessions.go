@@ -377,3 +377,34 @@ func ComputeSessionStats(list []Session, now time.Time) SessionStats {
 	}
 	return st
 }
+
+// CurrentSession : la partie en cours, ou nil (pour le Mode Live).
+func (m *Module) CurrentSession() *Session {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.current == nil {
+		return nil
+	}
+	c := *m.current
+	return &c
+}
+
+// CurrentExes : noms des programmes du jeu en cours, à ne jamais proposer de fermer.
+func (m *Module) CurrentExes(ctx context.Context) []string {
+	c := m.CurrentSession()
+	if c == nil {
+		return nil
+	}
+	m.mu.Lock()
+	dir := installDirOf(m.library, c.AppID)
+	m.mu.Unlock()
+	var out []string
+	for _, pid := range gamePIDs(ctx, dir) {
+		if p, err := process.NewProcessWithContext(ctx, pid); err == nil {
+			if n, err := p.NameWithContext(ctx); err == nil {
+				out = append(out, n)
+			}
+		}
+	}
+	return out
+}

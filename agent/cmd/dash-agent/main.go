@@ -55,6 +55,7 @@ import (
 	"github.com/hoyezkillian/dash-safety/agent/internal/history"
 	"github.com/hoyezkillian/dash-safety/agent/internal/home"
 	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
+	"github.com/hoyezkillian/dash-safety/agent/internal/live"
 	"github.com/hoyezkillian/dash-safety/agent/internal/security"
 	"github.com/hoyezkillian/dash-safety/agent/internal/system"
 	"github.com/hoyezkillian/dash-safety/agent/internal/tray"
@@ -229,6 +230,10 @@ func main() {
 		briefAI(gamingMod))
 	go briefMod.Run(ctx)
 
+	// Mode Live : préparation, OBS, annonce Discord, suivi et rapport après chaque live.
+	liveMod := live.New(filepath.Join(dataDir, "live.json"), liveDeps(collector, sec, homeMod, twitchMod, gamingMod))
+	go liveMod.Run(ctx)
+
 	// Mise à jour depuis l'interface : la nouvelle version reprend le port, le jeton et les droits.
 	go func() {
 		time.Sleep(time.Minute) // l'ancienne copie (.old) doit d'abord s'être arrêtée
@@ -270,7 +275,7 @@ func main() {
 			Security:       sec,
 			History:        hist,
 			Alerts:         notifier,
-			Modules:        []api.Module{homeMod, twitchMod, gamingMod, briefMod, updateMod},
+			Modules:        []api.Module{homeMod, twitchMod, gamingMod, briefMod, liveMod, updateMod},
 			Launch: func(mode string) error {
 				return launcher.Open(launcher.Mode(mode), "http://"+addr)
 			},

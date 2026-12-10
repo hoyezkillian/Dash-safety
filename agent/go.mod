@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	github.com/anthropics/anthropic-sdk-go/v2 v2.19.0
+	github.com/coder/websocket v1.8.16
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/yusufpapurcu/wmi v1.2.4
 	golang.org/x/crypto v0.60.0

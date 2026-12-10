@@ -344,3 +344,34 @@ func (m *Module) PublicRoutes(add func(string, http.HandlerFunc)) {
 		done("")
 	})
 }
+
+// ── Pour le Mode Live (internal/live) ──
+
+// LiveNow : le live en cours vu par Twitch, ou nil.
+func (m *Module) LiveNow() *Live {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.remote.Live == nil {
+		return nil
+	}
+	l := *m.remote.Live
+	return &l
+}
+
+// ChannelInfo : nom de la chaîne, titre et catégorie actuels, compte connecté.
+func (m *Module) ChannelInfo() (channel, title, game string, connected bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.remote.Info != nil {
+		title, game = m.remote.Info.Title, m.remote.Info.GameName
+	}
+	return m.s.Channel, title, game, m.s.User != nil
+}
+
+// Wake relit Twitch tout de suite (au début d'un live, pour le voir passer en direct).
+func (m *Module) Wake() {
+	select {
+	case m.wake <- struct{}{}:
+	default:
+	}
+}

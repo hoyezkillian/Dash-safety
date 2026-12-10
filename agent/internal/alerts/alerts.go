@@ -283,3 +283,15 @@ func Post(ctx context.Context, hook, title, description string, color int) error
 		Title: title, Description: description, Color: color, Timestamp: time.Now().UTC().Format(time.RFC3339),
 	}}})
 }
+
+// PostText envoie un message texte simple (les liens Twitch y affichent leur aperçu).
+func PostText(ctx context.Context, hook, text string) error {
+	if !ValidWebhook(hook) {
+		return errors.New("webhook Discord invalide")
+	}
+	if r := []rune(text); len(r) > 1900 { // limite de Discord : 2000 caractères
+		text = string(r[:1900]) + "…"
+	}
+	n := &Notifier{client: &http.Client{Timeout: 10 * time.Second}}
+	return n.send(ctx, hook, message{Username: "Dash-safety", Content: text})
+}
