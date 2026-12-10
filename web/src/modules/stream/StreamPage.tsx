@@ -7,6 +7,7 @@ import { timeAgo } from '../../core/format'
 import type { TwitchClip, TwitchVideo } from '../../core/types'
 import { streamArt } from './art'
 import { IdeasCard } from './IdeasCard'
+import { LivePanel } from './LivePanel'
 import { PlanningCard } from './PlanningCard'
 import { TwitchSetup } from './TwitchSetup'
 
@@ -84,6 +85,9 @@ export function StreamPage() {
         <Stat label="Viewers moyens" value={tw.stats.avgViewers30d || '—'} sub="lives suivis par l’agent" />
         <Stat label="Pic de viewers" value={tw.stats.peakViewers30d || '—'} sub="sur 30 jours" />
       </Boxes>
+
+      {tw.authError && <p className="notice accent-text-warn small mt">Connexion du compte Twitch : {tw.authError}</p>}
+      {(tw.configured || !isLive) && <LivePanel />}
 
       <Card
         title={live ? 'En direct' : 'Chaîne'}

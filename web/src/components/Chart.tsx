@@ -11,7 +11,7 @@ export interface Series {
   tone?: 'main' | 'alt'
 }
 
-export function Chart({ series, max, format, intervalSeconds = 2, height = 150, ticks = 4 }: {
+export function Chart({ series, max, format, intervalSeconds = 2, height = 150, ticks = 4, timeLabel }: {
   series: Series[]
   /** valeur haute de l'axe ; par défaut le max des données */
   max: number
@@ -19,6 +19,8 @@ export function Chart({ series, max, format, intervalSeconds = 2, height = 150, 
   intervalSeconds?: number
   height?: number
   ticks?: number
+  /** repère de temps du point i (par défaut : « il y a … » jusqu'à « maintenant ») */
+  timeLabel?: (i: number) => string
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<number | null>(null)
@@ -67,7 +69,7 @@ export function Chart({ series, max, format, intervalSeconds = 2, height = 150, 
             <>
               <div className="chart-cursor" style={{ left: `${(hover / (n - 1)) * 100}%` }} />
               <div className={`chart-tip ${hover > n * 0.6 ? 'is-left' : ''}`} style={{ left: `${(hover / (n - 1)) * 100}%` }}>
-                <span className="muted">{hover === n - 1 ? 'maintenant' : `il y a ${formatSpan((n - 1 - hover) * intervalSeconds)}`}</span>
+                <span className="muted">{timeLabel ? timeLabel(hover) : hover === n - 1 ? 'maintenant' : `il y a ${formatSpan((n - 1 - hover) * intervalSeconds)}`}</span>
                 {series.map((s) => {
                   const v = at(s, hover)
                   return <span key={s.label}><i className={`swatch tone-${s.tone ?? 'main'}`} />{s.label} <b>{v === undefined ? '—' : format(v)}</b></span>
@@ -78,9 +80,9 @@ export function Chart({ series, max, format, intervalSeconds = 2, height = 150, 
         </div>
         <span aria-hidden />
         <div className="chart-x" aria-hidden>
-          <span>−{formatSpan(span)}</span>
-          <span>−{formatSpan(span / 2)}</span>
-          <span>maintenant</span>
+          <span>{timeLabel ? timeLabel(0) : `−${formatSpan(span)}`}</span>
+          <span>{timeLabel ? timeLabel(Math.round((n - 1) / 2)) : `−${formatSpan(span / 2)}`}</span>
+          <span>{timeLabel ? timeLabel(n - 1) : 'maintenant'}</span>
         </div>
       </div>
       <figcaption className="chart-stats">
@@ -89,7 +91,7 @@ export function Chart({ series, max, format, intervalSeconds = 2, height = 150, 
           return (
             <span key={s.label} className="chart-stat">
               {series.length > 1 && <><i className={`swatch tone-${s.tone ?? 'main'}`} />{s.label} · </>}
-              actuel <b>{format(st.last)}</b> · moy <b>{format(st.avg)}</b> · min <b>{format(st.min)}</b> · max <b>{format(st.max)}</b>
+              {!timeLabel && <>actuel <b>{format(st.last)}</b> · </>}moy <b>{format(st.avg)}</b> · min <b>{format(st.min)}</b> · max <b>{format(st.max)}</b>
             </span>
           )
         })}

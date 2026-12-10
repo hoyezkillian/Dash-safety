@@ -448,3 +448,84 @@ export interface Brief {
 }
 export interface BriefSettings { hour: number; discord: boolean; discordHint: string; aiReady: boolean; discordError: string }
 export interface BriefOverview { brief: Brief | null; settings: BriefSettings; busy: boolean }
+
+// ── Mode Live (GET /api/live, agent/internal/live) ──
+
+export interface LiveSample {
+  t: string
+  viewers: number
+  cpu: number
+  ram: number
+  obsCpu: number
+  fps: number
+  kbps: number
+  dropped: number
+  total: number
+  renderSkipped: number
+  renderTotal: number
+  encodeSkipped: number
+  encodeTotal: number
+  game?: string
+  gameFps?: number | null
+  gpuTemp?: number | null
+}
+export interface LiveMoment { at: string; offsetMinutes: number; kind: 'network' | 'render' | 'encode' | 'cpu' | 'peak'; level: Status; text: string; viewers: number }
+export interface LiveReport {
+  id: string
+  title: string
+  game: string
+  start: string
+  end: string
+  minutes: number
+  peakViewers: number
+  peakAt: string | null
+  avgViewers: number
+  droppedPct: number
+  renderPct: number
+  encodePct: number
+  cpuAvg: number
+  cpuMax: number
+  avgKbps: number
+  gameFpsAvg: number | null
+  gpuTempMax: number | null
+  hasObs: boolean
+  verdict: string
+  level: Status
+  moments: LiveMoment[]
+  /** une mesure par minute ; vide sauf pour le dernier rapport */
+  samples: LiveSample[] | null
+}
+export interface OBSStats {
+  streaming: boolean
+  reconnecting: boolean
+  durationMs: number
+  bytes: number
+  congestion: number
+  droppedFrames: number
+  totalFrames: number
+  renderSkipped: number
+  renderTotal: number
+  encodeSkipped: number
+  encodeTotal: number
+  fps: number
+  cpu: number
+}
+export interface HeavyApp { name: string; count: number; cpuPercent: number; ramMb: number; checked: boolean }
+export interface LiveSettings { obsAddr: string; obsPassword: boolean; announce: boolean; announceHint: string; announceText: string; recap: boolean; recapHint: string }
+export interface LiveOverview {
+  active: boolean
+  start: string | null
+  source: '' | 'obs' | 'twitch'
+  title: string
+  game: string
+  recent: LiveSample[] | null
+  now: LiveSample | null
+  obs: { configured: boolean; connected: boolean; error: string; stats: OBSStats | null }
+  twitch: { channel: string; title: string; game: string; connected: boolean }
+  heavy: HeavyApp[]
+  checks: { level: Status; text: string }[]
+  settings: LiveSettings
+  discordError: string
+  reports: LiveReport[]
+}
+export interface TwitchCategory { id: string; name: string; boxArtUrl: string }
