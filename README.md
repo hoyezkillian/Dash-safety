@@ -5,11 +5,15 @@ Tout-en-un et auto-hébergé : sécurité, gestion de serveur (Home Manager), Tw
 
 **Démo en ligne (données fictives) : [hoyezkillian.github.io/Dash-safety](https://hoyezkillian.github.io/Dash-safety/)**
 
-![Vue d'ensemble : machines, alertes récentes et points à vérifier](web/public/captures/overview.jpg)
+![Vue d'ensemble : brief du matin, machines, alertes récentes et choses à traiter](web/public/captures/overview.jpg)
 
 | Sécurité | Home Manager |
 |---|---|
 | ![Page Sécurité : score de risque, force brute, ports exposés](web/public/captures/security.jpg) | ![Page Home Manager : processeur, mémoire et réseau en direct](web/public/captures/home.jpg) |
+
+| Mode Live | Gaming Tracker |
+|---|---|
+| ![Mode Live : OBS, programmes gourmands, titre et catégorie du live](web/public/captures/live.jpg) | ![Gaming Tracker : sessions de jeu avec FPS, CPU et GPU](web/public/captures/gaming.jpg) |
 
 ## Utiliser Dash-safety (sans rien installer)
 
@@ -31,6 +35,14 @@ Ce que fait le module Sécurité :
 - **historique** des événements sur 90 jours (fichier `history.db` sur ta machine) ;
 - **alertes Discord** : colle l'adresse d'un webhook de ton salon dans la carte « Alertes Discord » de la page Sécurité, puis clique sur *Tester* ;
 - sous Windows, le bouton **Relancer en admin** débloque le journal de sécurité (Windows te demande de confirmer).
+
+Les autres modules :
+
+- **Brief du matin** : chaque jour à l'heure choisie, un résumé de tous les modules en tête de l'accueil (sécurité, disques, sauvegardes, lives prévus, dernières parties), rédigé par l'IA si elle est réglée, et envoyé sur Discord si tu veux.
+- **Stream Manager** : ta chaîne Twitch (statistiques, rediffusions, planning, idées). Connecte ton compte Twitch pour changer le titre et la catégorie depuis l'outil.
+- **Mode Live** (page Stream) : avant le live, vérifie OBS, propose de fermer les programmes gourmands et annonce le live sur Discord ; pendant, suit le live toutes les 5 s ; après, écrit un rapport. Dans OBS, active *Outils > Paramètres du serveur WebSocket* et colle le mot de passe dans les réglages du Mode Live.
+- **Gaming Tracker** : bibliothèque Steam, objectifs, notes et tutos écrits par l'IA. Les parties sont détectées toutes seules, avec CPU, RAM, GPU et FPS (les FPS exigent le mode administrateur ; l'outil PresentMon est téléchargé depuis sa page officielle et vérifié par son empreinte).
+- **IA** : réglée sur « Automatique » par défaut. Si [Ollama](https://ollama.com) est installé, Dash-safety le trouve et choisit le meilleur modèle ; sinon un bouton télécharge `qwen2.5:7b`. Claude (clé API Anthropic) ou un serveur compatible OpenAI restent possibles.
 
 Le Home Manager fait de vraies sauvegardes : un dossier copié en `.zip`, à la main ou toutes les N heures, en gardant les dernières copies.
 

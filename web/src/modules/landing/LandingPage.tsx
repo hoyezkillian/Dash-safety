@@ -8,15 +8,20 @@ const REPO = 'https://github.com/hoyezkillian/Dash-safety'
 const features: { title: string; text: string; tags: string[]; soon?: boolean }[] = [
   { title: 'Sécurité', text: 'Connexions SSH, échecs de connexion, scans de ports, IP suspectes : l’historique des événements de tes machines.', tags: ['ssh', 'fail2ban', 'alertes'] },
   { title: 'Home Manager', text: 'CPU, RAM, disques, programmes gourmands, sauvegardes .zip planifiées et alertes de surcharge, en direct.', tags: ['cpu', 'ram', 'sauvegardes', 'alertes'] },
-  { title: 'Stream Manager', text: 'Ta chaîne Twitch : live en cours, rediffusions, clips, audience de chaque session, planning et boîte à idées.', tags: ['twitch', 'planning', 'vod'] },
-  { title: 'Gaming Tracker', text: 'Bibliothèque Steam, temps de jeu, succès, objectifs, notes, et tutos écrits par ton IA à partir de tes notes, de tes objectifs et des meilleures vidéos et guides.', tags: ['steam', 'youtube', 'ia'] },
+  { title: 'Stream Manager', text: 'Ta chaîne Twitch : live en cours, rediffusions, clips, audience de chaque session, planning et boîte à idées. Connecte ton compte pour changer le titre et la catégorie.', tags: ['twitch', 'planning', 'vod'] },
+  { title: 'Mode Live', text: 'Avant le live : OBS prêt, programmes gourmands fermés en un clic, annonce Discord. Pendant : suivi toutes les 5 s. Après : un rapport complet.', tags: ['obs', 'discord', 'rapport'] },
+  { title: 'Gaming Tracker', text: 'Bibliothèque Steam, sessions de jeu détectées seules avec FPS, CPU et GPU, objectifs, notes, et tutos écrits par une IA locale trouvée toute seule.', tags: ['steam', 'fps', 'ia'] },
+  { title: 'Brief du matin', text: 'Chaque matin, un résumé de tous les modules en tête de l’accueil : sécurité, PC, stream et jeux, rédigé par ton IA et envoyé sur Discord si tu veux.', tags: ['résumé', 'ia', 'discord'] },
 ]
 
 // Captures de la démo (web/public/captures), refaites à chaque grosse version.
 const shots = [
-  { src: 'captures/overview.jpg', title: 'Vue d’ensemble', text: 'Toutes tes machines, les alertes récentes et ce qu’il faut vérifier.', href: '#/overview' },
+  { src: 'captures/overview.jpg', title: 'Vue d’ensemble', text: 'Le brief du matin, tes machines, les alertes et ce qu’il faut traiter.', href: '#/overview' },
   { src: 'captures/security.jpg', title: 'Sécurité', text: 'Score de risque, force brute, ports exposés, pare-feu et antivirus.', href: '#/security' },
   { src: 'captures/home.jpg', title: 'Home Manager', text: 'Processeur, mémoire, réseau et disques en direct, sur 5 minutes.', href: '#/home' },
+  { src: 'captures/stream.jpg', title: 'Stream Manager', text: 'Ta chaîne Twitch : audience, rediffusions, planning et idées.', href: '#/stream' },
+  { src: 'captures/live.jpg', title: 'Mode Live', text: 'OBS, programmes gourmands, titre du live et annonce Discord.', href: '#/stream' },
+  { src: 'captures/gaming.jpg', title: 'Gaming Tracker', text: 'Bibliothèque Steam, sessions de jeu avec FPS, objectifs et tutos.', href: '#/gaming' },
 ]
 
 const roadmap = [
@@ -28,6 +33,7 @@ const roadmap = [
   { when: 'v0.6', title: 'Détection et alertes', text: 'Score de risque, force brute et connexions suspectes, historique sur 90 jours, alertes Discord, relance en admin.', done: true },
   { when: 'v0.7', title: 'Twitch, gaming et Home Manager', text: 'Stream Manager, Gaming Tracker avec recherche de tutos et IA branchable, sauvegardes et alertes de ressources.', done: true },
   { when: 'v0.8', title: 'Accès à distance', text: 'Connexion par mot de passe, HTTPS avec Tailscale ou Caddy dans Docker, assistant de premier lancement.', done: true },
+  { when: 'v0.9', title: 'Mode Live et brief du matin', text: 'Préparer, lancer et suivre un live avec OBS, compte Twitch connecté, sessions de jeu avec FPS, IA locale détectée toute seule.', done: true },
   { when: 'plus tard', title: 'Découpe de VOD', text: 'Repérer et couper les meilleurs moments des lives Twitch.' },
 ]
 
@@ -37,7 +43,7 @@ export function LandingPage() {
       <section className="landing-hero">
         <AsciiHorizon />
         <div className="wrap landing-copy">
-          <p className="eyebrow">Open source · auto-hébergé · v0.8</p>
+          <p className="eyebrow">Open source · auto-hébergé · v0.9</p>
           <h1>
             Ta machine,
             <span>sous ton contrôle.</span>
