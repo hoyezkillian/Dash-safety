@@ -21,6 +21,9 @@ export function EmptyArt({ art, text, action }: { art: string; text: ReactNode; 
   )
 }
 
+/** Données pas encore reçues (ou première lecture en échec) : on ne conclut rien. */
+const Loading = () => <p className="empty muted">Chargement…</p>
+
 const artCalm = String.raw`  .  *  .
  *  (‿)  .
   .  *  .`
@@ -121,7 +124,7 @@ export function TodoWidget({ todo }: { todo: Attention[] }) {
 
 export function DisksWidget({ machines, metrics }: { machines: Machine[]; metrics: Record<string, Metrics> }) {
   const rows = Object.values(metrics).flatMap((m) =>
-    m.disks.map((d) => ({ ...d, machine: machines.find((x) => x.id === m.machineId)?.name ?? m.machineId })),
+    m.disks.map((d) => ({ ...d, machineId: m.machineId, machine: machines.find((x) => x.id === m.machineId)?.name ?? m.machineId })),
   )
   return (
     <Card title="Espace disque" action={<a href="#/home">Home Manager</a>}>
@@ -134,7 +137,7 @@ export function DisksWidget({ machines, metrics }: { machines: Machine[]; metric
           {rows.map((d) => {
             const p = pct(d.usedGb, d.totalGb)
             return (
-              <li key={d.machine + d.mount}>
+              <li key={`${d.machineId}:${d.mount}`}>
                 <div className="disk-row"><span><span className="mono">{d.mount}</span> · {d.machine}</span><span>{formatGb(Math.max(0, d.totalGb - d.usedGb))} libres · {Math.round(p)} %</span></div>
                 <Meter percent={p} label={`Disque ${d.mount}`} />
               </li>
@@ -148,6 +151,7 @@ export function DisksWidget({ machines, metrics }: { machines: Machine[]; metric
 
 export function BackupsWidget({ home }: { home: HomeOverview | null }) {
   const jobs = home?.backups ?? []
+  if (!home) return <Card title="Sauvegardes" action={<a href="#/home">Gérer</a>}><Loading /></Card>
   const label = { '': 'jamais lancée', running: 'en cours', success: 'réussie', failed: 'en échec' } as const
   return (
     <Card title="Sauvegardes" action={<a href="#/home">Gérer</a>} flush>
@@ -178,7 +182,7 @@ export function LiveWidget({ twitch, now }: { twitch: TwitchOverview | null; now
     .sort((a, b) => a.start.localeCompare(b.start))[0]
   return (
     <Card title="Stream" action={<a href="#/stream">Stream Manager</a>}>
-      {!twitch || !twitch.configured ? (
+      {!twitch ? <Loading /> : !twitch.configured ? (
         <EmptyArt art={String.raw` ( o )
   |=|`} text="Branche ta chaîne Twitch pour voir tes lives, ton planning et tes stats ici." action={<a className="button button-sm" href="#/setup">Brancher Twitch</a>} />
       ) : (
@@ -211,7 +215,7 @@ export function GamingWidget({ now }: { now: Date }) {
   const today = (now.getDay() + 6) % 7
   return (
     <Card title="Semaine de jeu" action={<a href="#/gaming">Gaming</a>}>
-      {!stats || stats.weekSessions === 0 ? (
+      {!stats ? <Loading /> : stats.weekSessions === 0 ? (
         <EmptyArt art={String.raw`  _=_
  (o o)`} text="Lance un jeu Steam : tes parties apparaissent ici toutes seules." />
       ) : (
