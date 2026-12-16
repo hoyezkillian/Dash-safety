@@ -578,7 +578,7 @@ select.input { font-family: var(--sans); }
 .sidebar ul { gap: 4px; }
 .sidebar nav a { gap: 12px; padding: 7px 10px 7px 8px; }
 .nav-icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border: 1px solid var(--rule); border-radius: 9px; background: var(--bg); color: var(--dim); transition: color .15s, border-color .15s, background .15s; }
-.nav-icon svg { width: 18px; height: 18px; }
+.nav-icon svg { width: 16px; height: 16px; }
 .nav-text { display: grid; min-width: 0; line-height: 1.25; }
 .nav-label { color: inherit; font: 600 14.5px var(--sans); }
 .nav-sub { overflow: hidden; color: var(--dim); font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
