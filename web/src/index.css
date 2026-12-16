@@ -577,10 +577,10 @@ select.input { font-family: var(--sans); }
 .side-title { margin: 4px 10px 8px; color: var(--dim); font: 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; }
 .sidebar ul { gap: 4px; }
 .sidebar nav a { gap: 12px; padding: 7px 10px 7px 8px; }
-.nav-icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg); color: var(--dim); transition: color .15s, border-color .15s, background .15s; }
-.nav-icon svg { width: 20px; height: 20px; }
+.nav-icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border: 1px solid var(--rule); border-radius: 9px; background: var(--bg); color: var(--dim); transition: color .15s, border-color .15s, background .15s; }
+.nav-icon svg { width: 18px; height: 18px; }
 .nav-text { display: grid; min-width: 0; line-height: 1.25; }
-.nav-label { color: inherit; font: 600 15px var(--sans); }
+.nav-label { color: inherit; font: 600 14.5px var(--sans); }
 .nav-sub { overflow: hidden; color: var(--dim); font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar nav a:hover .nav-icon { border-color: var(--dim); color: var(--fg); }
 .sidebar nav a[aria-current="page"] .nav-icon { border-color: color-mix(in srgb, var(--fg) 30%, var(--rule)); background: var(--fg); color: var(--bg); }
@@ -670,7 +670,7 @@ select.input { font-family: var(--sans); }
 }
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; }
-  .sidebar nav .nav-icon { display: grid; width: 34px; height: 34px; }
+  .sidebar nav .nav-icon { display: grid; width: 32px; height: 32px; }
   .side-title { display: none; }
   .sidebar nav a { padding: 4px; }
   .widgets { grid-template-columns: 1fr; }
