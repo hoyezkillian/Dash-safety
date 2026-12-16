@@ -149,11 +149,15 @@ func (m *Module) supported() bool {
 	return parse(m.Version) != nil && os.Getenv("INVOCATION_ID") == ""
 }
 
+// CheckEvery : fréquence de vérification d'une nouvelle version sur GitHub.
+const CheckEvery = 10 * time.Minute
+
 func (m *Module) latest(ctx context.Context, fresh bool) (release, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	// GitHub limite les appels sans compte (60 par heure) : même « fresh », pas plus d'un par 30 s.
-	if since := time.Since(m.checked); since < 30*time.Second || (!fresh && since < time.Hour) {
+	// GitHub limite les appels sans compte (60 par heure) : une lecture toutes les 10 min au plus,
+	// et même « fresh », pas plus d'une par 30 s.
+	if since := time.Since(m.checked); since < 30*time.Second || (!fresh && since < CheckEvery) {
 		return m.last, m.lastErr
 	}
 	m.checked = time.Now()
