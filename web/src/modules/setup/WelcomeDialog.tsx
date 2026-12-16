@@ -6,7 +6,7 @@ import { closeWelcome, shouldShowWelcome } from './steps'
 // Fenêtre de bienvenue, au démarrage de l'appli : ce que fait l'outil et par où commencer.
 // <dialog> natif : focus gardé dans la fenêtre, Échap pour fermer, fond assombri.
 const modules = [
-  { icon: <IconGrid />, name: 'Vue d’ensemble', text: 'l’état de ton PC en un coup d’œil.' },
+  { icon: <IconGrid />, name: 'Vue d’ensemble', text: 'l’état de ton PC en un coup d’œil, avec les widgets que tu choisis.' },
   { icon: <IconShield />, name: 'Sécurité', text: 'connexions, ports ouverts, antivirus, score de risque.' },
   { icon: <IconServer />, name: 'Home Manager', text: 'processeur, mémoire, disques et sauvegardes.' },
   { icon: <IconTwitch />, name: 'Stream', text: 'statistiques, planning et idées pour ta chaîne Twitch.' },

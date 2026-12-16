@@ -39,6 +39,7 @@ export function SecurityPage() {
       <PageHero
         path={`securite${r ? `/${r.machineId}` : ''}`}
         title="Sécurité"
+        intro="Qui se connecte à ta machine, quels ports sont ouverts, et si ton antivirus et ton pare-feu font leur travail."
         aside={
           ids.length > 1 ? (
             <div className="segmented" role="group" aria-label="Machine">

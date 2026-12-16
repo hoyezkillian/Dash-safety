@@ -48,6 +48,7 @@ export function HomePage() {
       <PageHero
         path={`home/${machine.name}`}
         title="Home Manager"
+        intro="La santé de ta machine : processeur, mémoire, disques, programmes gourmands et sauvegardes automatiques."
         aside={
           machines.length > 1 ? (
             <div className="segmented" role="group" aria-label="Machine">

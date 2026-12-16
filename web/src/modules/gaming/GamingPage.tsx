@@ -59,6 +59,7 @@ export function GamingPage() {
       <PageHero
         path={`gaming/${persona?.toLowerCase() ?? 'steam'}`}
         title="Gaming Tracker"
+        intro="Ta bibliothèque Steam, ton temps de jeu, tes objectifs, et des tutos rédigés par l’IA."
         lede={persona}
         aside={isLive && <button type="button" className="button button-sm" onClick={() => setShowSettings((s) => !s)}>Réglages</button>}
       />

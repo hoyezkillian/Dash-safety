@@ -20,7 +20,7 @@ function useNow(intervalMs = 15_000) {
 }
 
 /** Haut de page : titre, date du jour + salutation, heure à droite */
-export function PageHero({ path, title, lede, aside }: { path: string; title: string; lede?: string; aside?: ReactNode }) {
+export function PageHero({ path, title, lede, intro, aside }: { path: string; title: string; lede?: string; intro?: string; aside?: ReactNode }) {
   const now = useNow()
   const date = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
   return (
@@ -31,6 +31,7 @@ export function PageHero({ path, title, lede, aside }: { path: string; title: st
         <p className="page-sub">
           <span className="cap">{date}</span> · {greeting(now)}{lede ? ` · ${lede}` : ''}
         </p>
+        {intro && <p className="page-intro">{intro}</p>}
       </div>
       <div className="page-tools">
         <time className="clock" dateTime={now.toISOString()}>

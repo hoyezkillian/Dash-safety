@@ -61,6 +61,7 @@ export function StreamPage() {
       <PageHero
         path={`stream/${tw.channel || 'twitch'}`}
         title="Stream Manager"
+        intro="Ta chaîne Twitch : stats, planning des lives, idées, et le Mode Live pour lancer ton stream en un clic."
         lede={tw.user ? tw.user.displayName : undefined}
         aside={
           <>

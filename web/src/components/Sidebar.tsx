@@ -8,12 +8,13 @@ import { InstallButton } from './InstallButton'
 import { UpdateButton } from './UpdateButton'
 import { logoUrl } from './logo'
 
-const items: { route: Route; label: string; icon: ReactNode; soon?: boolean }[] = [
-  { route: 'overview', label: 'Vue d’ensemble', icon: <IconGrid /> },
-  { route: 'security', label: 'Sécurité', icon: <IconShield /> },
-  { route: 'home', label: 'Home Manager', icon: <IconServer /> },
-  { route: 'stream', label: 'Stream', icon: <IconTwitch /> },
-  { route: 'gaming', label: 'Gaming', icon: <IconGamepad /> },
+// sub : quelques mots pour comprendre le module sans l'ouvrir
+const items: { route: Route; label: string; sub: string; icon: ReactNode; soon?: boolean }[] = [
+  { route: 'overview', label: 'Vue d’ensemble', sub: 'Ton résumé du jour', icon: <IconGrid /> },
+  { route: 'security', label: 'Sécurité', sub: 'Connexions, antivirus', icon: <IconShield /> },
+  { route: 'home', label: 'Home Manager', sub: 'PC, disques, sauvegardes', icon: <IconServer /> },
+  { route: 'stream', label: 'Stream', sub: 'Twitch, planning, live', icon: <IconTwitch /> },
+  { route: 'gaming', label: 'Gaming', sub: 'Steam, temps de jeu', icon: <IconGamepad /> },
 ]
 
 export function Sidebar({ current }: { current: Route }) {
@@ -25,12 +26,16 @@ export function Sidebar({ current }: { current: Route }) {
         <span>Dash-safety</span>
       </a>
       <nav aria-label="Modules">
+        <p className="side-title">Modules</p>
         <ul>
           {items.map((it) => (
             <li key={it.route}>
-              <a href={`#/${it.route}`} aria-current={current === it.route ? 'page' : undefined}>
-                {it.icon}
-                <span>{it.label}</span>
+              <a href={`#/${it.route}`} aria-current={current === it.route ? 'page' : undefined} title={`${it.label} : ${it.sub}`}>
+                <span className="nav-icon">{it.icon}</span>
+                <span className="nav-text">
+                  <span className="nav-label">{it.label}</span>
+                  <span className="nav-sub">{it.sub}</span>
+                </span>
                 {it.soon && <span className="kbd">bientôt</span>}
               </a>
             </li>
