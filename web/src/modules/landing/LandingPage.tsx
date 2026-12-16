@@ -36,6 +36,7 @@ const roadmap = [
   { when: 'v0.8', title: 'Accès à distance', text: 'Connexion par mot de passe, HTTPS avec Tailscale ou Caddy dans Docker, assistant de premier lancement.', done: true },
   { when: 'v0.9', title: 'Mode Live et brief du matin', text: 'Préparer, lancer et suivre un live avec OBS, compte Twitch connecté, sessions de jeu avec FPS, IA locale détectée toute seule.', done: true },
   { when: 'v0.9.2', title: 'Plus simple à prendre en main', text: 'Vue d’ensemble personnalisable avec 11 widgets, guide « Par où commencer », menu plus lisible, une phrase d’explication sur chaque page.', done: true },
+  { when: 'v0.9.3', title: 'Réglages d’affichage', text: 'Page Réglages : taille des icônes du menu (20, 16 ou 12 px), texte agrandi, animations et décors au choix, mises à jour vérifiées toutes les 10 minutes.', done: true },
   { when: 'plus tard', title: 'Découpe de VOD', text: 'Repérer et couper les meilleurs moments des lives Twitch.' },
 ]
 
