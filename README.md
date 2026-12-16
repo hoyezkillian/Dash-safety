@@ -5,7 +5,7 @@ Tout-en-un et auto-hébergé : sécurité, gestion de serveur (Home Manager), Tw
 
 **Démo en ligne (données fictives) : [hoyezkillian.github.io/Dash-safety](https://hoyezkillian.github.io/Dash-safety/)**
 
-![Vue d'ensemble : brief du matin, machines, alertes récentes et choses à traiter](web/public/captures/overview.jpg)
+![Vue d'ensemble personnalisable : score de sécurité, espace disque, alertes et choses à traiter](web/public/captures/overview.jpg)
 
 | Sécurité | Home Manager |
 |---|---|
@@ -38,6 +38,7 @@ Ce que fait le module Sécurité :
 
 Les autres modules :
 
+- **Vue d'ensemble personnalisable** : le bouton *Personnaliser* permet de choisir ses widgets (guide « Par où commencer », brief, machines, score de sécurité, espace disque, alertes, à traiter, stream, semaine de jeu, sauvegardes, raccourcis), de les ranger et de les mettre en demi ou pleine largeur. Le choix reste dans le navigateur.
 - **Brief du matin** : chaque jour à l'heure choisie, un résumé de tous les modules en tête de l'accueil (sécurité, disques, sauvegardes, lives prévus, dernières parties), rédigé par l'IA si elle est réglée, et envoyé sur Discord si tu veux.
 - **Stream Manager** : ta chaîne Twitch (statistiques, rediffusions, planning, idées). Connecte ton compte Twitch pour changer le titre et la catégorie depuis l'outil.
 - **Mode Live** (page Stream) : avant le live, vérifie OBS, propose de fermer les programmes gourmands et annonce le live sur Discord ; pendant, suit le live toutes les 5 s ; après, écrit un rapport. Dans OBS, active *Outils > Paramètres du serveur WebSocket* et colle le mot de passe dans les réglages du Mode Live.

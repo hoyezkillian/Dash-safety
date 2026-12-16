@@ -11,12 +11,13 @@ const features: { title: string; text: string; tags: string[]; soon?: boolean }[
   { title: 'Stream Manager', text: 'Ta chaîne Twitch : live en cours, rediffusions, clips, audience de chaque session, planning et boîte à idées. Connecte ton compte pour changer le titre et la catégorie.', tags: ['twitch', 'planning', 'vod'] },
   { title: 'Mode Live', text: 'Avant le live : OBS prêt, programmes gourmands fermés en un clic, annonce Discord. Pendant : suivi toutes les 5 s. Après : un rapport complet.', tags: ['obs', 'discord', 'rapport'] },
   { title: 'Gaming Tracker', text: 'Bibliothèque Steam, sessions de jeu détectées seules avec FPS, CPU et GPU, objectifs, notes, et tutos écrits par une IA locale trouvée toute seule.', tags: ['steam', 'fps', 'ia'] },
+  { title: 'Vue d’ensemble à ta façon', text: 'Choisis tes widgets, range-les et règle leur largeur : score de sécurité, disques, prochain live, semaine de jeu, sauvegardes, raccourcis. Un guide montre par où commencer.', tags: ['widgets', 'personnalisable', 'grand public'] },
   { title: 'Brief du matin', text: 'Chaque matin, un résumé de tous les modules en tête de l’accueil : sécurité, PC, stream et jeux, rédigé par ton IA et envoyé sur Discord si tu veux.', tags: ['résumé', 'ia', 'discord'] },
 ]
 
 // Captures de la démo (web/public/captures), refaites à chaque grosse version.
 const shots = [
-  { src: 'captures/overview.jpg', title: 'Vue d’ensemble', text: 'Le brief du matin, tes machines, les alertes et ce qu’il faut traiter.', href: '#/overview' },
+  { src: 'captures/overview.jpg', title: 'Vue d’ensemble', text: 'Tes widgets au choix : score de sécurité, disques, alertes, ce qu’il faut traiter.', href: '#/overview' },
   { src: 'captures/security.jpg', title: 'Sécurité', text: 'Score de risque, force brute, ports exposés, pare-feu et antivirus.', href: '#/security' },
   { src: 'captures/home.jpg', title: 'Home Manager', text: 'Processeur, mémoire, réseau et disques en direct, sur 5 minutes.', href: '#/home' },
   { src: 'captures/stream.jpg', title: 'Stream Manager', text: 'Ta chaîne Twitch : audience, rediffusions, planning et idées.', href: '#/stream' },
@@ -34,6 +35,7 @@ const roadmap = [
   { when: 'v0.7', title: 'Twitch, gaming et Home Manager', text: 'Stream Manager, Gaming Tracker avec recherche de tutos et IA branchable, sauvegardes et alertes de ressources.', done: true },
   { when: 'v0.8', title: 'Accès à distance', text: 'Connexion par mot de passe, HTTPS avec Tailscale ou Caddy dans Docker, assistant de premier lancement.', done: true },
   { when: 'v0.9', title: 'Mode Live et brief du matin', text: 'Préparer, lancer et suivre un live avec OBS, compte Twitch connecté, sessions de jeu avec FPS, IA locale détectée toute seule.', done: true },
+  { when: 'v0.9.2', title: 'Plus simple à prendre en main', text: 'Vue d’ensemble personnalisable avec 11 widgets, guide « Par où commencer », menu plus lisible, une phrase d’explication sur chaque page.', done: true },
   { when: 'plus tard', title: 'Découpe de VOD', text: 'Repérer et couper les meilleurs moments des lives Twitch.' },
 ]
 
