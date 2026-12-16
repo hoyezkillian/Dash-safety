@@ -81,3 +81,21 @@ export function closeWelcome(
     /* stockage bloqué : rien à retenir */
   }
 }
+
+/** Page Réglages : la fenêtre de bienvenue est-elle masquée au démarrage ? */
+export function welcomeHidden(local: Pick<Storage, 'getItem'> = localStorage): boolean {
+  try {
+    return local.getItem(HIDE) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function setWelcomeHidden(hidden: boolean, local: Pick<Storage, 'setItem' | 'removeItem'> = localStorage) {
+  try {
+    if (hidden) local.setItem(HIDE, '1')
+    else local.removeItem(HIDE)
+  } catch {
+    /* stockage bloqué */
+  }
+}

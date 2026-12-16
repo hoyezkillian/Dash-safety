@@ -10,11 +10,12 @@ import { SecurityPage } from './modules/security/SecurityPage'
 import { GamingPage } from './modules/gaming/GamingPage'
 import { StreamPage } from './modules/stream/StreamPage'
 import { SetupPage } from './modules/setup/SetupPage'
+import { SettingsPage } from './modules/settings/SettingsPage'
 import { WelcomeDialog } from './modules/setup/WelcomeDialog'
 import { TitleBar } from './components/TitleBar'
 
-export type Route = 'landing' | 'overview' | 'security' | 'home' | 'stream' | 'gaming' | 'setup'
-const routes: Route[] = ['overview', 'security', 'home', 'stream', 'gaming', 'setup']
+export type Route = 'landing' | 'overview' | 'security' | 'home' | 'stream' | 'gaming' | 'setup' | 'settings'
+const routes: Route[] = ['overview', 'security', 'home', 'stream', 'gaming', 'setup', 'settings']
 
 // Navigation par "hash" (#/security) : fonctionne sur GitHub Pages sans configuration serveur.
 // Sans hash : page d'accueil sur le site public, dashboard directement dans l'application (.exe).
@@ -37,7 +38,7 @@ export default function App() {
 
 const pageLabel: Record<Route, string> = {
   landing: 'Accueil', overview: 'Vue d’ensemble', security: 'Sécurité', home: 'Home Manager',
-  stream: 'Stream', gaming: 'Gaming', setup: 'Premier lancement',
+  stream: 'Stream', gaming: 'Gaming', setup: 'Premier lancement', settings: 'Réglages',
 }
 
 function Dashboard() {
@@ -91,6 +92,7 @@ function Dashboard() {
           {route === 'stream' && <StreamPage />}
           {route === 'gaming' && <GamingPage />}
           {route === 'setup' && <SetupPage />}
+          {route === 'settings' && <SettingsPage />}
         </div>
       </main>
       {isLive && route !== 'setup' && <WelcomeDialog />}

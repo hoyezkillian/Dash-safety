@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import type { Route } from '../App'
 import { isLive, logout, needsLogin } from '../core/api'
-import { IconGamepad, IconGrid, IconHome, IconLock, IconMoon, IconServer, IconShield, IconSliders, IconSun, IconTwitch } from './icons'
+import { IconGear, IconGamepad, IconGrid, IconHome, IconLock, IconMoon, IconServer, IconShield, IconSliders, IconSun, IconTwitch } from './icons'
 import { useTheme } from './theme'
 import { InstallButton } from './InstallButton'
 import { UpdateButton } from './UpdateButton'
@@ -49,13 +49,17 @@ export function Sidebar({ current }: { current: Route }) {
           {!isLive && (
             <a className="side-link" href="#/">
               <IconHome />
-              <span>Accueil du site</span>
+              <span>Accueil</span>
             </a>
           )}
           <InstallButton />
           <a className="side-link" href="#/setup" aria-current={current === 'setup' ? 'page' : undefined}>
             <IconSliders />
             <span>Premier lancement</span>
+          </a>
+          <a className="side-link" href="#/settings" aria-current={current === 'settings' ? 'page' : undefined}>
+            <IconGear />
+            <span>Réglages</span>
           </a>
           <button className="side-link" type="button" onClick={toggle}>
             {theme === 'dark' ? <IconSun /> : <IconMoon />}

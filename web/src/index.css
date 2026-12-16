@@ -686,3 +686,27 @@ select.input { font-family: var(--sans); }
 @media (max-width: 480px) {
   .start-grid, .mini-stats { grid-template-columns: 1fr; }
 }
+
+/* ── Réglages d'affichage (core/prefs.ts → attributs sur <html>) ── */
+:root[data-icons="16"] .nav-icon { width: 30px; height: 30px; }
+:root[data-icons="16"] .nav-icon svg, :root[data-icons="16"] .side-link svg { width: 16px; height: 16px; }
+:root[data-icons="16"] .side-link svg { padding: 6px; }
+:root[data-icons="12"] .nav-icon { width: 26px; height: 26px; border-radius: 7px; }
+:root[data-icons="12"] .nav-icon svg, :root[data-icons="12"] .side-link svg { width: 12px; height: 12px; }
+:root[data-icons="12"] .side-link svg { padding: 6px; border-radius: 7px; }
+:root[data-icons="12"] .side-mode .status-dot { margin: 0 9.5px; }
+:root[data-icons="16"] .side-mode .status-dot { margin: 0 11.5px; }
+:root[data-text="large"] .app-inner { zoom: 1.12; }
+:root[data-hints="off"] .nav-sub { display: none; }
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+:root[data-ascii="off"] .ascii-backdrop { display: none; }
+:root[data-ascii="off"] .ascii-backdrop + .page-head { min-height: 0; }
+
+/* Page Réglages */
+.settings { align-items: stretch; }
+.settings-list { display: grid; gap: 0; margin: -4px 0 0; padding: 0; list-style: none; }
+.setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.setting:first-child { border-top: 0; padding-top: 4px; }
+.setting > div:first-child { display: grid; gap: 2px; min-width: 0; flex: 1 1 200px; }
+.settings .row-buttons { flex-wrap: wrap; }
+.settings-reset { margin: 16px 0 0; text-align: right; font-size: 13px; }
