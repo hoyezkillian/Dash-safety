@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/sqlitedb"
+	"github.com/hoyezkillian/hune/agent/internal/sqlitedb"
 )
 
 // Goal : un objectif sur un jeu (« battre Malenia », « 100 h sur Elden Ring »).

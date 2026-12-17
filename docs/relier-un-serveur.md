@@ -1,6 +1,6 @@
-# Relier son serveur ou son homelab à Dash-safety
+# Relier son serveur ou son homelab à Hune
 
-Ce tutoriel installe l'agent Dash-safety sur un serveur Linux déjà en place (Debian, Ubuntu,
+Ce tutoriel installe l'agent Hune sur un serveur Linux déjà en place (Debian, Ubuntu,
 Linux Mint, Raspberry Pi OS…) pour le surveiller depuis ton PC : CPU, RAM, disques, services,
 pare-feu et connexions SSH.
 
@@ -17,23 +17,23 @@ Processeurs pris en charge : x86-64 (`amd64`) et ARM 64 bits (`arm64`, Raspberry
 Sur le serveur :
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/hoyezkillian/dash-safety/main/scripts/install-linux.sh
+curl -fsSLO https://raw.githubusercontent.com/hoyezkillian/Hune/main/scripts/install-linux.sh
 less install-linux.sh        # lis-le avant de le lancer en root (q pour quitter)
 sudo bash install-linux.sh   # dernière version ; ou : sudo bash install-linux.sh v0.5.4
 ```
 
-Le script se termine par « Dash-safety tourne ». Il a :
+Le script se termine par « Hune tourne ». Il a :
 
-1. téléchargé le binaire de la page Releases dans `/usr/local/bin/dash-safety` ;
-2. créé un utilisateur système `dash-safety`, sans mot de passe ni shell, membre des groupes
+1. téléchargé le binaire de la page Releases dans `/usr/local/bin/hune` ;
+2. créé un utilisateur système `hune`, sans mot de passe ni shell, membre des groupes
    `adm` et `systemd-journal` (pour lire les connexions SSH et les `sudo` dans le journal) ;
-3. installé et démarré le service `/etc/systemd/system/dash-safety.service`.
+3. installé et démarré le service `/etc/systemd/system/hune.service`.
 
 > **Service systemd** : un programme que Linux lance au démarrage et relance s'il plante,
 > sans que personne ne soit connecté.
 
 Le service est durci : il ne peut rien modifier sur le système (`ProtectSystem=strict`,
-`NoNewPrivileges`…). Son jeton d'accès est rangé dans `/var/lib/dash-safety/token`,
+`NoNewPrivileges`…). Son jeton d'accès est rangé dans `/var/lib/hune/token`,
 lisible par lui seul.
 
 ## 2. Ouvrir le dashboard depuis ton PC
@@ -93,19 +93,19 @@ Autorise bien SSH **avant** `ufw enable`, sinon ta session en cours est coupée.
 
 | Je veux… | Commande |
 |---|---|
-| Savoir s'il tourne | `systemctl status dash-safety` |
-| Voir ses messages | `journalctl -u dash-safety -f` |
-| Le relancer | `sudo systemctl restart dash-safety` |
+| Savoir s'il tourne | `systemctl status hune` |
+| Voir ses messages | `journalctl -u hune -f` |
+| Le relancer | `sudo systemctl restart hune` |
 | Le mettre à jour | `sudo bash install-linux.sh` |
-| Changer de jeton | `sudo rm /var/lib/dash-safety/token && sudo systemctl restart dash-safety` |
+| Changer de jeton | `sudo rm /var/lib/hune/token && sudo systemctl restart hune` |
 
 ### Désinstaller
 
 ```bash
-sudo systemctl disable --now dash-safety
-sudo rm /etc/systemd/system/dash-safety.service /usr/local/bin/dash-safety
-sudo rm -rf /var/lib/dash-safety
-sudo userdel dash-safety
+sudo systemctl disable --now hune
+sudo rm /etc/systemd/system/hune.service /usr/local/bin/hune
+sudo rm -rf /var/lib/hune
+sudo userdel hune
 sudo systemctl daemon-reload
 ```
 
@@ -113,9 +113,9 @@ sudo systemctl daemon-reload
 
 | Problème | Piste |
 |---|---|
-| « Le service ne répond pas » à l'installation | `journalctl -u dash-safety -n 50` |
+| « Le service ne répond pas » à l'installation | `journalctl -u hune -n 50` |
 | `address already in use` | un autre programme utilise 8484 : `sudo ss -ltnp \| grep 8484` |
-| Le tunnel répond « connection refused » | l'agent est arrêté : `systemctl status dash-safety` |
+| Le tunnel répond « connection refused » | l'agent est arrêté : `systemctl status hune` |
 | La page ne charge pas sur 127.0.0.1:8485 | la fenêtre du tunnel a été fermée : relance `ssh -N -L …` |
-| Journal vide sur la page Sécurité | l'utilisateur `dash-safety` doit être dans `adm` : relance le script d'installation |
+| Journal vide sur la page HUNE Security | l'utilisateur `hune` doit être dans `adm` : relance le script d'installation |
 | « Architecture non prise en charge » | seuls `x86_64` et `aarch64` ont un binaire |

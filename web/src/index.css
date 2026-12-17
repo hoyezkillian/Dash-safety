@@ -1,4 +1,4 @@
-/* Dash-safety : couleurs et touches "terminal" du portfolio khoyez.me,
+/* Hune : couleurs et touches "terminal" du portfolio khoyez.me,
    mise en page inspirée d'Hermes (barre latérale, cartes arrondies, en-tête daté, gros titre d'accueil). */
 :root {
   color-scheme: dark;
@@ -353,7 +353,7 @@ table.compact thead th { font-size: 11px; }
 .accent-text-warn { color: var(--warn); }
 .alerts-form .segmented { justify-self: start; }
 
-/* Home Manager : programmes gourmands et sauvegardes */
+/* HUNE Network : programmes gourmands et sauvegardes */
 .procs li { gap: 6px; }
 .proc-bar { height: 3px; border-radius: 2px; background: var(--panel-2); overflow: hidden; }
 .proc-bar span { display: block; height: 100%; background: var(--accent); }
@@ -378,7 +378,7 @@ select.input { font-family: var(--sans); }
 .notice { margin: 0 0 12px; }
 .mb { margin-bottom: 16px; }
 
-/* Stream Manager : miniatures, live */
+/* HUNE Studio : miniatures, live */
 .media { margin: 0; padding: 6px; list-style: none; }
 .media a { display: grid; grid-template-columns: 128px 1fr; gap: 12px; align-items: center; padding: 8px; border-radius: 8px; color: inherit; text-decoration: none; }
 .media a:hover { background: var(--panel-2); }
@@ -391,7 +391,7 @@ select.input { font-family: var(--sans); }
 .pill .status-dot { margin-right: 8px; }
 @media (max-width: 720px) { .live-row, .idea-form { grid-template-columns: 1fr; } }
 
-/* Gaming Tracker */
+/* HUNE Gaming */
 .grid-gaming { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; align-items: start; }
 .recent-games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .game-tile { display: grid; padding: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); color: inherit; text-align: left; cursor: pointer; }

@@ -13,7 +13,7 @@ import (
 func Handler(token, version string) http.Handler {
 	host, _ := os.Hostname()
 	cfg, _ := json.Marshal(map[string]any{"token": token, "canApp": CanOpenApp(), "version": version, "host": host})
-	page := strings.Replace(pageHTML, "/*CONFIG*/", "window.__DASH__="+string(cfg)+";", 1)
+	page := strings.Replace(pageHTML, "/*CONFIG*/", "window.__HUNE__="+string(cfg)+";", 1)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
@@ -29,7 +29,7 @@ const pageHTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lancement · Dash-safety</title>
+<title>Lancement · Hune</title>
 <link rel="icon" href="/favicon.svg">
 <meta name="theme-color" content="#0b0b0a">
 <script>/*CONFIG*/document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem('theme')}catch{}})()||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')
@@ -73,7 +73,7 @@ button.choice[disabled]{opacity:.45;cursor:not-allowed;transform:none}
 <body>
 <canvas aria-hidden="true"></canvas>
 <header class="top">
-  <span class="mark" aria-hidden="true">DS</span>Dash-safety
+  <span class="mark" aria-hidden="true">H</span>Hune
   <span class="live"><span class="dot" aria-hidden="true"></span><span id="live">agent en écoute</span></span>
 </header>
 <main>
@@ -109,13 +109,13 @@ button.choice[disabled]{opacity:.45;cursor:not-allowed;transform:none}
   <span style="margin-left:auto">127.0.0.1 · local uniquement</span>
 </div>
 <script>
-const cfg = window.__DASH__ || {};
+const cfg = window.__HUNE__ || {};
 const $ = (s) => document.querySelector(s);
 const status = $('.status');
 const appButton = $('[data-mode=app]');
 const hour = new Date().getHours();
 const hello = hour < 6 ? 'Bonne nuit' : hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
-$('#eyebrow').textContent = [hello + (cfg.host ? ' · ' + cfg.host : ''), 'Dash-safety ' + (cfg.version || '')].join(' · ');
+$('#eyebrow').textContent = [hello + (cfg.host ? ' · ' + cfg.host : ''), 'Hune ' + (cfg.version || '')].join(' · ');
 
 if (!cfg.canApp) {
   appButton.disabled = true;

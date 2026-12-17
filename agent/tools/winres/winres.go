@@ -4,7 +4,7 @@
 //
 // Écrit avec la seule bibliothèque standard, pour ne dépendre d'aucun outil extérieur.
 //
-//	go run ./tools/winres -icons cmd/dash-agent/winres -version v0.8.5 -out cmd/dash-agent/rsrc_windows_amd64.syso
+//	go run ./tools/winres -icons cmd/hune/winres -version v0.8.5 -out cmd/hune/rsrc_windows_amd64.syso
 //
 // Un .syso est un fichier objet COFF avec une section « .rsrc » : un arbre
 // type → identifiant → langue, dont les feuilles pointent vers les données (icônes, version).
@@ -114,13 +114,13 @@ func VersionInfo(version string) []byte {
 
 	display := strings.TrimPrefix(version, "v")
 	strs := [][2]string{
-		{"CompanyName", "Dash-safety"},
-		{"FileDescription", "Dash-safety"},
+		{"CompanyName", "Hune"},
+		{"FileDescription", "Hune"},
 		{"FileVersion", display},
-		{"InternalName", "dash-safety"},
-		{"LegalCopyright", "Dash-safety, open source : github.com/hoyezkillian/Dash-safety"},
-		{"OriginalFilename", "Dash-safety.exe"},
-		{"ProductName", "Dash-safety"},
+		{"InternalName", "hune"},
+		{"LegalCopyright", "Hune, open source : github.com/hoyezkillian/Hune"},
+		{"OriginalFilename", "Hune.exe"},
+		{"ProductName", "Hune"},
 		{"ProductVersion", display},
 	}
 	var table [][]byte

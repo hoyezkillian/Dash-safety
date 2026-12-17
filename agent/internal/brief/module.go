@@ -12,11 +12,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
-	"github.com/hoyezkillian/dash-safety/agent/internal/httpx"
+	"github.com/hoyezkillian/hune/agent/internal/alerts"
+	"github.com/hoyezkillian/hune/agent/internal/httpx"
 )
 
-// Writer : l'IA branchée par l'utilisateur (celle du Gaming Tracker).
+// Writer : l'IA branchée par l'utilisateur (celle de HUNE Gaming).
 type Writer interface {
 	Generate(ctx context.Context, system, prompt string) (string, error)
 }
@@ -104,7 +104,7 @@ func (m *Module) Run(ctx context.Context) {
 	}
 }
 
-const system = `Tu écris le brief du matin de Dash-safety, le tableau de bord perso d'un streamer Twitch et gamer qui surveille aussi son PC et sa sécurité.
+const system = `Tu écris le brief du matin de Hune, le tableau de bord perso d'un streamer Twitch et gamer qui surveille aussi son PC et sa sécurité.
 Règles :
 - Français, tutoiement, ton énergique et complice, comme un coéquipier qui fait le point avant la journée. Un ou deux émojis au plus.
 - Markdown court : une première ligne en gras qui donne le ton, puis 3 à 6 puces, puis une phrase de fin qui motive (live du soir, objectif de jeu…).

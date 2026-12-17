@@ -1,23 +1,23 @@
 // « Par où commencer » : ce qu'on peut faire dans chaque module, en mots simples.
-// Pensé pour quelqu'un qui ouvre Dash-safety pour la première fois.
+// Pensé pour quelqu'un qui ouvre Hune pour la première fois.
 import { IconGamepad, IconServer, IconShield, IconTwitch } from '../../components/icons'
 import { isLive } from '../../core/api'
 
 const modules = [
   {
-    href: '#/security', icon: <IconShield />, name: 'Sécurité',
+    href: '#/security', icon: <IconShield />, name: 'HUNE Security',
     can: ['Voir qui essaie de se connecter à ton PC', 'Vérifier ton antivirus et ton pare-feu'],
   },
   {
-    href: '#/home', icon: <IconServer />, name: 'Home Manager',
+    href: '#/home', icon: <IconServer />, name: 'HUNE Network',
     can: ['Trouver ce qui ralentit ton PC', 'Sauvegarder tes dossiers tout seul'],
   },
   {
-    href: '#/stream', icon: <IconTwitch />, name: 'Stream',
+    href: '#/stream', icon: <IconTwitch />, name: 'HUNE Studio',
     can: ['Planifier tes lives et noter tes idées', 'Lancer un live en un clic avec OBS'],
   },
   {
-    href: '#/gaming', icon: <IconGamepad />, name: 'Gaming',
+    href: '#/gaming', icon: <IconGamepad />, name: 'HUNE Gaming',
     can: ['Suivre ton temps de jeu Steam', 'Demander un tuto à l’IA'],
   },
 ]
@@ -29,7 +29,7 @@ export function GettingStarted({ onHide }: { onHide: () => void }) {
         <div>
           <h2 id="start-title">Par où commencer ?</h2>
           <p className="muted">
-            Dash-safety surveille ton PC et réunit tes outils au même endroit.
+            Hune surveille ton PC et réunit tes outils au même endroit.
             {isLive ? ' Tout reste sur ta machine.' : ' Tu regardes une démo avec des données fictives : clique partout, rien ne casse.'}
           </p>
         </div>

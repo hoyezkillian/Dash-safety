@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/hoyezkillian/hune/agent/internal/env"
 	"log"
 	"net/http"
 	"net/url"
@@ -14,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/httpx"
+	"github.com/hoyezkillian/hune/agent/internal/httpx"
 )
 
 // Settings : rangé dans twitch.json (lisible par toi seul).
@@ -132,7 +133,7 @@ func New(settingsPath, dbPath string) (*Module, error) {
 			log.Printf("twitch.json : %v", err)
 		}
 	}
-	if id, secret := os.Getenv("DASH_TWITCH_CLIENT_ID"), os.Getenv("DASH_TWITCH_CLIENT_SECRET"); id != "" && secret != "" {
+	if id, secret := env.Get("HUNE_TWITCH_CLIENT_ID"), env.Get("HUNE_TWITCH_CLIENT_SECRET"); id != "" && secret != "" {
 		m.s.ClientID, m.s.ClientSecret = id, secret
 	}
 	m.resetClient()

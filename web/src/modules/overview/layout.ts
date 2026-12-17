@@ -34,7 +34,7 @@ export const catalog: WidgetInfo[] = [
 
 export interface Placed { id: WidgetId; size: WidgetSize }
 
-export const STORAGE_KEY = 'dash-overview-layout'
+export const STORAGE_KEY = 'hune-overview-layout'
 
 export const defaultLayout = (): Placed[] =>
   catalog.filter((w) => w.byDefault).map(({ id, size }) => ({ id, size }))

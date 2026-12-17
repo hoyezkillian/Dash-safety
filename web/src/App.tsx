@@ -37,8 +37,8 @@ export default function App() {
 }
 
 const pageLabel: Record<Route, string> = {
-  landing: 'Accueil', overview: 'Vue d’ensemble', security: 'Sécurité', home: 'Home Manager',
-  stream: 'Stream', gaming: 'Gaming', setup: 'Premier lancement', settings: 'Réglages',
+  landing: 'Accueil', overview: 'Vue d’ensemble', security: 'Security', home: 'Network',
+  stream: 'Studio', gaming: 'Gaming', setup: 'Premier lancement', settings: 'Réglages',
 }
 
 function Dashboard() {
@@ -53,9 +53,9 @@ function Dashboard() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  // Titre de l'onglet (et de la fenêtre de l'appli installée) : « Sécurité · Dash-safety »
+  // Titre de l'onglet (et de la fenêtre de l'appli installée) : « Sécurité · Hune »
   useEffect(() => {
-    document.title = route === 'landing' ? 'Dash-safety' : `${pageLabel[route]} · Dash-safety`
+    document.title = route === 'landing' ? 'Hune' : `${pageLabel[route]} · Hune`
   }, [route])
 
   if (route === 'landing') {
@@ -68,10 +68,10 @@ function Dashboard() {
         </main>
         <footer className="site-footer">
           <div className="wrap footer-inner">
-            <span>Dash-safety · open source · par Killian Hoyez</span>
+            <span>Hune · open source · par Killian Hoyez</span>
             <nav>
               <a href="https://khoyez.me" target="_blank" rel="noopener noreferrer">khoyez.me ↗</a>
-              <a href="https://github.com/hoyezkillian/Dash-safety" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <a href="https://github.com/hoyezkillian/Hune" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             </nav>
           </div>
         </footer>

@@ -1,6 +1,7 @@
 package gaming
 
 import (
+	"github.com/hoyezkillian/hune/agent/internal/env"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -52,7 +53,7 @@ type LocalSteam struct {
 // FindSteam renvoie le dossier d'installation de Steam, ou "" s'il est introuvable.
 func FindSteam() string {
 	var candidates []string
-	if p := os.Getenv("DASH_STEAM_PATH"); p != "" {
+	if p := env.Get("HUNE_STEAM_PATH"); p != "" {
 		candidates = append(candidates, p)
 	}
 	candidates = append(candidates, steamPathFromSystem()...) // registre Windows

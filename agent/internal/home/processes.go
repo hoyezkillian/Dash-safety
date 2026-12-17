@@ -1,4 +1,4 @@
-// Package home : partie « Home Manager » de l'agent (processus gourmands,
+// Package home : partie « HUNE Network » de l'agent (processus gourmands,
 // alertes de ressources, sauvegardes). Les mesures de base (CPU, RAM, disques)
 // restent dans le package system, partagé avec les autres modules.
 package home

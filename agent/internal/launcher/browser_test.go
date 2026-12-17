@@ -6,8 +6,8 @@ import (
 )
 
 func TestAppArgs(t *testing.T) {
-	a := appArgs("http://127.0.0.1:8484", 1280, 860, `C:\\Users\\x\\AppData\\Roaming\\dash-safety\\browser`)
-	for _, want := range []string{"--app=http://127.0.0.1:8484", "--window-size=1280,860", "--no-first-run", "--disable-sync", `--user-data-dir=C:\\Users\\x\\AppData\\Roaming\\dash-safety\\browser`} {
+	a := appArgs("http://127.0.0.1:8484", 1280, 860, `C:\\Users\\x\\AppData\\Roaming\\hune\\browser`)
+	for _, want := range []string{"--app=http://127.0.0.1:8484", "--window-size=1280,860", "--no-first-run", "--disable-sync", `--user-data-dir=C:\\Users\\x\\AppData\\Roaming\\hune\\browser`} {
 		if !slices.Contains(a, want) {
 			t.Errorf("il manque %q dans %v", want, a)
 		}

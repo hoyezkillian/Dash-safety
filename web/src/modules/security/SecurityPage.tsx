@@ -38,7 +38,7 @@ export function SecurityPage() {
       <AsciiBackdrop art={lockArt} />
       <PageHero
         path={`securite${r ? `/${r.machineId}` : ''}`}
-        title="Sécurité"
+        title="HUNE Security"
         intro="Qui se connecte à ta machine, quels ports sont ouverts, et si ton antivirus et ton pare-feu font leur travail."
         aside={
           ids.length > 1 ? (

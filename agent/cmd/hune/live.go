@@ -3,15 +3,15 @@ package main
 import (
 	"context"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/gaming"
-	"github.com/hoyezkillian/dash-safety/agent/internal/home"
-	"github.com/hoyezkillian/dash-safety/agent/internal/live"
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
-	"github.com/hoyezkillian/dash-safety/agent/internal/system"
-	"github.com/hoyezkillian/dash-safety/agent/internal/twitch"
+	"github.com/hoyezkillian/hune/agent/internal/gaming"
+	"github.com/hoyezkillian/hune/agent/internal/home"
+	"github.com/hoyezkillian/hune/agent/internal/live"
+	"github.com/hoyezkillian/hune/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/system"
+	"github.com/hoyezkillian/hune/agent/internal/twitch"
 )
 
-// twitchForLive adapte le Stream Manager à ce qu'attend le Mode Live.
+// twitchForLive adapte HUNE Studio à ce qu'attend le Mode Live.
 type twitchForLive struct{ *twitch.Module }
 
 func (t twitchForLive) LiveNow() (bool, string, string, int) {

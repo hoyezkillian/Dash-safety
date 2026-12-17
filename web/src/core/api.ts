@@ -2,7 +2,7 @@
 //
 // Trois modes :
 //  - "intégré" : la page est servie par l'agent lui-même (le .exe). L'agent injecte
-//                window.__DASH__ avec le jeton : rien à configurer.
+//                window.__HUNE__ avec le jeton : rien à configurer.
 //  - "dev"     : VITE_API_URL + VITE_API_TOKEN dans web/.env.local (pour développer l'interface).
 //  - "démo"    : ni l'un ni l'autre → données fictives (c'est le cas sur GitHub Pages).
 //
@@ -19,11 +19,11 @@ import type { Achievement, AiKind, AlertSettings, BriefOverview, LiveOverview, T
 declare global {
   interface Window {
     /** token : mode normal (sur ce PC). login : mode mot de passe (accès par le réseau), aucun secret dans la page */
-    __DASH__?: { token?: string; login?: boolean }
+    __HUNE__?: { token?: string; login?: boolean }
   }
 }
 
-const embedded = window.__DASH__
+const embedded = window.__HUNE__
 const API_URL = embedded ? '' : import.meta.env.VITE_API_URL?.replace(/\/$/, '')
 const API_TOKEN = embedded?.token ?? import.meta.env.VITE_API_TOKEN ?? ''
 
@@ -35,9 +35,9 @@ export const needsLogin = embedded?.login === true
 
 /**
  * En-têtes d'authentification : le jeton s'il existe, sinon le cookie de session part tout seul.
- * X-Dash prouve à l'agent que la requête vient bien de cette page (un autre site ne peut pas l'ajouter).
+ * X-Hune prouve à l'agent que la requête vient bien de cette page (un autre site ne peut pas l'ajouter).
  */
-const auth = (): Record<string, string> => (API_TOKEN ? { Authorization: `Bearer ${API_TOKEN}`, 'X-Dash': '1' } : { 'X-Dash': '1' })
+const auth = (): Record<string, string> => (API_TOKEN ? { Authorization: `Bearer ${API_TOKEN}`, 'X-Hune': '1' } : { 'X-Hune': '1' })
 
 /** Connexion (mode mot de passe). Renvoie un message d'erreur, ou null si c'est bon. */
 export async function login(password: string): Promise<string | null> {
@@ -358,7 +358,7 @@ export function usePolled<T>(path: string, demo: T, intervalMs = 0): { data: T |
   return { data, error, reload: () => setTick((t) => t + 1) }
 }
 
-// ── Home Manager ─────────────────────────────────────────────
+// ── HUNE Network ─────────────────────────────────────────────
 
 /** Processus gourmands, seuils d'alerte et sauvegardes */
 export const useHome = (intervalMs = 5000) => usePolled<HomeOverview>('/api/home', homeOverview, intervalMs)
@@ -367,7 +367,7 @@ export const createBackup = (input: BackupInput) => send<BackupJob>('POST', '/ap
 export const deleteBackup = (id: string) => send('DELETE', `/api/home/backups/${encodeURIComponent(id)}`)
 export const runBackup = (id: string) => send('POST', `/api/home/backups/${encodeURIComponent(id)}/run`)
 
-// ── Stream Manager (Twitch) ──────────────────────────────────
+// ── HUNE Studio (Twitch) ──────────────────────────────────
 
 export const useTwitch = (intervalMs = 30_000) => usePolled<TwitchOverview>('/api/twitch', twitchOverview, intervalMs)
 
@@ -379,7 +379,7 @@ export const addStreamIdea = (i: { title: string; notes: string; tags: string[] 
 export const setStreamIdeaStatus = (id: string, status: IdeaStatus) => send('PUT', `/api/twitch/ideas/${encodeURIComponent(id)}`, { status })
 export const deleteStreamIdea = (id: string) => send('DELETE', `/api/twitch/ideas/${encodeURIComponent(id)}`)
 
-// ── Gaming Tracker ───────────────────────────────────────────
+// ── HUNE Gaming ───────────────────────────────────────────
 
 export const useLive = () => usePolled<LiveOverview>('/api/live', liveOverview, 5_000)
 export const searchCategories = (q: string) =>

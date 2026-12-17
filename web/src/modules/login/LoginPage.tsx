@@ -33,8 +33,8 @@ export function LoginPage({ onDone }: { onDone: () => void }) {
       <AsciiBackdrop art={lockArt} />
       <form className="login-card" onSubmit={submit}>
         <img className="brand-mark" src={logoUrl} alt="" />
-        <h1>Dash-safety</h1>
-        <p className="muted small">Accès protégé. Entre le mot de passe défini avec <span className="mono">dash-agent -set-password</span>.</p>
+        <h1>Hune</h1>
+        <p className="muted small">Accès protégé. Entre le mot de passe défini avec <span className="mono">hune -set-password</span>.</p>
         <label className="sr-only" htmlFor="pw">Mot de passe</label>
         <input id="pw" className="input" type="password" autoComplete="current-password" placeholder="Mot de passe" value={password}
           onChange={(e) => setPassword(e.target.value)} required autoFocus />

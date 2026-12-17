@@ -44,7 +44,7 @@ export function findAttention(i: AttentionInput): Attention[] {
   }
 
   for (const b of i.home?.backups ?? []) {
-    if (b.lastStatus === 'failed') out.push({ level: 'critical', text: `Sauvegarde « ${b.name} » en échec${b.lastError ? ` : ${b.lastError}` : ''}`, where: 'Home Manager', href: '#/home' })
+    if (b.lastStatus === 'failed') out.push({ level: 'critical', text: `Sauvegarde « ${b.name} » en échec${b.lastError ? ` : ${b.lastError}` : ''}`, where: 'HUNE Network', href: '#/home' })
   }
 
   const tw = i.twitch
@@ -59,7 +59,7 @@ export function findAttention(i: AttentionInput): Attention[] {
     }
   }
 
-  if (i.update?.available) out.push({ level: 'ok', text: `Nouvelle version ${i.update.latest} disponible (bouton en bas du menu)`, where: 'Dash-safety', href: i.update.notesUrl })
+  if (i.update?.available) out.push({ level: 'ok', text: `Nouvelle version ${i.update.latest} disponible (bouton en bas du menu)`, where: 'Hune', href: i.update.notesUrl })
 
   return out.sort((a, b) => order[a.level] - order[b.level])
 }

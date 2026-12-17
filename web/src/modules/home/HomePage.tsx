@@ -25,7 +25,7 @@ export function HomePage() {
     return (
       <>
         <AsciiBackdrop art={rackArt} />
-        <PageHero path="home" title="Home Manager" />
+        <PageHero path="home" title="HUNE Network" />
         <AgentError error={error} />
         {loading && <p className="empty">Connexion à l’agent…</p>}
       </>
@@ -47,7 +47,7 @@ export function HomePage() {
       <AsciiBackdrop art={rackArt} speed={0.5 + m.cpuPercent / 40} />
       <PageHero
         path={`home/${machine.name}`}
-        title="Home Manager"
+        title="HUNE Network"
         intro="La santé de ta machine : processeur, mémoire, disques, programmes gourmands et sauvegardes automatiques."
         aside={
           machines.length > 1 ? (
@@ -131,7 +131,7 @@ export function HomePage() {
               <li><div className="item-top"><b>Sauvegardes</b><span className="muted small">critique si une sauvegarde échoue</span></div></li>
             </ul>
           ) : <p className="empty muted">Lecture des réglages…</p>}
-          <p className="muted small pad-x">Ces alertes rejoignent l’historique et partent sur Discord avec celles du module <a href="#/security">Sécurité</a>.</p>
+          <p className="muted small pad-x">Ces alertes rejoignent l’historique et partent sur Discord avec celles du module <a href="#/security">HUNE Security</a>.</p>
         </Card>
       </div>
 

@@ -7,10 +7,10 @@ import { closeWelcome, shouldShowWelcome } from './steps'
 // <dialog> natif : focus gardé dans la fenêtre, Échap pour fermer, fond assombri.
 const modules = [
   { icon: <IconGrid />, name: 'Vue d’ensemble', text: 'l’état de ton PC en un coup d’œil, avec les widgets que tu choisis.' },
-  { icon: <IconShield />, name: 'Sécurité', text: 'connexions, ports ouverts, antivirus, score de risque.' },
-  { icon: <IconServer />, name: 'Home Manager', text: 'processeur, mémoire, disques et sauvegardes.' },
-  { icon: <IconTwitch />, name: 'Stream', text: 'statistiques, planning et idées pour ta chaîne Twitch.' },
-  { icon: <IconGamepad />, name: 'Gaming', text: 'ta bibliothèque Steam, tes objectifs et des tutos par IA.' },
+  { icon: <IconShield />, name: 'HUNE Security', text: 'connexions, ports ouverts, antivirus, score de risque.' },
+  { icon: <IconServer />, name: 'HUNE Network', text: 'processeur, mémoire, disques et sauvegardes.' },
+  { icon: <IconTwitch />, name: 'HUNE Studio', text: 'statistiques, planning et idées pour ta chaîne Twitch.' },
+  { icon: <IconGamepad />, name: 'HUNE Gaming', text: 'ta bibliothèque Steam, tes objectifs et des tutos par IA.' },
 ]
 
 export function WelcomeDialog() {
@@ -32,7 +32,7 @@ export function WelcomeDialog() {
       <div className="welcome-head">
         <img src={logoUrl} alt="" width={44} height={44} />
         <div>
-          <h2 id="welcome-title">Bienvenue sur Dash-safety</h2>
+          <h2 id="welcome-title">Bienvenue sur Hune</h2>
           <p className="muted">Ton tableau de bord tout-en-un. Il tourne sur ton PC : tes données ne partent nulle part.</p>
         </div>
       </div>

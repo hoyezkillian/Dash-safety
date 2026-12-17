@@ -22,7 +22,7 @@ function load(s: GameSession) {
 /** Pourquoi les FPS manquent, quand une partie tourne. */
 const fpsHint: Partial<Record<FPSStatus['state'], string>> = {
   installing: 'Installation de PresentMon pour mesurer les FPS…',
-  needs_admin: 'Pour les FPS, relance Dash-safety en admin (bouton sur la page Sécurité).',
+  needs_admin: 'Pour les FPS, relance Hune en admin (bouton sur la page HUNE Security).',
   no_process: 'FPS : le programme du jeu est introuvable (jeu lancé hors du dossier Steam ?).',
 }
 

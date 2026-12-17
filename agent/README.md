@@ -3,7 +3,7 @@
 L'agent mesure la machine où il tourne (CPU, RAM, disques, uptime) toutes les 2 secondes
 et expose ces mesures en JSON. L'interface (`web/`) les affiche.
 
-> Pour **utiliser** Dash-safety, pas besoin de tout ça : télécharge le binaire sur la page Releases (voir le README principal).
+> Pour **utiliser** Hune, pas besoin de tout ça : télécharge le binaire sur la page Releases (voir le README principal).
 > Cette page sert à **développer** l'agent.
 
 ## Installer Go (une seule fois)
@@ -14,19 +14,19 @@ Windows : `winget install GoLang.Go`, puis **ferme et rouvre PowerShell**. Véri
 
 ```powershell
 cd agent
-go run ./cmd/dash-agent
+go run ./cmd/hune
 ```
 
 L'agent ouvre le navigateur sur http://127.0.0.1:8484. Si l'interface n'a pas été embarquée
 (cas de `go run` sans `scripts/build.sh`), cette adresse affiche un message ; utilise alors `npm run dev` dans `web/` (voir ci-dessous).
 
 Au premier lancement, l'agent crée un **jeton secret** dans ton dossier de configuration
-(Windows : `%AppData%\dash-safety\token`). Il n'est jamais dans le dépôt.
+(Windows : `%AppData%\hune\token`). Il n'est jamais dans le dépôt.
 
 ## Brancher l'interface dessus
 
 1. Copie `web/.env.example` en `web/.env.local`.
-2. Colle le jeton (contenu du fichier `%AppData%\dash-safety\token`) après `VITE_API_TOKEN=`.
+2. Colle le jeton (contenu du fichier `%AppData%\hune\token`) après `VITE_API_TOKEN=`.
 3. Relance `npm run dev` dans `web/` (Vite ne relit `.env.local` qu'au démarrage).
 
 En bas à gauche du dashboard, « Connecté à l'agent » remplace « Mode démo ».
@@ -46,11 +46,11 @@ Les cartes marquées **démo** (services, événements, sauvegardes) seront bran
 | `GET` / `PUT /api/settings/alerts` | oui | réglages des alertes Discord (le webhook n'est jamais renvoyé en entier) |
 | `POST /api/settings/alerts/test` | oui | envoie un message d'essai sur Discord |
 | `POST /api/elevate` | oui | relance l'agent en administrateur (Windows, fenêtre UAC) |
-| `GET /api/home` | oui | Home Manager : programmes gourmands, seuils d'alerte, sauvegardes |
+| `GET /api/home` | oui | HUNE Network : programmes gourmands, seuils d'alerte, sauvegardes |
 | `POST /api/home/backups`, `DELETE /api/home/backups/{id}`, `POST /api/home/backups/{id}/run` | oui | créer, retirer, lancer une sauvegarde .zip |
-| `GET /api/twitch`, `PUT /api/twitch/settings` | oui | Stream Manager : chaîne, live, VOD, clips, planning Twitch, sessions, plans, idées (le secret Twitch n'est jamais renvoyé) |
+| `GET /api/twitch`, `PUT /api/twitch/settings` | oui | HUNE Studio : chaîne, live, VOD, clips, planning Twitch, sessions, plans, idées (le secret Twitch n'est jamais renvoyé) |
 | `POST`/`DELETE /api/twitch/plans`, `POST`/`PUT`/`DELETE /api/twitch/ideas` | oui | planning perso et boîte à idées |
-| `GET /api/gaming`, `PUT /api/gaming/settings` | oui | Gaming Tracker : bibliothèque Steam, objectifs, builds, tutos (les clés ne sont jamais renvoyées) |
+| `GET /api/gaming`, `PUT /api/gaming/settings` | oui | HUNE Gaming : bibliothèque Steam, objectifs, builds, tutos (les clés ne sont jamais renvoyées) |
 | `GET /api/gaming/games/{appid}/achievements` | oui | succès Steam d'un jeu (clé API Steam requise) |
 | `POST /api/gaming/search`, `POST /api/gaming/tutorials` | oui | recherche de tutos (builds, YouTube, guides Steam) et tuto écrit par l'IA branchée |
 | `POST`/`PUT`/`DELETE /api/gaming/goals`, `POST`/`DELETE /api/gaming/notes`, `DELETE /api/gaming/tutorials/{id}` | oui | objectifs, builds et notes, tutos gardés |
@@ -66,41 +66,45 @@ Le jeton s'envoie dans l'en-tête `Authorization: Bearer <jeton>`.
 
 ## Réglages (variables d'environnement, toutes optionnelles)
 
+Avant le renommage en Hune, ces variables commençaient par `DASH_` : les anciens noms sont encore lus en secours (`internal/env`).
+
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `DASH_ADDR` | `127.0.0.1:8484` | adresse d'écoute |
-| `DASH_TOKEN` | *(fichier)* | impose un jeton au lieu du fichier |
-| `DASH_TOKEN_FILE` | `<config utilisateur>/dash-safety/token` | où lire / créer le jeton |
-| `DASH_ALLOWED_ORIGINS` | `http://localhost:5173` | sites autorisés, séparés par des virgules |
-| `DASH_NO_BROWSER` | *(vide)* | `1` pour ne rien ouvrir au démarrage |
-| `DASH_OPEN` | *(vide)* | `app` ou `web` pour sauter la fenêtre de choix |
-| `DASH_DATA_DIR` | dossier du jeton | où ranger `history.db` (historique) et `config.json` (réglages des alertes) |
-| `DASH_DISCORD_WEBHOOK` | *(vide)* | webhook Discord des alertes ; sinon réglé depuis la page Sécurité |
-| `DASH_TWITCH_CLIENT_ID`, `DASH_TWITCH_CLIENT_SECRET` | *(vide)* | application Twitch ; sinon réglée depuis la page Stream |
-| `DASH_STEAM_PATH` | *(auto)* | dossier de Steam s'il n'est pas trouvé tout seul (registre Windows, emplacements habituels) |
-| `DASH_ALLOWED_HOSTS` | *(vide)* | noms de domaine acceptés en plus de localhost (accès via Caddy ou Tailscale Serve) ; exige un mot de passe |
-| `DASH_TRUST_PROXY` | *(vide)* | `1` derrière un proxy : l'IP du visiteur est lue dans `X-Forwarded-For` ; exige un mot de passe |
-| `DASH_PASSWORD_HASH` | *(vide)* | empreinte bcrypt du mot de passe, sinon lue dans `auth.json` (créé par `dash-agent -set-password`) |
+| `HUNE_ADDR` | `127.0.0.1:8484` | adresse d'écoute |
+| `HUNE_TOKEN` | *(fichier)* | impose un jeton au lieu du fichier |
+| `HUNE_TOKEN_FILE` | `<config utilisateur>/hune/token` | où lire / créer le jeton |
+| `HUNE_ALLOWED_ORIGINS` | `http://localhost:5173` | sites autorisés, séparés par des virgules |
+| `HUNE_NO_BROWSER` | *(vide)* | `1` pour ne rien ouvrir au démarrage |
+| `HUNE_OPEN` | *(vide)* | `app` ou `web` pour sauter la fenêtre de choix |
+| `HUNE_DATA_DIR` | dossier du jeton | où ranger `history.db` (historique) et `config.json` (réglages des alertes) |
+| `HUNE_DISCORD_WEBHOOK` | *(vide)* | webhook Discord des alertes ; sinon réglé depuis la page HUNE Security |
+| `HUNE_TWITCH_CLIENT_ID`, `HUNE_TWITCH_CLIENT_SECRET` | *(vide)* | application Twitch ; sinon réglée depuis la page HUNE Studio |
+| `HUNE_STEAM_PATH` | *(auto)* | dossier de Steam s'il n'est pas trouvé tout seul (registre Windows, emplacements habituels) |
+| `HUNE_ALLOWED_HOSTS` | *(vide)* | noms de domaine acceptés en plus de localhost (accès via Caddy ou Tailscale Serve) ; exige un mot de passe |
+| `HUNE_TRUST_PROXY` | *(vide)* | `1` derrière un proxy : l'IP du visiteur est lue dans `X-Forwarded-For` ; exige un mot de passe |
+| `HUNE_PASSWORD_HASH` | *(vide)* | empreinte bcrypt du mot de passe, sinon lue dans `auth.json` (créé par `hune -set-password`) |
 
 **Mode mot de passe** : dès qu'un mot de passe existe, la page ne contient plus le jeton et affiche un écran de connexion (`POST /api/login`, cookie de session 12 h, blocage 15 min après 5 échecs, échecs enregistrés dans l'historique). L'agent refuse de démarrer s'il est joignable par le réseau sans mot de passe. Voir [docs/acces-a-distance.md](../docs/acces-a-distance.md).
 
-Fichiers rangés dans `DASH_DATA_DIR` (lisibles par toi seul) : `history.db`, `config.json` (Discord), `backups.json`, `twitch.json` + `twitch.db`, `gaming.json` + `gaming.db`. Les `.json` contiennent des secrets (webhook, secret Twitch, clés API) : ne les partage pas.
+Fichiers rangés dans `HUNE_DATA_DIR` (lisibles par toi seul) : `history.db`, `config.json` (Discord), `backups.json`, `twitch.json` + `twitch.db`, `gaming.json` + `gaming.db`. Les `.json` contiennent des secrets (webhook, secret Twitch, clés API) : ne les partage pas.
 
 ## Organisation du code
 
 ```
 agent/
-├── cmd/dash-agent/main.go     # point d'entrée : config, jeton, démarrage du serveur
+├── cmd/hune/main.go           # point d'entrée : config, jeton, démarrage du serveur
 └── internal/
     ├── system/                # lecture de la machine (via la librairie gopsutil)
     │   ├── collector.go       # mesure en boucle et garde la dernière mesure
     │   ├── history.go         # garde les N dernières valeurs pour les graphiques
     │   └── types.go           # forme des données (= web/src/core/types.ts)
     ├── api/server.go          # routes HTTP, vérification du jeton, CORS, contrôle du Host
-    ├── home/                  # Home Manager : processus gourmands, alertes de ressources, sauvegardes .zip
-    ├── twitch/                # Stream Manager : API Helix, sessions de live, planning, idées (twitch.db)
-    ├── gaming/                # Gaming Tracker : fichiers Steam (VDF), API Steam/YouTube, IA branchable (gaming.db)
+    ├── home/                  # HUNE Network : processus gourmands, alertes de ressources, sauvegardes .zip
+    ├── twitch/                # HUNE Studio : API Helix, sessions de live, planning, idées (twitch.db)
+    ├── gaming/                # HUNE Gaming : fichiers Steam (VDF), API Steam/YouTube, IA branchable (gaming.db)
     ├── httpx/, sqlitedb/      # petites aides partagées (réponses JSON, ouverture d'une base SQLite)
+    ├── appdir/                # dossier des réglages (%AppData%\hune), reprend l'ancien dossier dash-safety
+    ├── env/                   # variables HUNE_…, avec repli sur les anciennes DASH_…
     ├── webui/webui.go         # interface embarquée dans le binaire (go:embed)
     └── launcher/              # fenêtre de choix « Application / Navigateur » au démarrage
         ├── browser.go         # trouve Edge/Chrome, ouvre une fenêtre --app ou le navigateur

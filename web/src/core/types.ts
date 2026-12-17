@@ -224,7 +224,7 @@ export interface HomeOverview {
   backups: BackupJob[]
 }
 
-/** Rapport du module Sécurité (GET /api/security), miroir de agent/internal/security/types.go */
+/** Rapport du module HUNE Security (GET /api/security), miroir de agent/internal/security/types.go */
 export interface SecurityReport {
   machineId: string
   updatedAt: string // ISO 8601
@@ -308,14 +308,14 @@ export interface AlertSettings {
   discordConfigured: boolean
   /** fin de l'adresse du webhook, pour reconnaître le salon (l'adresse complète ne quitte jamais l'agent) */
   discordHint: string
-  /** réglé par la variable DASH_DISCORD_WEBHOOK : non modifiable depuis l'interface */
+  /** réglé par la variable HUNE_DISCORD_WEBHOOK : non modifiable depuis l'interface */
   fromEnv: boolean
   minSeverity: 'critical' | 'warning'
   lastError: string
   lastSent: string | null
 }
 
-// ── Stream Manager (GET /api/twitch, agent/internal/twitch/module.go) ──
+// ── HUNE Studio (GET /api/twitch, agent/internal/twitch/module.go) ──
 
 export interface TwitchVideo { id: string; title: string; url: string; thumbnailUrl: string; viewCount: number; durationSeconds: number; createdAt: string }
 export interface TwitchClip { id: string; title: string; url: string; thumbnailUrl: string; viewCount: number; creatorName: string; duration: number; createdAt: string }
@@ -346,7 +346,7 @@ export interface TwitchOverview {
   stats: { streams30d: number; hours30d: number; views30d: number; avgViewers30d: number; peakViewers30d: number }
 }
 
-// ── Gaming Tracker (GET /api/gaming, agent/internal/gaming/module.go) ──
+// ── HUNE Gaming (GET /api/gaming, agent/internal/gaming/module.go) ──
 
 export interface Game {
   appId: number

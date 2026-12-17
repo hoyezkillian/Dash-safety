@@ -47,7 +47,7 @@ export function StreamPage() {
     return (
       <>
         <AsciiBackdrop art={streamArt} />
-        <PageHero path="stream" title="Stream Manager" />
+        <PageHero path="stream" title="HUNE Studio" />
         <AgentError error={error} />
         {!error && <p className="empty">Connexion à l’agent…</p>}
       </>
@@ -60,7 +60,7 @@ export function StreamPage() {
       <AsciiBackdrop art={streamArt} speed={live ? 1.6 : 1} />
       <PageHero
         path={`stream/${tw.channel || 'twitch'}`}
-        title="Stream Manager"
+        title="HUNE Studio"
         intro="Ta chaîne Twitch : stats, planning des lives, idées, et le Mode Live pour lancer ton stream en un clic."
         lede={tw.user ? tw.user.displayName : undefined}
         aside={

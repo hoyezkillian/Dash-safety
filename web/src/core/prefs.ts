@@ -19,7 +19,7 @@ export interface Prefs {
 
 export const defaultPrefs: Prefs = { icons: 20, text: 'normal', menuHints: true, motion: true, ascii: true }
 
-const KEY = 'dash-prefs'
+const KEY = 'hune-prefs'
 
 /** Relit les réglages enregistrés ; une valeur inconnue reprend sa valeur par défaut. */
 export function parsePrefs(raw: string | null): Prefs {

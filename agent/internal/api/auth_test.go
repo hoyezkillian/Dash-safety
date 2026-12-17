@@ -8,7 +8,7 @@ import (
 
 	"net/http/httptest"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/auth"
+	"github.com/hoyezkillian/hune/agent/internal/auth"
 )
 
 // Mode mot de passe : connexion, cookie de session, protection CSRF des écritures.
@@ -54,12 +54,12 @@ func TestPasswordLogin(t *testing.T) {
 		t.Fatalf("metrics with session: %d", got.Code)
 	}
 
-	// écriture sans l'en-tête X-Dash : refusée (un autre site pourrait l'envoyer)
+	// écriture sans l'en-tête X-Hune : refusée (un autre site pourrait l'envoyer)
 	if rec := post("/api/echo", "", cookie, nil); rec.Code != http.StatusUnauthorized {
-		t.Fatalf("write without X-Dash: %d", rec.Code)
+		t.Fatalf("write without X-Hune: %d", rec.Code)
 	}
-	if rec := post("/api/echo", "", cookie, map[string]string{"X-Dash": "1"}); rec.Code != http.StatusNoContent {
-		t.Fatalf("write with X-Dash: %d", rec.Code)
+	if rec := post("/api/echo", "", cookie, map[string]string{"X-Hune": "1"}); rec.Code != http.StatusNoContent {
+		t.Fatalf("write with X-Hune: %d", rec.Code)
 	}
 	// le jeton marche toujours (scripts, outils)
 	if rec := post("/api/echo", "", nil, map[string]string{"Authorization": "Bearer secret"}); rec.Code != http.StatusNoContent {

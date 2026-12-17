@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
+	"github.com/hoyezkillian/hune/agent/internal/elevate"
 )
 
 // Collector met à jour le rapport en tâche de fond :

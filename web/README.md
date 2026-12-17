@@ -1,4 +1,4 @@
-# web : l'interface de Dash-safety
+# web : l'interface de Hune
 
 React + TypeScript, construit avec Vite.
 

@@ -1,25 +1,25 @@
-// dash-agent : le programme à lancer sur chaque machine à surveiller.
+// hune : le programme à lancer sur chaque machine à surveiller.
 // Il mesure la machine, expose l'API et sert le dashboard : double-clic, et le navigateur s'ouvre.
 //
 // Configuration par variables d'environnement (toutes optionnelles) :
 //
-//	DASH_ADDR             adresse d'écoute (défaut 127.0.0.1:8484 = accessible depuis ce PC uniquement)
-//	DASH_TOKEN            jeton secret ; sinon il est lu ou créé dans DASH_TOKEN_FILE
-//	DASH_TOKEN_FILE       défaut : <dossier de config utilisateur>/dash-safety/token
-//	DASH_ALLOWED_ORIGINS  sites autorisés en CORS, séparés par des virgules (défaut http://localhost:5173, pour le dev)
-//	DASH_NO_BROWSER       mettre à 1 pour ne rien ouvrir au démarrage
-//	DASH_OPEN             "app" ou "web" pour sauter la fenêtre de choix
-//	DASH_DATA_DIR         dossier de l'historique et des réglages (défaut : celui du jeton)
-//	DASH_DISCORD_WEBHOOK  adresse du webhook Discord des alertes (sinon réglée depuis l'interface)
-//	DASH_STEAM_PATH       dossier de Steam s'il n'est pas trouvé tout seul
-//	DASH_TWITCH_CLIENT_ID, DASH_TWITCH_CLIENT_SECRET  application Twitch (sinon réglée depuis l'interface)
-//	DASH_ALLOWED_HOSTS    noms de domaine acceptés en plus (ex. acer-serveur.tail1234.ts.net), séparés par des virgules
-//	DASH_TRUST_PROXY      mettre à 1 derrière Caddy ou Tailscale Serve (lit l'IP du visiteur dans X-Forwarded-For)
-//	DASH_PASSWORD_HASH    empreinte bcrypt du mot de passe (sinon lue dans auth.json, créée par -set-password)
+//	HUNE_ADDR             adresse d'écoute (défaut 127.0.0.1:8484 = accessible depuis ce PC uniquement)
+//	HUNE_TOKEN            jeton secret ; sinon il est lu ou créé dans HUNE_TOKEN_FILE
+//	HUNE_TOKEN_FILE       défaut : <dossier de config utilisateur>/hune/token
+//	HUNE_ALLOWED_ORIGINS  sites autorisés en CORS, séparés par des virgules (défaut http://localhost:5173, pour le dev)
+//	HUNE_NO_BROWSER       mettre à 1 pour ne rien ouvrir au démarrage
+//	HUNE_OPEN             "app" ou "web" pour sauter la fenêtre de choix
+//	HUNE_DATA_DIR         dossier de l'historique et des réglages (défaut : celui du jeton)
+//	HUNE_DISCORD_WEBHOOK  adresse du webhook Discord des alertes (sinon réglée depuis l'interface)
+//	HUNE_STEAM_PATH       dossier de Steam s'il n'est pas trouvé tout seul
+//	HUNE_TWITCH_CLIENT_ID, HUNE_TWITCH_CLIENT_SECRET  application Twitch (sinon réglée depuis l'interface)
+//	HUNE_ALLOWED_HOSTS    noms de domaine acceptés en plus (ex. acer-serveur.tail1234.ts.net), séparés par des virgules
+//	HUNE_TRUST_PROXY      mettre à 1 derrière Caddy ou Tailscale Serve (lit l'IP du visiteur dans X-Forwarded-For)
+//	HUNE_PASSWORD_HASH    empreinte bcrypt du mot de passe (sinon lue dans auth.json, créée par -set-password)
 //
 // Options en ligne de commande (utilisées par le bouton « Relancer en admin ») :
 //
-//	-addr, -token-file    remplacent DASH_ADDR et DASH_TOKEN_FILE
+//	-addr, -token-file    remplacent HUNE_ADDR et HUNE_TOKEN_FILE
 //	-restart              attendre que l'ancienne copie libère le port, sans rouvrir de fenêtre
 //	-set-password         définir le mot de passe de connexion (accès par le réseau), puis quitter
 //
@@ -34,6 +34,8 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/hoyezkillian/hune/agent/internal/appdir"
+	"github.com/hoyezkillian/hune/agent/internal/env"
 	"log"
 	"net"
 	"net/http"
@@ -45,23 +47,23 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
-	"github.com/hoyezkillian/dash-safety/agent/internal/brief"
-	"github.com/hoyezkillian/dash-safety/agent/internal/api"
-	"github.com/hoyezkillian/dash-safety/agent/internal/auth"
-	"github.com/hoyezkillian/dash-safety/agent/internal/console"
-	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
-	"github.com/hoyezkillian/dash-safety/agent/internal/gaming"
-	"github.com/hoyezkillian/dash-safety/agent/internal/history"
-	"github.com/hoyezkillian/dash-safety/agent/internal/home"
-	"github.com/hoyezkillian/dash-safety/agent/internal/launcher"
-	"github.com/hoyezkillian/dash-safety/agent/internal/live"
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
-	"github.com/hoyezkillian/dash-safety/agent/internal/system"
-	"github.com/hoyezkillian/dash-safety/agent/internal/tray"
-	"github.com/hoyezkillian/dash-safety/agent/internal/twitch"
-	"github.com/hoyezkillian/dash-safety/agent/internal/update"
-	"github.com/hoyezkillian/dash-safety/agent/internal/webui"
+	"github.com/hoyezkillian/hune/agent/internal/alerts"
+	"github.com/hoyezkillian/hune/agent/internal/api"
+	"github.com/hoyezkillian/hune/agent/internal/auth"
+	"github.com/hoyezkillian/hune/agent/internal/brief"
+	"github.com/hoyezkillian/hune/agent/internal/console"
+	"github.com/hoyezkillian/hune/agent/internal/elevate"
+	"github.com/hoyezkillian/hune/agent/internal/gaming"
+	"github.com/hoyezkillian/hune/agent/internal/history"
+	"github.com/hoyezkillian/hune/agent/internal/home"
+	"github.com/hoyezkillian/hune/agent/internal/launcher"
+	"github.com/hoyezkillian/hune/agent/internal/live"
+	"github.com/hoyezkillian/hune/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/system"
+	"github.com/hoyezkillian/hune/agent/internal/tray"
+	"github.com/hoyezkillian/hune/agent/internal/twitch"
+	"github.com/hoyezkillian/hune/agent/internal/update"
+	"github.com/hoyezkillian/hune/agent/internal/webui"
 	"golang.org/x/term"
 )
 
@@ -69,10 +71,10 @@ import (
 var version = "dev"
 
 func main() {
-	// flag lit les options passées au programme (ex. dash-agent.exe -restart).
+	// flag lit les options passées au programme (ex. hune.exe -restart).
 	// Les variables d'environnement servent de valeurs par défaut.
-	addrFlag := flag.String("addr", envOr("DASH_ADDR", "127.0.0.1:8484"), "adresse d'écoute")
-	tokenFlag := flag.String("token-file", envOr("DASH_TOKEN_FILE", defaultTokenFile()), "fichier du jeton")
+	addrFlag := flag.String("addr", envOr("HUNE_ADDR", "127.0.0.1:8484"), "adresse d'écoute")
+	tokenFlag := flag.String("token-file", envOr("HUNE_TOKEN_FILE", defaultTokenFile()), "fichier du jeton")
 	restart := flag.Bool("restart", false, "relance (en admin) : attendre que le port se libère")
 	setPassword := flag.Bool("set-password", false, "définir le mot de passe de connexion, puis quitter")
 	flag.Parse()
@@ -80,8 +82,8 @@ func main() {
 	// (lancement depuis PowerShell), et -set-password en ouvre un pour poser sa question.
 	console.Attach(*setPassword)
 	addr, tokenFile := *addrFlag, *tokenFlag
-	origins := strings.Split(envOr("DASH_ALLOWED_ORIGINS", "http://localhost:5173"), ",")
-	dataDir := envOr("DASH_DATA_DIR", filepath.Dir(tokenFile))
+	origins := strings.Split(envOr("HUNE_ALLOWED_ORIGINS", "http://localhost:5173"), ",")
+	dataDir := envOr("HUNE_DATA_DIR", filepath.Dir(tokenFile))
 	authFile := filepath.Join(dataDir, "auth.json")
 
 	if *setPassword {
@@ -94,16 +96,16 @@ func main() {
 
 	// Connexion par mot de passe : obligatoire dès qu'on écoute sur le réseau,
 	// car la page servie contiendrait sinon le jeton, lisible par tout visiteur.
-	authStore, err := auth.Load(authFile, os.Getenv("DASH_TRUST_PROXY") == "1")
+	authStore, err := auth.Load(authFile, env.Get("HUNE_TRUST_PROXY") == "1")
 	if err != nil {
 		fail("auth.json : %v", err)
 	}
 	passwordMode := authStore.Enabled()
-	// Derrière un proxy (DASH_ALLOWED_HOSTS / DASH_TRUST_PROXY), l'agent écoute en local
+	// Derrière un proxy (HUNE_ALLOWED_HOSTS / HUNE_TRUST_PROXY), l'agent écoute en local
 	// mais reçoit des visiteurs extérieurs : même règle.
-	remote := !isLoopback(addr) || os.Getenv("DASH_ALLOWED_HOSTS") != "" || os.Getenv("DASH_TRUST_PROXY") == "1"
+	remote := !isLoopback(addr) || env.Get("HUNE_ALLOWED_HOSTS") != "" || env.Get("HUNE_TRUST_PROXY") == "1"
 	if remote && !passwordMode {
-		fail("accès par le réseau demandé (%s), mais aucun mot de passe n'est défini.\nDéfinis-le d'abord : dash-agent -set-password", addr)
+		fail("accès par le réseau demandé (%s), mais aucun mot de passe n'est défini.\nDéfinis-le d'abord : hune -set-password", addr)
 	}
 
 	token, err := loadOrCreateToken(tokenFile)
@@ -120,7 +122,7 @@ func main() {
 	ln, err := listenWithRetry(addr, wait)
 	if err != nil {
 		if isLoopback(addr) && !*restart {
-			fmt.Println("Dash-safety semble déjà lancé : ouverture du dashboard.")
+			fmt.Println("Hune semble déjà lancé : ouverture du dashboard.")
 			if passwordMode {
 				_ = launcher.OpenBrowser("http://" + addr)
 			} else {
@@ -164,7 +166,7 @@ func main() {
 		}()
 	}
 
-	// emit range des événements venus d'autres modules (Home Manager…) dans l'historique,
+	// emit range des événements venus d'autres modules (HUNE Network…) dans l'historique,
 	// et alerte sur Discord pour ceux qui sont nouveaux. Sans base, pas d'alerte
 	// (on ne saurait pas dire ce qui a déjà été envoyé).
 	emit := func(evs []security.Event) {
@@ -194,21 +196,21 @@ func main() {
 		emit([]security.Event{ev})
 	}
 
-	// Home Manager : processus gourmands, alertes de ressources, sauvegardes.
+	// HUNE Network : processus gourmands, alertes de ressources, sauvegardes.
 	homeMod, err := home.New(collector, filepath.Join(dataDir, "backups.json"), emit)
 	if err != nil {
 		log.Printf("sauvegardes : %v", err)
 	}
 	go homeMod.Run(ctx)
 
-	// Stream Manager : chaîne Twitch, historique des lives, planning et idées.
+	// HUNE Studio : chaîne Twitch, historique des lives, planning et idées.
 	twitchMod, err := twitch.New(filepath.Join(dataDir, "twitch.json"), filepath.Join(dataDir, "twitch.db"))
 	if err != nil {
 		log.Printf("twitch : %v", err)
 	}
 	go twitchMod.Run(ctx)
 
-	// Gaming Tracker : bibliothèque Steam, objectifs, builds, recherche de tutos et IA.
+	// HUNE Gaming : bibliothèque Steam, objectifs, builds, recherche de tutos et IA.
 	gamingMod, err := gaming.New(filepath.Join(dataDir, "gaming.json"), filepath.Join(dataDir, "gaming.db"))
 	if err != nil {
 		log.Printf("gaming : %v", err)
@@ -281,9 +283,9 @@ func main() {
 			},
 			OpenURL: openURL,
 			Elevate: func() error {
-				// Avec DASH_TOKEN, la copie admin (lancée par Windows, sans nos variables
+				// Avec HUNE_TOKEN, la copie admin (lancée par Windows, sans nos variables
 				// d'environnement) n'aurait pas le même jeton : on ne propose pas la relance.
-				if os.Getenv("DASH_TOKEN") != "" {
+				if env.Get("HUNE_TOKEN") != "" {
 					return elevate.ErrUnsupported
 				}
 				err := elevate.Relaunch([]string{"-restart", "-addr", addr, "-token-file", tokenFile})
@@ -308,13 +310,13 @@ func main() {
 
 	url := "http://" + addr
 	fmt.Println()
-	fmt.Println("  Dash-safety est lancé.")
+	fmt.Println("  Hune est lancé.")
 	fmt.Printf("  Dashboard : %s\n", url)
 	fmt.Println("  Pour l'arrêter : clic droit sur son icône près de l'horloge > Quitter (ou Ctrl + C ici).")
 	fmt.Println()
 
 	// Icône près de l'horloge Windows : clic = rouvrir le dashboard, clic droit = Quitter.
-	notice := "Dash-safety tourne en arrière-plan. Retrouve-le ici, près de l'horloge : clic pour l'ouvrir, clic droit pour le quitter."
+	notice := "Hune tourne en arrière-plan. Retrouve-le ici, près de l'horloge : clic pour l'ouvrir, clic droit pour le quitter."
 	if *restart {
 		notice = "" // relance (admin, mise à jour) : l'utilisateur sait déjà où il est
 	}
@@ -322,7 +324,7 @@ func main() {
 	go func() {
 		defer close(trayDone)
 		tray.Run(ctx, tray.Options{
-			Tooltip: "Dash-safety " + version,
+			Tooltip: "Hune " + version,
 			Notice:  notice,
 			OnOpen: func() {
 				if passwordMode {
@@ -336,7 +338,7 @@ func main() {
 	}()
 
 	// Lors d'une relance, la page déjà ouverte se reconnecte : pas de nouvelle fenêtre.
-	if os.Getenv("DASH_NO_BROWSER") != "1" && !*restart && !passwordMode {
+	if env.Get("HUNE_NO_BROWSER") != "1" && !*restart && !passwordMode {
 		go func() {
 			time.Sleep(300 * time.Millisecond)
 			startUI(url)
@@ -354,20 +356,20 @@ func main() {
 }
 
 // defaultTokenFile range le jeton dans le dossier de configuration de l'utilisateur
-// (Windows : %AppData%\dash-safety\token), pour qu'il soit le même quel que soit
-// l'endroit d'où on lance le .exe.
+// (Windows : %AppData%\hune\token), pour qu'il soit le même quel que soit
+// l'endroit d'où on lance le .exe. L'ancien dossier dash-safety y est déplacé tout seul.
 func defaultTokenFile() string {
-	dir, err := os.UserConfigDir()
-	if err != nil {
-		return ".dash-token"
+	dir := appdir.Dir()
+	if dir == "" {
+		return ".hune-token"
 	}
-	return filepath.Join(dir, "dash-safety", "token")
+	return filepath.Join(dir, "token")
 }
 
-// loadOrCreateToken utilise DASH_TOKEN s'il existe, sinon lit le fichier,
+// loadOrCreateToken utilise HUNE_TOKEN s'il existe, sinon lit le fichier,
 // sinon génère un jeton aléatoire et l'enregistre (lisible par toi seul).
 func loadOrCreateToken(path string) (string, error) {
-	if t := strings.TrimSpace(os.Getenv("DASH_TOKEN")); t != "" {
+	if t := strings.TrimSpace(env.Get("HUNE_TOKEN")); t != "" {
 		return t, nil
 	}
 	if b, err := os.ReadFile(path); err == nil {
@@ -405,13 +407,13 @@ func listenWithRetry(addr string, wait time.Duration) (net.Listener, error) {
 
 // allowedHosts : noms acceptés dans l'en-tête Host quand on écoute en local.
 // Si on écoute sur une autre adresse (serveur), la vérification est désactivée.
-// DASH_ALLOWED_HOSTS ajoute des noms (le domaine servi par Caddy ou Tailscale).
+// HUNE_ALLOWED_HOSTS ajoute des noms (le domaine servi par Caddy ou Tailscale).
 func allowedHosts(addr string) []string {
 	if !isLoopback(addr) {
 		return nil
 	}
 	hosts := []string{"localhost", "127.0.0.1", "::1"}
-	for _, h := range strings.Split(os.Getenv("DASH_ALLOWED_HOSTS"), ",") {
+	for _, h := range strings.Split(env.Get("HUNE_ALLOWED_HOSTS"), ",") {
 		if h = strings.ToLower(strings.TrimSpace(h)); h != "" {
 			hosts = append(hosts, h)
 		}
@@ -465,10 +467,10 @@ func isLoopback(addr string) bool {
 }
 
 // startUI ouvre la fenêtre de choix « Application / Navigateur ».
-// Sans navigateur Chromium (Chrome, Edge…), ou avec DASH_OPEN, on ouvre directement le dashboard.
+// Sans navigateur Chromium (Chrome, Edge…), ou avec HUNE_OPEN, on ouvre directement le dashboard.
 func startUI(url string) {
 	var err error
-	switch mode := os.Getenv("DASH_OPEN"); {
+	switch mode := env.Get("HUNE_OPEN"); {
 	case mode == "app" || mode == "web":
 		err = launcher.Open(launcher.Mode(mode), url)
 	case launcher.CanOpenApp():
@@ -485,7 +487,7 @@ func startUI(url string) {
 func fail(format string, args ...any) {
 	log.Printf(format, args...)
 	// Sans terminal (double-clic sur le .exe), l'erreur s'affiche dans une boîte de dialogue.
-	console.Alert("Dash-safety", fmt.Sprintf(format, args...))
+	console.Alert("Hune", fmt.Sprintf(format, args...))
 	if runtime.GOOS == "windows" && term.IsTerminal(int(os.Stdin.Fd())) {
 		fmt.Println("Appuie sur Entrée pour fermer.")
 		_, _ = fmt.Scanln()
@@ -494,7 +496,7 @@ func fail(format string, args ...any) {
 }
 
 func envOr(key, fallback string) string {
-	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+	if v := strings.TrimSpace(env.Get(key)); v != "" {
 		return v
 	}
 	return fallback

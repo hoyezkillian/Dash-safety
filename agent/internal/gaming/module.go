@@ -1,4 +1,4 @@
-// Package gaming : module « Gaming Tracker ». Bibliothèque Steam et temps de jeu
+// Package gaming : module « HUNE Gaming ». Bibliothèque Steam et temps de jeu
 // (lus sur le disque, plus l'API Steam si une clé est réglée), succès, objectifs,
 // builds et notes, recherche de tutos (YouTube, guides Steam) et tutos générés
 // par l'IA que l'utilisateur branche lui-même.
@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/httpx"
+	"github.com/hoyezkillian/hune/agent/internal/httpx"
 )
 
 // Settings : gaming.json, lisible par toi seul. Les clés ne repartent jamais vers la page.

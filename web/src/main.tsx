@@ -1,3 +1,5 @@
+// En premier : recopie les réglages gardés sous l'ancien nom (Dash-safety) avant que l'appli les lise.
+import './core/storage'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'

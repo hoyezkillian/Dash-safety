@@ -1,6 +1,6 @@
 // Package security surveille la machine du point de vue sécurité :
 // connexions réseau, ports ouverts, protection (antivirus, pare-feu), services
-// et journal des ouvertures de session. Il alimente la page Sécurité de l'interface.
+// et journal des ouvertures de session. Il alimente la page HUNE Security de l'interface.
 package security
 
 import "time"

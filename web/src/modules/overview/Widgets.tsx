@@ -61,7 +61,7 @@ const riskLabel = { low: 'Faible', medium: 'Moyen', high: 'Élevé' } as const
 
 export function RiskWidget({ reports, machines }: { reports: SecurityReport[]; machines: Machine[] }) {
   return (
-    <Card title="Score de sécurité" action={<a href="#/security">Sécurité</a>}>
+    <Card title="Score de sécurité" action={<a href="#/security">Security</a>}>
       {reports.length === 0 ? (
         <EmptyArt art={String.raw`  ___
  |o o|
@@ -120,14 +120,14 @@ export function TodoWidget({ todo }: { todo: Attention[] }) {
   )
 }
 
-// ── Home Manager ────────────────────────────────────────────
+// ── HUNE Network ────────────────────────────────────────────
 
 export function DisksWidget({ machines, metrics }: { machines: Machine[]; metrics: Record<string, Metrics> }) {
   const rows = Object.values(metrics).flatMap((m) =>
     m.disks.map((d) => ({ ...d, machineId: m.machineId, machine: machines.find((x) => x.id === m.machineId)?.name ?? m.machineId })),
   )
   return (
-    <Card title="Espace disque" action={<a href="#/home">Home Manager</a>}>
+    <Card title="Espace disque" action={<a href="#/home">Network</a>}>
       {rows.length === 0 ? (
         <EmptyArt art={String.raw` .----.
  |    |
@@ -181,7 +181,7 @@ export function LiveWidget({ twitch, now }: { twitch: TwitchOverview | null; now
     .filter((p) => new Date(p.start).getTime() >= now.getTime())
     .sort((a, b) => a.start.localeCompare(b.start))[0]
   return (
-    <Card title="Stream" action={<a href="#/stream">Stream Manager</a>}>
+    <Card title="Stream" action={<a href="#/stream">Studio</a>}>
       {!twitch ? <Loading /> : !twitch.configured ? (
         <EmptyArt art={String.raw` ( o )
   |=|`} text="Branche ta chaîne Twitch pour voir tes lives, ton planning et tes stats ici." action={<a className="button button-sm" href="#/setup">Brancher Twitch</a>} />

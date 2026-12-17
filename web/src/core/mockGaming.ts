@@ -1,4 +1,4 @@
-// Données fictives du Gaming Tracker (site de démo) : bibliothèque, build Elden Ring, recherche et tuto d'exemple.
+// Données fictives de HUNE Gaming (site de démo) : bibliothèque, build Elden Ring, recherche et tuto d'exemple.
 import { weekStats } from '../modules/gaming/sessions'
 import type { GameSession, GamingOverview, SearchResult, Tutorial } from './types'
 

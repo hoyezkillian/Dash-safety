@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/security"
 )
 
 func TestPick(t *testing.T) {
@@ -31,7 +31,7 @@ func TestPick(t *testing.T) {
 }
 
 func TestUpdateKeepsSecretPrivate(t *testing.T) {
-	t.Setenv("DASH_DISCORD_WEBHOOK", "")
+	t.Setenv("HUNE_DISCORD_WEBHOOK", "")
 	path := filepath.Join(t.TempDir(), "config.json")
 	n, err := New(path, "pc")
 	if err != nil {

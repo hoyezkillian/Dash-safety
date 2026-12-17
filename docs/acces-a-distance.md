@@ -14,7 +14,7 @@ Deux façons de faire le proxy. Choisis-en une.
 |---|---|---|
 | Qui peut ouvrir la page | tes appareils connectés à ton réseau Tailscale | tout Internet (protégé par le mot de passe) |
 | Port à ouvrir sur la box | aucun | 80 et 443 |
-| Nom de domaine | fourni : `machine.tailXXXX.ts.net` | le tien, ex. `dash.exemple.me` |
+| Nom de domaine | fourni : `machine.tailXXXX.ts.net` | le tien, ex. `hune.exemple.me` |
 | Certificat HTTPS | automatique | automatique (Let's Encrypt) |
 
 Tailscale est plus sûr : la page n'est même pas visible depuis Internet. Caddy sert si tu veux une vraie adresse publique.
@@ -24,23 +24,23 @@ Tailscale est plus sûr : la page n'est même pas visible depuis Internet. Caddy
 Le plus simple : relancer le script d'installation en donnant le nom de domaine. Il ajoute les réglages au service et te demande le mot de passe (12 caractères minimum, il ne s'affiche pas quand tu tapes).
 
 ```bash
-sudo DASH_ALLOWED_HOSTS=machine.tailXXXX.ts.net bash install-linux.sh
+sudo HUNE_ALLOWED_HOSTS=machine.tailXXXX.ts.net bash install-linux.sh
 ```
 
-`DASH_ALLOWED_HOSTS` est le nom par lequel on ouvrira la page. L'agent refuse tout autre nom : c'est une protection contre le *DNS rebinding*, une attaque où un site piégé se fait passer pour ton serveur.
+`HUNE_ALLOWED_HOSTS` est le nom par lequel on ouvrira la page. L'agent refuse tout autre nom : c'est une protection contre le *DNS rebinding*, une attaque où un site piégé se fait passer pour ton serveur.
 
 Pour changer le mot de passe plus tard :
 
 ```bash
-sudo -u dash-safety DASH_TOKEN_FILE=/var/lib/dash-safety/token /usr/local/bin/dash-safety -set-password
-sudo systemctl restart dash-safety
+sudo -u hune HUNE_TOKEN_FILE=/var/lib/hune/token /usr/local/bin/hune -set-password
+sudo systemctl restart hune
 ```
 
 Ce que fait l'agent :
 
-- il ne garde que l'**empreinte bcrypt** du mot de passe (`/var/lib/dash-safety/auth.json`, lisible par le service seul), jamais le mot de passe lui-même ;
+- il ne garde que l'**empreinte bcrypt** du mot de passe (`/var/lib/hune/auth.json`, lisible par le service seul), jamais le mot de passe lui-même ;
 - une connexion réussie donne un **cookie de session** de 12 h, illisible par JavaScript (`HttpOnly`) et jamais envoyé par un autre site (`SameSite=Strict`) ;
-- après **5 mauvais mots de passe en 15 min**, l'adresse est bloquée 15 min. Chaque échec apparaît dans l'historique de la page Sécurité, et le blocage part sur Discord si les alertes sont branchées ;
+- après **5 mauvais mots de passe en 15 min**, l'adresse est bloquée 15 min. Chaque échec apparaît dans l'historique de la page HUNE Security, et le blocage part sur Discord si les alertes sont branchées ;
 - il **refuse de démarrer** s'il est joignable par le réseau sans mot de passe.
 
 ## 2a. Tailscale Serve (conseillé)
@@ -61,7 +61,7 @@ Ouvre cette adresse sur ton téléphone (Tailscale allumé) : l'écran de connex
 Il te faut un sous-domaine qui pointe vers l'IP publique de ta box (enregistrement DNS `A`), et les ports 80 et 443 redirigés vers le serveur.
 
 ```bash
-sudo DASH_ALLOWED_HOSTS=dash.exemple.me bash install-linux.sh   # si pas déjà fait
+sudo HUNE_ALLOWED_HOSTS=hune.exemple.me bash install-linux.sh   # si pas déjà fait
 cd deploy
 cp .env.example .env && nano .env     # ton domaine et ton e-mail
 docker compose up -d
@@ -75,6 +75,6 @@ Le conteneur Caddy est durci : système de fichiers en lecture seule, aucun droi
 ## Vérifier
 
 ```bash
-curl -I https://dash.exemple.me/            # 200, avec Strict-Transport-Security
-curl https://dash.exemple.me/api/metrics    # {"error":"unauthorized"} : bien protégé
+curl -I https://hune.exemple.me/            # 200, avec Strict-Transport-Security
+curl https://hune.exemple.me/api/metrics    # {"error":"unauthorized"} : bien protégé
 ```

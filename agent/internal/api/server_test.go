@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
-	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
-	"github.com/hoyezkillian/dash-safety/agent/internal/system"
+	"github.com/hoyezkillian/hune/agent/internal/alerts"
+	"github.com/hoyezkillian/hune/agent/internal/elevate"
+	"github.com/hoyezkillian/hune/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/system"
 )
 
 // fakeSource renvoie des valeurs fixes : le test ne dépend pas de la machine qui le lance.

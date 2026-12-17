@@ -34,7 +34,7 @@ export function progress(s: SetupStatus): { done: number; total: number } {
 }
 
 // L'assistant s'ouvre tout seul au premier lancement de l'application, une seule fois.
-const KEY = 'dash.setup.seen'
+const KEY = 'hune.setup.seen'
 
 export function setupSeen(storage: Pick<Storage, 'getItem'> = localStorage): boolean {
   try {
@@ -54,8 +54,8 @@ export function markSetupSeen(storage: Pick<Storage, 'setItem'> = localStorage) 
 
 // Fenêtre de bienvenue : elle s'affiche à chaque démarrage de l'appli (une fois par fenêtre),
 // jusqu'à ce qu'on coche « Ne plus afficher au démarrage ».
-const HIDE = 'dash.welcome.hidden'
-const SHOWN = 'dash.welcome.shown'
+const HIDE = 'hune.welcome.hidden'
+const SHOWN = 'hune.welcome.shown'
 
 export function shouldShowWelcome(
   local: Pick<Storage, 'getItem'> = localStorage,

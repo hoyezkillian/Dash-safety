@@ -19,8 +19,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
-	"github.com/hoyezkillian/dash-safety/agent/internal/httpx"
+	"github.com/hoyezkillian/hune/agent/internal/alerts"
+	"github.com/hoyezkillian/hune/agent/internal/httpx"
 )
 
 // Settings : live.json, lisible par toi seul. Mot de passe et webhooks ne repartent jamais vers la page.
@@ -46,7 +46,7 @@ type Public struct {
 	RecapHint    string `json:"recapHint"`
 }
 
-// Twitch : ce que le Mode Live demande au Stream Manager.
+// Twitch : ce que le Mode Live demande à HUNE Studio.
 type Twitch interface {
 	LiveNow() (live bool, title, game string, viewers int)
 	ChannelInfo() (channel, title, game string, connected bool)
@@ -54,7 +54,7 @@ type Twitch interface {
 	Wake()
 }
 
-// Game : la partie en cours vue par le Gaming Tracker.
+// Game : la partie en cours vue par HUNE Gaming.
 type Game struct {
 	Name    string
 	FPS     *float64
@@ -63,10 +63,10 @@ type Game struct {
 }
 
 type Deps struct {
-	Procs   func() []ProcInfo           // programmes regroupés par nom (Home Manager)
+	Procs   func() []ProcInfo           // programmes regroupés par nom (HUNE Network)
 	Metrics func() (cpu, ram float64)   // charge du PC en %
 	Game    func(context.Context) *Game // nil sans partie en cours
-	Risk    func() string               // low, medium, high (module Sécurité)
+	Risk    func() string               // low, medium, high (module HUNE Security)
 	Twitch  Twitch
 }
 
@@ -418,7 +418,7 @@ func (m *Module) Overview(ctx context.Context) Overview {
 		add("warning", "Pas d'annonce Discord : ajoute le webhook de ton salon #alerte-live dans les réglages")
 	}
 	if risk := m.deps.Risk(); risk == "high" {
-		add("warning", "Score de risque élevé sur la page Sécurité : jette un œil avant de lancer")
+		add("warning", "Score de risque élevé sur la page HUNE Security : jette un œil avant de lancer")
 	}
 	if n := len(ov.Heavy); n > 0 {
 		add("warning", fmt.Sprintf("%d programme%s gourmand%s ouvert%s", n, plural(n), plural(n), plural(n)))

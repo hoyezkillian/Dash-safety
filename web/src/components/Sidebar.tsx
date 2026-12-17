@@ -11,9 +11,9 @@ import { logoUrl } from './logo'
 // sub : quelques mots pour comprendre le module sans l'ouvrir
 const items: { route: Route; label: string; sub: string; icon: ReactNode; soon?: boolean }[] = [
   { route: 'overview', label: 'Vue d’ensemble', sub: 'Ton résumé du jour', icon: <IconGrid /> },
-  { route: 'security', label: 'Sécurité', sub: 'Connexions, antivirus', icon: <IconShield /> },
-  { route: 'home', label: 'Home Manager', sub: 'PC, disques, sauvegardes', icon: <IconServer /> },
-  { route: 'stream', label: 'Stream', sub: 'Twitch, planning, live', icon: <IconTwitch /> },
+  { route: 'security', label: 'Security', sub: 'Connexions, antivirus', icon: <IconShield /> },
+  { route: 'home', label: 'Network', sub: 'PC, disques, sauvegardes', icon: <IconServer /> },
+  { route: 'stream', label: 'Studio', sub: 'Twitch, planning, live', icon: <IconTwitch /> },
   { route: 'gaming', label: 'Gaming', sub: 'Steam, temps de jeu', icon: <IconGamepad /> },
 ]
 
@@ -23,7 +23,7 @@ export function Sidebar({ current }: { current: Route }) {
     <aside className="sidebar">
       <a className="side-brand" href={isLive ? '#/overview' : '#/'}>
         <img className="brand-mark" src={logoUrl} alt="" />
-        <span>Dash-safety</span>
+        <span>Hune</span>
       </a>
       <nav aria-label="Modules">
         <p className="side-title">Modules</p>

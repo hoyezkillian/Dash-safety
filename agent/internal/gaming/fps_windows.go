@@ -40,7 +40,7 @@ func ensurePresentMon(ctx context.Context, dir string) (string, error) {
 
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, presentMonRelease, nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "dash-safety")
+	req.Header.Set("User-Agent", "hune")
 	res, err := client.Do(req)
 	if err != nil {
 		return "", err
@@ -78,7 +78,7 @@ func download(ctx context.Context, client *http.Client, url, dest, sha string) e
 		return err
 	}
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-	req.Header.Set("User-Agent", "dash-safety")
+	req.Header.Set("User-Agent", "hune")
 	res, err := client.Do(req)
 	if err != nil {
 		return err

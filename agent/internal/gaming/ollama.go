@@ -12,16 +12,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/hoyezkillian/hune/agent/internal/env"
 	"net/http"
-	"os"
 	"strings"
 	"sync"
 	"time"
 )
 
-// OllamaURL : adresse habituelle d'Ollama (remplaçable par DASH_OLLAMA_URL).
+// OllamaURL : adresse habituelle d'Ollama (remplaçable par HUNE_OLLAMA_URL).
 func OllamaURL() string {
-	if u := strings.TrimRight(os.Getenv("DASH_OLLAMA_URL"), "/"); u != "" {
+	if u := strings.TrimRight(env.Get("HUNE_OLLAMA_URL"), "/"); u != "" {
 		return u
 	}
 	return "http://localhost:11434"
