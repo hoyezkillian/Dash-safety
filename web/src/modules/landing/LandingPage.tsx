@@ -37,7 +37,7 @@ const roadmap = [
   { when: 'v0.9', title: 'Mode Live et brief du matin', text: 'Préparer, lancer et suivre un live avec OBS, compte Twitch connecté, sessions de jeu avec FPS, IA locale détectée toute seule.', done: true },
   { when: 'v0.9.2', title: 'Plus simple à prendre en main', text: 'Vue d’ensemble personnalisable avec 11 widgets, guide « Par où commencer », menu plus lisible, une phrase d’explication sur chaque page.', done: true },
   { when: 'v0.9.3', title: 'Réglages d’affichage', text: 'Page Réglages : taille des icônes du menu (20, 16 ou 12 px), texte agrandi, animations et décors au choix, mises à jour vérifiées toutes les 10 minutes.', done: true },
-  { when: 'v0.10', title: 'Dash-safety devient Hune', text: 'Nouveau nom et nouveau logo : HUNE Security, Network, Studio et Gaming. Jeton, historique et réglages repris tout seuls.', done: true },
+  { when: 'v0.9.5', title: 'Dash-safety devient Hune', text: 'Nouveau nom et nouveau logo : HUNE Security, Network, Studio et Gaming. Jeton, historique et réglages repris tout seuls.', done: true },
   { when: 'plus tard', title: 'Découpe de VOD', text: 'Repérer et couper les meilleurs moments des lives Twitch.' },
 ]
 
@@ -47,7 +47,7 @@ export function LandingPage() {
       <section className="landing-hero">
         <AsciiHorizon />
         <div className="wrap landing-copy">
-          <p className="eyebrow">Open source · auto-hébergé · v0.10</p>
+          <p className="eyebrow">Open source · auto-hébergé · v0.9.5</p>
           <h1>
             Ta machine,
             <span>sous ton contrôle.</span>

@@ -16,7 +16,7 @@ Modules (déclinaisons du nom ; dans le code, les dossiers gardent leur nom tech
 
 Dans la barre latérale, les modules s'affichent en court (Security, Network, Studio, Gaming) sous la marque Hune ; les titres de page et les listes disent « HUNE Security », etc.
 
-Renommage (v0.10) : `%AppData%\dash-safety` est déplacé vers `%AppData%\hune` au lancement (`agent/internal/appdir`), les variables `DASH_…` restent lues en secours de `HUNE_…` (`agent/internal/env`), les clés `localStorage` `dash…` sont recopiées en `hune…` (`web/src/core/storage.ts`), la release publie aussi des copies `dash-safety-<système>` pour que les anciennes versions trouvent leur mise à jour, et `scripts/install-linux.sh` reprend un ancien service `dash-safety`. Ne pas retirer ces ponts avant que toutes les installations soient passées à Hune.
+Renommage (v0.9.5) : `%AppData%\dash-safety` est déplacé vers `%AppData%\hune` au lancement (`agent/internal/appdir`), les variables `DASH_…` restent lues en secours de `HUNE_…` (`agent/internal/env`), les clés `localStorage` `dash…` sont recopiées en `hune…` (`web/src/core/storage.ts`), la release publie aussi des copies `dash-safety-<système>` pour que les anciennes versions trouvent leur mise à jour, et `scripts/install-linux.sh` reprend un ancien service `dash-safety`. Ne pas retirer ces ponts avant que toutes les installations soient passées à Hune.
 
 ## Stack
 
