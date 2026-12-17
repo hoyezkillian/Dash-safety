@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/sqlitedb"
+	"github.com/hoyezkillian/hune/agent/internal/sqlitedb"
 )
 
 // Session : un live vu par l'agent (il note l'audience toutes les 2 minutes).

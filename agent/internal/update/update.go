@@ -1,4 +1,4 @@
-// Package update met Dash-safety à jour depuis l'interface (bouton « Mettre à jour »).
+// Package update met Hune à jour depuis l'interface (bouton « Mettre à jour »).
 //
 // Pourquoi : sous Windows, l'agent tourne souvent en administrateur. Rien d'autre ne peut
 // alors l'arrêter pour remplacer le .exe : c'est donc l'agent lui-même qui le fait.
@@ -27,11 +27,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/httpx"
+	"github.com/hoyezkillian/hune/agent/internal/httpx"
 )
 
 const (
-	latestURL = "https://api.github.com/repos/hoyezkillian/Dash-safety/releases/latest"
+	latestURL = "https://api.github.com/repos/hoyezkillian/Hune/releases/latest"
 	maxSize   = 200 << 20 // 200 Mo : un binaire normal en fait ~20
 )
 
@@ -73,7 +73,7 @@ type Module struct {
 
 // AssetName : nom du fichier publié pour ce système (voir scripts/build.sh).
 func AssetName(goos, goarch string) string {
-	n := "dash-safety-" + goos + "-" + goarch
+	n := "hune-" + goos + "-" + goarch
 	if goos == "windows" {
 		n += ".exe"
 	}

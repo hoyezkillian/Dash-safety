@@ -103,12 +103,12 @@ function StepContent({ step, status, twitch, gaming }: {
   switch (step) {
     case 'welcome':
       return (
-        <Card title="Ce que fait Dash-safety">
+        <Card title="Ce que fait Hune">
           <ul className="setup-list">
-            <li><b>Sécurité</b> : connexions, ports ouverts, antivirus, pare-feu et journal Windows, avec un score de risque.</li>
-            <li><b>Home Manager</b> : processeur, mémoire, disques, programmes gourmands et sauvegardes planifiées.</li>
-            <li><b>Stream</b> : ta chaîne Twitch, tes lives, ton planning et tes idées.</li>
-            <li><b>Gaming</b> : ta bibliothèque Steam, tes objectifs, tes notes et des tutos écrits par ton IA à partir des deux.</li>
+            <li><b>HUNE Security</b> : connexions, ports ouverts, antivirus, pare-feu et journal Windows, avec un score de risque.</li>
+            <li><b>HUNE Network</b> : processeur, mémoire, disques, programmes gourmands et sauvegardes planifiées.</li>
+            <li><b>HUNE Studio</b> : ta chaîne Twitch, tes lives, ton planning et tes idées.</li>
+            <li><b>HUNE Gaming</b> : ta bibliothèque Steam, tes objectifs, tes notes et des tutos écrits par ton IA à partir des deux.</li>
           </ul>
           <p className="muted small">Tout reste sur cette machine. Les clés et mots de passe que tu colles ici sont rangés dans ton dossier personnel et ne reviennent jamais dans la page.</p>
         </Card>
@@ -122,7 +122,7 @@ function StepContent({ step, status, twitch, gaming }: {
             <p>L’agent tourne déjà en administrateur : le journal de sécurité de Windows est lu.</p>
           ) : (
             <>
-              <p>Windows ne montre les échecs de connexion qu’aux administrateurs. Sans ce mode, la page Sécurité marche, mais sans cet historique.</p>
+              <p>Windows ne montre les échecs de connexion qu’aux administrateurs. Sans ce mode, la page HUNE Security marche, mais sans cet historique.</p>
               <ElevateButton />
             </>
           )}

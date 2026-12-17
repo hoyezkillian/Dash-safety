@@ -18,7 +18,7 @@ import (
 //go:embed all:dist
 var files embed.FS
 
-// Handler sert l'interface. Dans index.html, on injecte le jeton (window.__DASH__)
+// Handler sert l'interface. Dans index.html, on injecte le jeton (window.__HUNE__)
 // pour que la page puisse appeler l'API sans rien configurer.
 // token vide = mode mot de passe : la page ne reçoit aucun secret et affiche la connexion.
 // Le manifeste de l'appli installable : Go ne connaît pas l'extension .webmanifest.
@@ -41,7 +41,7 @@ func Handler(token string) http.Handler {
 	} else {
 		cfg, _ = json.Marshal(map[string]string{"token": token})
 	}
-	script := []byte("<script>window.__DASH__=" + string(cfg) + "</script>")
+	script := []byte("<script>window.__HUNE__=" + string(cfg) + "</script>")
 	page := bytes.Replace(index, []byte("</head>"), append(script, []byte("</head>")...), 1)
 
 	static := http.FileServerFS(dist)

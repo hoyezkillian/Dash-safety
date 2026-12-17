@@ -12,7 +12,7 @@ const presets: Record<string, { baseUrl: string; model: string }> = {
 }
 
 /**
- * Réglages du Gaming Tracker. Les clés partent dans l'agent (gaming.json) et ne reviennent
+ * Réglages de HUNE Gaming. Les clés partent dans l'agent (gaming.json) et ne reviennent
  * jamais : la page sait seulement si elles sont réglées.
  */
 export function GamingSettingsCard({ s, onSaved }: { s: GamingSettings; onSaved: () => void }) {

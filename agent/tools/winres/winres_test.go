@@ -14,7 +14,7 @@ func TestSysoInWindowsExe(t *testing.T) {
 	if testing.Short() {
 		t.Skip("compile un binaire Windows")
 	}
-	res, err := Build("../../cmd/dash-agent/winres", "v0.8.5")
+	res, err := Build("../../cmd/hune/winres", "v0.8.5")
 	if err != nil {
 		t.Fatal(err)
 	}

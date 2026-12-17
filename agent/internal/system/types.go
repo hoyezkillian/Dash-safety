@@ -1,5 +1,5 @@
 // Package system lit les informations de la machine (CPU, RAM, disques, uptime).
-// Ces données alimentent les modules Home Manager et Sécurité de l'interface.
+// Ces données alimentent les modules HUNE Network et Sécurité de l'interface.
 package system
 
 // Les noms JSON (camelCase) correspondent exactement aux types TypeScript

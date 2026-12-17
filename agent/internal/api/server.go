@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/alerts"
-	"github.com/hoyezkillian/dash-safety/agent/internal/auth"
-	"github.com/hoyezkillian/dash-safety/agent/internal/elevate"
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
-	"github.com/hoyezkillian/dash-safety/agent/internal/system"
+	"github.com/hoyezkillian/hune/agent/internal/alerts"
+	"github.com/hoyezkillian/hune/agent/internal/auth"
+	"github.com/hoyezkillian/hune/agent/internal/elevate"
+	"github.com/hoyezkillian/hune/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/system"
 )
 
 // SecuritySource fournit le rapport de sécurité (connexions, antivirus, journal…).
@@ -53,7 +53,7 @@ type Config struct {
 	AllowedHosts   []string       // noms d'hôte acceptés (protection DNS rebinding) ; vide = tous
 	UI             http.Handler   // interface embarquée, servie sur "/" (optionnel)
 	Launcher       http.Handler   // fenêtre de choix, servie sur "/launcher" (optionnel)
-	Security       SecuritySource // module Sécurité (optionnel)
+	Security       SecuritySource // module HUNE Security (optionnel)
 	// Launch ouvre le dashboard en mode "app" ou "web" (optionnel, appelé par la fenêtre de choix)
 	Launch func(mode string) error
 	// OpenURL ouvre un lien externe dans le navigateur par défaut du PC (POST /api/open).
@@ -63,7 +63,7 @@ type Config struct {
 	Alerts  AlertSettings // réglages des alertes Discord (optionnel)
 	// Elevate relance l'agent en administrateur (POST /api/elevate). Optionnel.
 	Elevate func() error
-	// Modules : Home Manager, Twitch, Gaming… Chacun déclare ses routes dans son
+	// Modules : HUNE Network, Twitch, Gaming… Chacun déclare ses routes dans son
 	// propre package ; elles sont toutes protégées par le jeton.
 	Modules []Module
 	// Auth : connexion par mot de passe (package auth), pour un accès par le réseau.
@@ -186,7 +186,7 @@ func NewHandler(src Source, cfg Config) http.Handler {
 				return
 			}
 			if body.DiscordWebhook != nil && cfg.Alerts.Public().FromEnv {
-				http.Error(w, `{"error":"webhook is set by DASH_DISCORD_WEBHOOK"}`, http.StatusConflict)
+				http.Error(w, `{"error":"webhook is set by HUNE_DISCORD_WEBHOOK"}`, http.StatusConflict)
 				return
 			}
 			if err := cfg.Alerts.Update(body.DiscordWebhook, body.MinSeverity); err != nil {
@@ -315,9 +315,9 @@ func requireAuth(token string, sessions Auth, next http.HandlerFunc) http.Handle
 			next(w, r)
 			return
 		}
-		// Session par cookie. Pour une écriture, on exige en plus l'en-tête X-Dash :
+		// Session par cookie. Pour une écriture, on exige en plus l'en-tête X-Hune :
 		// un autre site ne peut pas l'ajouter sans l'accord de notre CORS (protection CSRF).
-		if sessions != nil && sessions.Valid(r) && (r.Method == http.MethodGet || r.Header.Get("X-Dash") == "1") {
+		if sessions != nil && sessions.Valid(r) && (r.Method == http.MethodGet || r.Header.Get("X-Hune") == "1") {
 			next(w, r)
 			return
 		}
@@ -333,7 +333,7 @@ func cors(allowed []string, next http.Handler) http.Handler {
 		origin := r.Header.Get("Origin")
 		if origin != "" && slices.Contains(allowed, origin) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
-			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Dash")
+			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Hune")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 			w.Header().Add("Vary", "Origin")
 		}

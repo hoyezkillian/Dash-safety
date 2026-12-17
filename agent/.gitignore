@@ -1,5 +1,5 @@
-/dash-agent
+/hune
 *.exe
-.dash-token
+.hune-token
 /internal/webui/dist/*
 !/internal/webui/dist/.gitkeep

@@ -13,7 +13,7 @@ import (
 
 	"unsafe"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/winwmi"
+	"github.com/hoyezkillian/hune/agent/internal/winwmi"
 	"golang.org/x/sys/windows"
 )
 

@@ -24,7 +24,7 @@ const (
 	fpsOff        = ""            // pas de partie en cours depuis le démarrage
 	fpsInstalling = "installing"  // téléchargement de PresentMon
 	fpsRunning    = "running"     // mesure en cours
-	fpsNeedsAdmin = "needs_admin" // Dash-safety n'est pas lancé en admin
+	fpsNeedsAdmin = "needs_admin" // Hune n'est pas lancé en admin
 	fpsNoGamePID  = "no_process"  // jeu détecté mais processus introuvable
 	fpsError      = "error"
 	fpsUnsupport  = "unsupported" // hors Windows
@@ -176,7 +176,7 @@ func (f *fpsMonitor) watch(ctx context.Context, pids []int32) {
 	f.lastTry = time.Now()
 	f.mu.Unlock()
 	if !isElevated() {
-		f.set(fpsNeedsAdmin, "relance Dash-safety en admin pour mesurer les FPS")
+		f.set(fpsNeedsAdmin, "relance Hune en admin pour mesurer les FPS")
 		return
 	}
 	go f.run(ctx)
@@ -211,7 +211,7 @@ func (f *fpsMonitor) run(ctx context.Context) {
 		f.mu.Unlock()
 	}()
 
-	cmd := command(cctx, path, "--output_stdout", "--no_console_stats", "--stop_existing_session", "--session_name", "DashSafety")
+	cmd := command(cctx, path, "--output_stdout", "--no_console_stats", "--stop_existing_session", "--session_name", "Hune")
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		f.set(fpsError, err.Error())

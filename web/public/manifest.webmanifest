@@ -1,6 +1,6 @@
 {
-  "name": "Dash-safety",
-  "short_name": "Dash-safety",
+  "name": "Hune",
+  "short_name": "Hune",
   "description": "Sécurité, serveur, Twitch et jeux : ton dashboard tout-en-un.",
   "start_url": "./#/overview",
   "scope": "./",

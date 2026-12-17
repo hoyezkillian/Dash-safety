@@ -1,4 +1,4 @@
-// Décor du Gaming Tracker. ● = LED qui clignote.
+// Décor de HUNE Gaming. ● = LED qui clignote.
 export const gamingArt = [
   '          ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄',
   '       ▄█▀                          ▀█▄',

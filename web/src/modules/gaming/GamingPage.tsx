@@ -34,7 +34,7 @@ export function GamingPage() {
     return (
       <>
         <AsciiBackdrop art={gamingArt} />
-        <PageHero path="gaming" title="Gaming Tracker" />
+        <PageHero path="gaming" title="HUNE Gaming" />
         <AgentError error={error} />
         {!error && <p className="empty">Connexion à l’agent…</p>}
       </>
@@ -58,7 +58,7 @@ export function GamingPage() {
       <AsciiBackdrop art={gamingArt} />
       <PageHero
         path={`gaming/${persona?.toLowerCase() ?? 'steam'}`}
-        title="Gaming Tracker"
+        title="HUNE Gaming"
         intro="Ta bibliothèque Steam, ton temps de jeu, tes objectifs, et des tutos rédigés par l’IA."
         lede={persona}
         aside={isLive && <button type="button" className="button button-sm" onClick={() => setShowSettings((s) => !s)}>Réglages</button>}

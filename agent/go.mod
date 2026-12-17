@@ -1,4 +1,4 @@
-module github.com/hoyezkillian/dash-safety/agent
+module github.com/hoyezkillian/hune/agent
 
 go 1.26.0
 

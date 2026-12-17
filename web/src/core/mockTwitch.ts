@@ -1,4 +1,4 @@
-// Données fictives du Stream Manager (site de démo).
+// Données fictives de HUNE Studio (site de démo).
 import type { TwitchOverview } from './types'
 
 const h = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString()

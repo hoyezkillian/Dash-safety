@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { applyUpdate, checkUpdateNow, isLive, useUpdate } from '../core/api'
 import type { UpdateInfo } from '../core/types'
 
-// Bas de la barre latérale, juste au-dessus du trait : la version de Dash-safety, toujours
+// Bas de la barre latérale, juste au-dessus du trait : la version de Hune, toujours
 // visible, et le bouton « Mettre à jour » quand une release plus récente existe sur GitHub.
 // L'agent télécharge alors le nouveau .exe, le met à la place de l'ancien et redémarre.
 export function UpdateButton() {
@@ -14,7 +14,7 @@ export function UpdateButton() {
 
   // Site de démo : pas d'agent, on affiche la dernière version publiée au moment du build.
   if (!isLive) {
-    return __APP_VERSION__ ? <p className="side-version">Dash-safety {__APP_VERSION__} · démo</p> : null
+    return __APP_VERSION__ ? <p className="side-version">Hune {__APP_VERSION__} · démo</p> : null
   }
   if (!data) return null
   const info = data
@@ -34,7 +34,7 @@ export function UpdateButton() {
     const status = !data.supported ? 'développement' : checking ? 'vérification…' : data.error ? 'vérification impossible' : 'à jour'
     return (
       <p className="side-version" title={data.error || undefined}>
-        Dash-safety {data.current} · {status}
+        Hune {data.current} · {status}
         {data.supported && (
           <button type="button" className="side-check" onClick={verify} disabled={checking} title="Vérifier s’il existe une nouvelle version" aria-label="Vérifier les mises à jour">↻</button>
         )}

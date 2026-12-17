@@ -1,10 +1,11 @@
-# Caddy : HTTPS automatique (certificat Let's Encrypt) devant l'agent Dash-safety.
-# Le domaine vient de la variable DASH_DOMAIN (fichier .env, voir .env.example).
+# Caddy : HTTPS automatique (certificat Let's Encrypt) devant l'agent Hune.
+# Le domaine vient de la variable HUNE_DOMAIN (fichier .env, voir .env.example).
+# (Avant le renommage en Hune, elle s'appelait DASH_DOMAIN : renomme la ligne dans ton .env.)
 {
 	email {$ACME_EMAIL}
 }
 
-{$DASH_DOMAIN} {
+{$HUNE_DOMAIN} {
 	encode zstd gzip
 
 	header {

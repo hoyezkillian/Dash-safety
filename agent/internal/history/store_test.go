@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/security"
 )
 
 func TestStore(t *testing.T) {

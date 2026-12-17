@@ -71,7 +71,7 @@ export function AlertsCard() {
           <>
             <p className="small">
               Webhook <span className="mono">{s.discordHint}</span>
-              {s.fromEnv && <span className="muted"> (réglé par DASH_DISCORD_WEBHOOK)</span>}
+              {s.fromEnv && <span className="muted"> (réglé par HUNE_DISCORD_WEBHOOK)</span>}
               {s.lastSent && <span className="muted"> · dernier envoi {timeAgo(s.lastSent)}</span>}
             </p>
             {s.lastError && <p className="small accent-text-warn">Dernier envoi raté : {s.lastError}</p>}

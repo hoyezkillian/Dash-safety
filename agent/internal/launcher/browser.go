@@ -7,6 +7,7 @@ package launcher
 
 import (
 	"fmt"
+	"github.com/hoyezkillian/hune/agent/internal/appdir"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -74,7 +75,7 @@ func OpenAppWindow(url string, width, height int) error {
 	return exec.Command(exe, appArgs(url, width, height, profileDir())...).Start()
 }
 
-// appArgs : la fenêtre tourne dans un profil Edge/Chrome à part (dossier dash-safety\browser),
+// appArgs : la fenêtre tourne dans un profil Edge/Chrome à part (dossier hune\browser),
 // sans compte connecté. Sinon elle hérite du profil principal : compte Microsoft (école,
 // travail), synchronisation, gestionnaire de mots de passe, qui s'affichent sur les champs
 // de clé API (« La synchronisation du mot de passe est suspendue… »).
@@ -87,13 +88,13 @@ func appArgs(url string, width, height int, profile string) []string {
 	return args
 }
 
-// profileDir : %AppData%\dash-safety\browser sous Windows, "" si introuvable.
+// profileDir : %AppData%\hune\browser sous Windows, "" si introuvable.
 func profileDir() string {
-	dir, err := os.UserConfigDir()
-	if err != nil {
+	dir := appdir.Dir()
+	if dir == "" {
 		return ""
 	}
-	p := filepath.Join(dir, "dash-safety", "browser")
+	p := filepath.Join(dir, "browser")
 	if os.MkdirAll(p, 0o700) != nil {
 		return ""
 	}

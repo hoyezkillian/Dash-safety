@@ -1,4 +1,4 @@
-// Cadenas et journal d'accès, pour le fond de la page Sécurité. ● = LED qui clignote.
+// Cadenas et journal d'accès, pour le fond de la page HUNE Security. ● = LED qui clignote.
 export const lockArt = [
   '                    ▄▄▄▄▄▄▄▄▄▄▄▄▄',
   '                 ▄█▀▀           ▀▀█▄',

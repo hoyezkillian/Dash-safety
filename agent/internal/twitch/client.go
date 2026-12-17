@@ -1,4 +1,4 @@
-// Package twitch : module « Stream Manager ». Il lit la chaîne Twitch (profil, live en
+// Package twitch : module « HUNE Studio ». Il lit la chaîne Twitch (profil, live en
 // cours, rediffusions, clips, planning public) avec l'API officielle « Helix », garde
 // l'historique des lives vus par l'agent, et range ton planning et tes idées de streams.
 //

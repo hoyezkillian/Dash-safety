@@ -1,4 +1,4 @@
-// Baie serveur 19 pouces dessinée en caractères, pour le fond du Home Manager.
+// Baie serveur 19 pouces dessinée en caractères, pour le fond de HUNE Network.
 // ● = LED qui clignote (voir AsciiBackdrop).
 
 const W = 40 // largeur intérieure d'une unité

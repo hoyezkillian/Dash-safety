@@ -25,7 +25,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/httpx"
+	"github.com/hoyezkillian/hune/agent/internal/httpx"
 )
 
 // Droits demandés : modifier le titre et la catégorie de la chaîne.

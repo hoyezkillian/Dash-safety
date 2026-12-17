@@ -1,4 +1,4 @@
-// Décor du Stream Manager. ● = LED qui clignote.
+// Décor de HUNE Studio. ● = LED qui clignote.
 export const streamArt = [
   '       ┌──────────────────────────────┐',
   '       │ ● REC              00:42:17  │',

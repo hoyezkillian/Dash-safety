@@ -3,7 +3,7 @@
 // Un « webhook » Discord est une adresse secrète qui permet de poster dans un salon
 // sans bot ni compte : Paramètres du salon › Intégrations › Webhooks › Nouveau webhook.
 // Cette adresse vaut un mot de passe : elle est rangée dans un fichier lisible par toi
-// seul (config.json, à côté du jeton) ou dans la variable DASH_DISCORD_WEBHOOK, jamais
+// seul (config.json, à côté du jeton) ou dans la variable HUNE_DISCORD_WEBHOOK, jamais
 // dans le code, et l'API ne la renvoie jamais en entier.
 package alerts
 
@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/hoyezkillian/hune/agent/internal/env"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -20,7 +21,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/security"
 )
 
 // MaxAge : on n'alerte que pour des événements récents. Au premier lancement,
@@ -37,7 +38,7 @@ type Settings struct {
 type Public struct {
 	DiscordConfigured bool       `json:"discordConfigured"`
 	DiscordHint       string     `json:"discordHint"` // fin de l'adresse, pour reconnaître le salon
-	FromEnv           bool       `json:"fromEnv"`     // réglé par DASH_DISCORD_WEBHOOK : non modifiable depuis l'interface
+	FromEnv           bool       `json:"fromEnv"`     // réglé par HUNE_DISCORD_WEBHOOK : non modifiable depuis l'interface
 	MinSeverity       string     `json:"minSeverity"`
 	LastError         string     `json:"lastError"` // dernier échec d'envoi, "" si tout va bien
 	LastSent          *time.Time `json:"lastSent"`  // dernier envoi réussi
@@ -59,7 +60,7 @@ type Notifier struct {
 func New(path, machine string) (*Notifier, error) {
 	n := &Notifier{
 		path: path, machine: machine,
-		envHook: strings.TrimSpace(os.Getenv("DASH_DISCORD_WEBHOOK")),
+		envHook: strings.TrimSpace(env.Get("HUNE_DISCORD_WEBHOOK")),
 		client:  &http.Client{Timeout: 10 * time.Second},
 		s:       Settings{MinSeverity: "critical"},
 	}
@@ -168,7 +169,7 @@ func (n *Notifier) Test(ctx context.Context) error {
 		return ErrNotConfigured
 	}
 	err := n.send(ctx, hook, message{
-		Username: "Dash-safety",
+		Username: "Hune",
 		Content:  fmt.Sprintf("✅ Test réussi : les alertes de **%s** arriveront dans ce salon.", n.machine),
 	})
 	n.record(err)
@@ -226,7 +227,7 @@ type embed struct {
 }
 
 func buildMessage(machine string, events []security.Event) message {
-	m := message{Username: "Dash-safety"}
+	m := message{Username: "Hune"}
 	for _, e := range events {
 		color, icon := 0xd29922, "⚠️"
 		if e.Severity == "critical" {
@@ -279,7 +280,7 @@ func Post(ctx context.Context, hook, title, description string, color int) error
 		description = string(r[:4000]) + "…"
 	}
 	n := &Notifier{client: &http.Client{Timeout: 10 * time.Second}}
-	return n.send(ctx, hook, message{Username: "Dash-safety", Embeds: []embed{{
+	return n.send(ctx, hook, message{Username: "Hune", Embeds: []embed{{
 		Title: title, Description: description, Color: color, Timestamp: time.Now().UTC().Format(time.RFC3339),
 	}}})
 }
@@ -293,5 +294,5 @@ func PostText(ctx context.Context, hook, text string) error {
 		text = string(r[:1900]) + "…"
 	}
 	n := &Notifier{client: &http.Client{Timeout: 10 * time.Second}}
-	return n.send(ctx, hook, message{Username: "Dash-safety", Content: text})
+	return n.send(ctx, hook, message{Username: "Hune", Content: text})
 }

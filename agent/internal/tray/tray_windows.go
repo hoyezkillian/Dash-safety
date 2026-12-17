@@ -129,7 +129,7 @@ func Run(ctx context.Context, o Options) {
 	opts = o
 
 	inst, _, _ := procGetModuleHandle.Call(0)
-	className, _ := windows.UTF16PtrFromString("DashSafetyTray")
+	className, _ := windows.UTF16PtrFromString("HuneTray")
 	wc := wndClassEx{WndProc: windows.NewCallback(wndProc), Instance: windows.Handle(inst), ClassName: className}
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	if r, _, _ := procRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc))); r == 0 {
@@ -182,11 +182,11 @@ func add() {
 	procShellNotifyIcon.Call(nimAdd, uintptr(unsafe.Pointer(&nid)))
 }
 
-// showNotice : la bulle de Windows (« Dash-safety tourne en arrière-plan… »).
+// showNotice : la bulle de Windows (« Hune tourne en arrière-plan… »).
 func showNotice(text string) {
 	n := nid
 	n.Flags = nifInfo
-	copy(n.InfoTitle[:len(n.InfoTitle)-1], windows.StringToUTF16("Dash-safety"))
+	copy(n.InfoTitle[:len(n.InfoTitle)-1], windows.StringToUTF16("Hune"))
 	copy(n.Info[:len(n.Info)-1], windows.StringToUTF16(text))
 	n.InfoFlags = niifUser | niifLargeIcon
 	procShellNotifyIcon.Call(nimModify, uintptr(unsafe.Pointer(&n)))
@@ -241,7 +241,7 @@ func showMenu() {
 	}
 	item(mfString|mfGrayed, 0, opts.Tooltip)
 	item(mfSeparator, 0, "")
-	item(mfString, cmdOpen, "Ouvrir Dash-safety")
+	item(mfString, cmdOpen, "Ouvrir Hune")
 	item(mfString, cmdQuit, "Quitter")
 	procSetMenuDefaultItem.Call(menu, cmdOpen, 0) // en gras, comme le clic sur l'icône
 

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/system"
+	"github.com/hoyezkillian/hune/agent/internal/system"
 )
 
 func TestAggregateGroupsByName(t *testing.T) {

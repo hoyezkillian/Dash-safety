@@ -4,13 +4,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/brief"
-	"github.com/hoyezkillian/dash-safety/agent/internal/gaming"
-	"github.com/hoyezkillian/dash-safety/agent/internal/history"
-	"github.com/hoyezkillian/dash-safety/agent/internal/home"
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
-	"github.com/hoyezkillian/dash-safety/agent/internal/system"
-	"github.com/hoyezkillian/dash-safety/agent/internal/twitch"
+	"github.com/hoyezkillian/hune/agent/internal/brief"
+	"github.com/hoyezkillian/hune/agent/internal/gaming"
+	"github.com/hoyezkillian/hune/agent/internal/history"
+	"github.com/hoyezkillian/hune/agent/internal/home"
+	"github.com/hoyezkillian/hune/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/system"
+	"github.com/hoyezkillian/hune/agent/internal/twitch"
 )
 
 // briefSources : les modules que le brief du matin interroge.
@@ -148,7 +148,7 @@ func (s briefSources) gather(ctx context.Context) brief.Facts {
 	return f
 }
 
-// briefAI : l'IA réglée dans le Gaming Tracker sert aussi au brief.
+// briefAI : l'IA réglée dans HUNE Gaming sert aussi au brief.
 func briefAI(g *gaming.Module) brief.AI {
 	return func() (brief.Writer, string, bool) {
 		a, model, ok := g.AI()

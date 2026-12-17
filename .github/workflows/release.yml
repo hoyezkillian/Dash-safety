@@ -41,14 +41,17 @@ jobs:
         run: |
           # --target crée le tag sur ce commit s'il n'existe pas encore
           # Même binaire sous un nom plus lisible pour les nouveaux utilisateurs Windows.
-          # L'ancien nom reste : c'est celui que cherche la mise à jour intégrée.
-          cp dist/dash-safety-windows-amd64.exe dist/Dash-safety.exe
+          # Le nom hune-<système> reste : c'est celui que cherche la mise à jour intégrée.
+          cp dist/hune-windows-amd64.exe dist/Hune.exe
+          # Copies sous l'ancien nom (dash-safety-<système>) : les versions d'avant le
+          # renommage (v0.9.3 et moins) cherchent ce nom pour se mettre à jour vers Hune.
+          for f in dist/hune-*; do cp "$f" "dist/dash-safety-${f#dist/hune-}"; done
           gh release create "$TAG" dist/* \
             --target "$GITHUB_SHA" \
-            --title "Dash-safety $TAG" \
+            --title "Hune $TAG" \
             --notes "Télécharge le fichier de ton système, puis double-clique dessus : le dashboard s'ouvre dans ton navigateur.
 
-          - **Windows** : Dash-safety.exe
-          - **Linux** (PC, serveur) : dash-safety-linux-amd64
-          - **Raspberry Pi / ARM** : dash-safety-linux-arm64
-          - **Mac (Apple Silicon)** : dash-safety-darwin-arm64"
+          - **Windows** : Hune.exe
+          - **Linux** (PC, serveur) : hune-linux-amd64
+          - **Raspberry Pi / ARM** : hune-linux-arm64
+          - **Mac (Apple Silicon)** : hune-darwin-arm64"

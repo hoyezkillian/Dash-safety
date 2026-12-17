@@ -5,10 +5,10 @@ import (
 	"log"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/security"
 )
 
-// ReportSource : ce dont le Recorder a besoin (le collecteur du module Sécurité).
+// ReportSource : ce dont le Recorder a besoin (le collecteur du module HUNE Security).
 type ReportSource interface {
 	Report() security.Report
 }

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
-	"github.com/hoyezkillian/dash-safety/agent/internal/system"
+	"github.com/hoyezkillian/hune/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/system"
 )
 
 // Seuils des alertes de ressources. Volontairement fixes et prudents :
@@ -33,7 +33,7 @@ func DefaultThresholds() Thresholds {
 }
 
 // Watcher transforme les mesures en événements (rangés dans l'historique et
-// envoyés sur Discord comme ceux du module Sécurité).
+// envoyés sur Discord comme ceux du module HUNE Security).
 // Un même incident garde le même identifiant : il n'est enregistré et alerté qu'une fois.
 type Watcher struct {
 	cpuSince, ramSince time.Time // début de la surcharge en cours (zéro = pas de surcharge)

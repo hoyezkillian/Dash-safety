@@ -2,7 +2,7 @@ package live
 
 // Avant le live : les programmes gourmands sont proposés à la fermeture.
 // Rien n'est fermé sans ton clic. Les programmes du système, OBS, le jeu en
-// cours et Dash-safety lui-même ne sont jamais proposés.
+// cours et Hune lui-même ne sont jamais proposés.
 
 import (
 	"context"
@@ -22,7 +22,7 @@ type Heavy struct {
 	Checked    bool    `json:"checked"` // coché par défaut (Discord, Spotify… ne le sont pas)
 }
 
-// ProcInfo : ce que le Home Manager sait des programmes (regroupés par nom).
+// ProcInfo : ce que HUNE Network sait des programmes (regroupés par nom).
 type ProcInfo struct {
 	Name       string
 	Count      int
@@ -36,7 +36,7 @@ var protected = []string{
 	"fontdrvhost", "memory compression", "sihost", "taskhostw", "ctfmon", "runtimebroker", "searchhost", "startmenuexperiencehost",
 	"shellexperiencehost", "textinputhost", "audiodg", "spoolsv", "msmpeng", "nissrv", "securityhealthservice", "smartscreen",
 	"conhost", "dllhost", "wmiprvse", "systemsettings", "applicationframehost", "lockapp", "widgets", "nvcontainer", "nvdisplay.container",
-	"obs64", "obs32", "obs", "obs-browser-page", "dash-safety", "dash-agent", "steam", "steamwebhelper", "voicemeeter", "voicemeeter8x64",
+	"obs64", "obs32", "obs", "obs-browser-page", "hune", "dash-safety", "steam", "steamwebhelper", "voicemeeter", "voicemeeter8x64",
 	"voicemeeterpro", "nvidia broadcast", "streamer.bot", "kworker", "systemd", "init",
 }
 

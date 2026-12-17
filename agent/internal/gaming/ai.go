@@ -51,7 +51,7 @@ func (a AISettings) Generate(ctx context.Context, system, prompt string) (string
 	case "openai":
 		return a.openAI(ctx, system, prompt)
 	}
-	return "", errors.New("aucune IA trouvée : installe Ollama (ollama.com) ou règle une IA dans les paramètres du Gaming Tracker")
+	return "", errors.New("aucune IA trouvée : installe Ollama (ollama.com) ou règle une IA dans les paramètres de HUNE Gaming")
 }
 
 func (a AISettings) claude(ctx context.Context, system, prompt string) (string, error) {

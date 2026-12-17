@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/httpx"
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
-	"github.com/hoyezkillian/dash-safety/agent/internal/system"
+	"github.com/hoyezkillian/hune/agent/internal/httpx"
+	"github.com/hoyezkillian/hune/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/system"
 )
 
 // MetricsSource : le collecteur du package system.
@@ -17,7 +17,7 @@ type MetricsSource interface {
 	Metrics() system.Metrics
 }
 
-// Module réunit les morceaux du Home Manager et déclare ses routes d'API.
+// Module réunit les morceaux de HUNE Network et déclare ses routes d'API.
 type Module struct {
 	Procs   *ProcSampler
 	Backups *Backups

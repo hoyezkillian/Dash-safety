@@ -16,7 +16,7 @@ import (
 
 	_ "modernc.org/sqlite" // le "_" enregistre le pilote "sqlite" auprès de database/sql
 
-	"github.com/hoyezkillian/dash-safety/agent/internal/security"
+	"github.com/hoyezkillian/hune/agent/internal/security"
 )
 
 // Retention : durée de conservation des événements.

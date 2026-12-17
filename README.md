@@ -1,39 +1,47 @@
-# Dash-safety
+# Hune
 
-Un dashboard sur la cybersécurité de ton réseau, de ta machine et bien plus.
-Tout-en-un et auto-hébergé : sécurité, gestion de serveur (Home Manager), Twitch (Stream Manager) et jeux Steam (Gaming Tracker).
+Un dashboard tout-en-un et auto-hébergé : la cybersécurité de ta machine et de ton réseau, ton serveur, ta chaîne Twitch et tes jeux, dans une seule appli.
 
-**Démo en ligne (données fictives) : [hoyezkillian.github.io/Dash-safety](https://hoyezkillian.github.io/Dash-safety/)**
+La **hune**, c'est la plateforme en haut du mât d'un navire, d'où l'on surveille tout l'horizon : un poste d'observation qui donne une vue d'ensemble. Hune se décline en quatre modules :
+
+| Module | Rôle |
+|---|---|
+| **HUNE Security** | connexions, ports, antivirus, pare-feu, journal, score de risque, alertes Discord |
+| **HUNE Network** | processeur, mémoire, disques, réseau, programmes gourmands, sauvegardes |
+| **HUNE Studio** | chaîne Twitch, planning, idées, Mode Live avec OBS |
+| **HUNE Gaming** | bibliothèque Steam, sessions de jeu avec FPS, objectifs, tutos par IA |
+
+**Démo en ligne (données fictives) : [hoyezkillian.github.io/Hune](https://hoyezkillian.github.io/Hune/)**
 
 ![Vue d'ensemble personnalisable : score de sécurité, espace disque, alertes et choses à traiter](web/public/captures/overview.jpg)
 
-| Sécurité | Home Manager |
+| HUNE Security | HUNE Network |
 |---|---|
-| ![Page Sécurité : score de risque, force brute, ports exposés](web/public/captures/security.jpg) | ![Page Home Manager : processeur, mémoire et réseau en direct](web/public/captures/home.jpg) |
+| ![Page Sécurité : score de risque, force brute, ports exposés](web/public/captures/security.jpg) | ![Page HUNE Network : processeur, mémoire et réseau en direct](web/public/captures/home.jpg) |
 
-| Mode Live | Gaming Tracker |
+| Mode Live | HUNE Gaming |
 |---|---|
-| ![Mode Live : OBS, programmes gourmands, titre et catégorie du live](web/public/captures/live.jpg) | ![Gaming Tracker : sessions de jeu avec FPS, CPU et GPU](web/public/captures/gaming.jpg) |
+| ![Mode Live : OBS, programmes gourmands, titre et catégorie du live](web/public/captures/live.jpg) | ![HUNE Gaming : sessions de jeu avec FPS, CPU et GPU](web/public/captures/gaming.jpg) |
 
-## Utiliser Dash-safety (sans rien installer)
+## Utiliser Hune (sans rien installer)
 
-1. Va sur la page [**Releases**](https://github.com/hoyezkillian/Dash-safety/releases/latest).
-2. Télécharge le fichier de ton système (Windows : `Dash-safety.exe`).
+1. Va sur la page [**Releases**](https://github.com/hoyezkillian/Hune/releases/latest).
+2. Télécharge le fichier de ton système (Windows : `Hune.exe`).
 3. Double-clique dessus : une petite fenêtre te demande comment l'ouvrir.
    - **Application** : le dashboard s'ouvre dans sa propre fenêtre, comme un logiciel (avec ton navigateur par défaut s'il s'agit de Chrome, Edge ou Brave, dans un profil à part, sans ton compte).
    - **Navigateur** : il s'ouvre dans un onglet de ton navigateur habituel.
 4. Option, avec Chrome ou Edge : « Installer l'appli » en bas du menu en fait une appli installée, avec son icône dans la barre des tâches et une barre de titre Windows dessinée aux couleurs de l'outil.
 
-Dash-safety tourne ensuite en arrière-plan, sans fenêtre noire : son icône (un bouclier « DS ») apparaît près de l'horloge Windows. Clic dessus pour rouvrir le dashboard, clic droit > Quitter pour l'arrêter. Windows peut afficher « Windows a protégé votre ordinateur » la première fois (le fichier n'est pas signé) : clique sur *Informations complémentaires* puis *Exécuter quand même*.
+Hune tourne ensuite en arrière-plan, sans fenêtre noire : son icône (un « H » sur fond sombre) apparaît près de l'horloge Windows. Clic dessus pour rouvrir le dashboard, clic droit > Quitter pour l'arrêter. Windows peut afficher « Windows a protégé votre ordinateur » la première fois (le fichier n'est pas signé) : clique sur *Informations complémentaires* puis *Exécuter quand même*.
 
-Démo en ligne (données fictives) : https://hoyezkillian.github.io/Dash-safety/
+Démo en ligne (données fictives) : https://hoyezkillian.github.io/Hune/
 
-Ce que fait le module Sécurité :
+Ce que fait le module HUNE Security :
 
 - connexions, ports ouverts, pare-feu, antivirus, services importants et journal de sécurité (Windows et Linux) ;
 - détection des attaques : échecs de connexion par adresse, force brute, connexions suspectes, nouveaux ports, avec un **score de risque** sur 100 ;
 - **historique** des événements sur 90 jours (fichier `history.db` sur ta machine) ;
-- **alertes Discord** : colle l'adresse d'un webhook de ton salon dans la carte « Alertes Discord » de la page Sécurité, puis clique sur *Tester* ;
+- **alertes Discord** : colle l'adresse d'un webhook de ton salon dans la carte « Alertes Discord » de la page HUNE Security, puis clique sur *Tester* ;
 - sous Windows, le bouton **Relancer en admin** débloque le journal de sécurité (Windows te demande de confirmer).
 
 Les autres modules :
@@ -41,14 +49,26 @@ Les autres modules :
 - **Vue d'ensemble personnalisable** : le bouton *Personnaliser* permet de choisir ses widgets (guide « Par où commencer », brief, machines, score de sécurité, espace disque, alertes, à traiter, stream, semaine de jeu, sauvegardes, raccourcis), de les ranger et de les mettre en demi ou pleine largeur. Le choix reste dans le navigateur.
 - **Réglages** : page *Réglages* en bas du menu pour choisir le thème, la taille des icônes (20, 16 ou 12 px), un texte plus grand, et couper les explications du menu, les animations ou les décors ASCII.
 - **Brief du matin** : chaque jour à l'heure choisie, un résumé de tous les modules en tête de l'accueil (sécurité, disques, sauvegardes, lives prévus, dernières parties), rédigé par l'IA si elle est réglée, et envoyé sur Discord si tu veux.
-- **Stream Manager** : ta chaîne Twitch (statistiques, rediffusions, planning, idées). Connecte ton compte Twitch pour changer le titre et la catégorie depuis l'outil.
-- **Mode Live** (page Stream) : avant le live, vérifie OBS, propose de fermer les programmes gourmands et annonce le live sur Discord ; pendant, suit le live toutes les 5 s ; après, écrit un rapport. Dans OBS, active *Outils > Paramètres du serveur WebSocket* et colle le mot de passe dans les réglages du Mode Live.
-- **Gaming Tracker** : bibliothèque Steam, objectifs, notes et tutos écrits par l'IA. Les parties sont détectées toutes seules, avec CPU, RAM, GPU et FPS (les FPS exigent le mode administrateur ; l'outil PresentMon est téléchargé depuis sa page officielle et vérifié par son empreinte).
-- **IA** : réglée sur « Automatique » par défaut. Si [Ollama](https://ollama.com) est installé, Dash-safety le trouve et choisit le meilleur modèle ; sinon un bouton télécharge `qwen2.5:7b`. Claude (clé API Anthropic) ou un serveur compatible OpenAI restent possibles.
+- **HUNE Studio** : ta chaîne Twitch (statistiques, rediffusions, planning, idées). Connecte ton compte Twitch pour changer le titre et la catégorie depuis l'outil.
+- **Mode Live** (page HUNE Studio) : avant le live, vérifie OBS, propose de fermer les programmes gourmands et annonce le live sur Discord ; pendant, suit le live toutes les 5 s ; après, écrit un rapport. Dans OBS, active *Outils > Paramètres du serveur WebSocket* et colle le mot de passe dans les réglages du Mode Live.
+- **HUNE Gaming** : bibliothèque Steam, objectifs, notes et tutos écrits par l'IA. Les parties sont détectées toutes seules, avec CPU, RAM, GPU et FPS (les FPS exigent le mode administrateur ; l'outil PresentMon est téléchargé depuis sa page officielle et vérifié par son empreinte).
+- **IA** : réglée sur « Automatique » par défaut. Si [Ollama](https://ollama.com) est installé, Hune le trouve et choisit le meilleur modèle ; sinon un bouton télécharge `qwen2.5:7b`. Claude (clé API Anthropic) ou un serveur compatible OpenAI restent possibles.
 
-Le Home Manager fait de vraies sauvegardes : un dossier copié en `.zip`, à la main ou toutes les N heures, en gardant les dernières copies.
+HUNE Network fait de vraies sauvegardes : un dossier copié en `.zip`, à la main ou toutes les N heures, en gardant les dernières copies.
 
-**Mises à jour** : quand une nouvelle version sort, un bouton « Mettre à jour » apparaît en bas du menu. Dash-safety la télécharge depuis la page Releases, vérifie son empreinte SHA-256, remplace le `.exe` et redémarre tout seul, même lancé en administrateur. Sur le téléphone, le dashboard s'installe comme une appli (menu du navigateur › « Ajouter à l'écran d'accueil »).
+**Mises à jour** : quand une nouvelle version sort, un bouton « Mettre à jour » apparaît en bas du menu. Hune la télécharge depuis la page Releases, vérifie son empreinte SHA-256, remplace le `.exe` et redémarre tout seul, même lancé en administrateur. Sur le téléphone, le dashboard s'installe comme une appli (menu du navigateur › « Ajouter à l'écran d'accueil »).
+
+## Tu utilisais Dash-safety ?
+
+Hune est le nouveau nom de Dash-safety (décembre 2026). Rien n'est perdu :
+
+- le bouton « Mettre à jour » d'une ancienne version installe Hune comme d'habitude ;
+- au premier lancement, le dossier `%AppData%\dash-safety` devient `%AppData%\hune` (jeton, historique, réglages Discord, Twitch et Gaming gardés). Si la fenêtre de l'appli était encore ouverte, le déplacement se fait au lancement suivant ;
+- les réglages d'affichage (widgets, taille des icônes…) sont repris tout seuls ;
+- les variables `DASH_…` marchent encore, mais les nouveaux noms sont `HUNE_…` ;
+- sur un serveur Linux, relancer `install-linux.sh` remplace le service `dash-safety` par `hune` en gardant `/var/lib/dash-safety` (renommé `/var/lib/hune`).
+
+Seul changement à faire à la main : renommer ton raccourci ou ton ancien `Dash-safety.exe` en `Hune.exe` si tu veux. Le lien de l'ancienne démo (`/Dash-safety/`) ne marche plus : la démo est sur [hoyezkillian.github.io/Hune](https://hoyezkillian.github.io/Hune/).
 
 ## Sur un serveur Linux
 

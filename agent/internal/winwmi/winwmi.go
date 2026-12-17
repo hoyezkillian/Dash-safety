@@ -2,7 +2,7 @@
 
 // Package winwmi centralise les requêtes WMI (Windows) de l'agent.
 // WMI n'aime pas les requêtes lancées en même temps depuis plusieurs goroutines
-// (fiche matérielle + module Sécurité au démarrage) : on les fait passer une par une,
+// (fiche matérielle + module HUNE Security au démarrage) : on les fait passer une par une,
 // et on retente une fois si Windows répond par une erreur passagère.
 package winwmi
 

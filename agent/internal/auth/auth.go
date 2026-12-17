@@ -21,6 +21,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/hoyezkillian/hune/agent/internal/env"
 	"net"
 	"net/http"
 	"os"
@@ -33,7 +34,7 @@ import (
 )
 
 const (
-	cookieName  = "dash_session"
+	cookieName  = "hune_session"
 	sessionTTL  = 12 * time.Hour
 	maxFailures = 5
 	failWindow  = 15 * time.Minute
@@ -76,11 +77,11 @@ type Store struct {
 	OnFailure func(Failure)
 }
 
-// Load lit auth.json (ou DASH_PASSWORD_HASH). Sans mot de passe, Enabled() vaut false.
+// Load lit auth.json (ou HUNE_PASSWORD_HASH). Sans mot de passe, Enabled() vaut false.
 // trustProxy : lire l'IP du visiteur dans X-Forwarded-For (seulement derrière Caddy ou Tailscale).
 func Load(path string, trustProxy bool) (*Store, error) {
 	s := &Store{sessions: map[string]time.Time{}, fails: map[string]*attempts{}, trustProxy: trustProxy, now: time.Now}
-	if h := strings.TrimSpace(os.Getenv("DASH_PASSWORD_HASH")); h != "" {
+	if h := strings.TrimSpace(env.Get("HUNE_PASSWORD_HASH")); h != "" {
 		s.hash = []byte(h)
 		return s, nil
 	}

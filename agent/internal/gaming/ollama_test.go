@@ -37,7 +37,7 @@ func TestAutomaticAIUsesOllamaWhenItRuns(t *testing.T) {
 	})
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
-	t.Setenv("DASH_OLLAMA_URL", srv.URL)
+	t.Setenv("HUNE_OLLAMA_URL", srv.URL)
 
 	m, err := New(filepath.Join(t.TempDir(), "gaming.json"), filepath.Join(t.TempDir(), "gaming.db"))
 	if err != nil {
@@ -67,7 +67,7 @@ func TestAutomaticAIUsesOllamaWhenItRuns(t *testing.T) {
 }
 
 func TestAutomaticAIWithoutOllama(t *testing.T) {
-	t.Setenv("DASH_OLLAMA_URL", "http://127.0.0.1:1") // personne n'écoute
+	t.Setenv("HUNE_OLLAMA_URL", "http://127.0.0.1:1") // personne n'écoute
 	m, _ := New(filepath.Join(t.TempDir(), "gaming.json"), filepath.Join(t.TempDir(), "gaming.db"))
 	if st := m.ollama.Status(t.Context()); st.Running {
 		t.Fatal("Ollama vu alors qu'il ne tourne pas")

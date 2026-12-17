@@ -167,7 +167,7 @@ const job = (id: string, name: string, source: string, destination: string, ever
   nextRun: everyHours ? new Date(Date.now() - lastH * 3_600_000 + everyHours * 3_600_000).toISOString() : null,
 })
 
-/** Vue Home Manager fictive (processus, seuils, sauvegardes) */
+/** Vue HUNE Network fictive (processus, seuils, sauvegardes) */
 export const homeOverview: HomeOverview = {
   processes: {
     machineId: 'srv-home',
@@ -175,7 +175,7 @@ export const homeOverview: HomeOverview = {
     byCpu: [
       { name: 'jellyfin', count: 1, cpuPercent: 23.4, ramMb: 812 },
       { name: 'dockerd', count: 1, cpuPercent: 4.1, ramMb: 96 },
-      { name: 'dash-agent', count: 1, cpuPercent: 0.8, ramMb: 31 },
+      { name: 'hune', count: 1, cpuPercent: 0.8, ramMb: 31 },
       { name: 'sshd', count: 3, cpuPercent: 0.2, ramMb: 14 },
       { name: 'systemd', count: 4, cpuPercent: 0.1, ramMb: 22 },
     ],
@@ -184,7 +184,7 @@ export const homeOverview: HomeOverview = {
       { name: 'postgres', count: 6, cpuPercent: 0.1, ramMb: 402 },
       { name: 'dockerd', count: 1, cpuPercent: 4.1, ramMb: 96 },
       { name: 'containerd', count: 1, cpuPercent: 0.1, ramMb: 54 },
-      { name: 'dash-agent', count: 1, cpuPercent: 0.8, ramMb: 31 },
+      { name: 'hune', count: 1, cpuPercent: 0.8, ramMb: 31 },
     ],
   },
   thresholds: { cpu: 90, ram: 90, diskWarning: 90, diskCritical: 97, sustainedMinutes: 5 },
@@ -210,7 +210,7 @@ export const securityReports: Record<string, SecurityReport> = {
       { port: 80, address: '0.0.0.0', process: 'nginx', pid: 990, exposed: true },
       { port: 443, address: '0.0.0.0', process: 'nginx', pid: 990, exposed: true },
       { port: 8096, address: '127.0.0.1', process: 'jellyfin', pid: 1402, exposed: false },
-      { port: 8484, address: '127.0.0.1', process: 'dash-safety', pid: 1500, exposed: false },
+      { port: 8484, address: '127.0.0.1', process: 'hune', pid: 1500, exposed: false },
     ],
     connections: [
       conn('sshd', '192.168.1.20', 50022, 'lan', 22),
